@@ -1,0 +1,79 @@
+# AndDev Web
+
+Website portofolio + panel admin AndDev. React 19, Vite, Tailwind CSS v4, shadcn/ui, Motion, Anime.js.
+
+- **Website publik**: Home, Layanan & paket & FAQ, Proyek (studi kasus), Produk, Tentang, Blog, Kontak.
+- **Portal klien**: `/portal/:token`, klien memantau progres proyek tanpa login.
+- **Panel admin**: `/admin` (dashboard, inquiry, klien, proyek + file, invoice, pengaturan).
+
+Backend belum ada: semua data admin memakai **mode demo** (localStorage). Kontrak API untuk backend Laravel ada di
+**[README-BACKEND.md](README-BACKEND.md)**.
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev        # http://localhost:5173  (admin: /admin, password apa saja di mode demo)
+npm run build      # build + prerender meta per halaman + sitemap -> dist/
+npm run preview    # cek hasil build
+npm run lint
+```
+
+Salin `.env.example` menjadi `.env.local` dan isi bila perlu.
+
+## Yang perlu Anda isi sebelum rilis
+
+Cari teks **`TODO:`** di `src/` (tampil kuning di halaman):
+
+| File | Isi |
+|---|---|
+| `.env.local` / `src/config/site.js` | Nomor WhatsApp, email, jam respon, URL situs, tautan sosial/freelance |
+| `src/data/services.js` | Kisaran harga paket (`PLANS[].price`) |
+| `src/data/projects.json` | Cerita studi kasus (masalah, solusi, hasil). `published: true` hanya bila boleh dipublikasikan |
+| `src/data/content.js` | Cerita "Tentang", foto, pengalaman, harga & status produk, testimoni asli |
+| `src/data/faq.js` | Sesuaikan jawaban FAQ |
+| `src/data/posts.json` | Artikel blog (menu Blog muncul otomatis bila ada artikel `published`) |
+| `public/img/` | Screenshot proyek & foto profil (lihat `public/img/README.md`) |
+| `src/components/brand.jsx`, `public/favicon.svg`, `public/og-image.svg` | Logo final (bila ada) |
+
+## Struktur
+
+```text
+src/
+  config/site.js         kontak & identitas (satu tempat)
+  data/                  konten: layanan, paket, FAQ, proyek, produk, blog, SEO per halaman
+  components/ui/         komponen shadcn/ui (hasil generator, jangan diubah manual)
+  components/site/       navbar, footer, tombol WA, blok konten, animasi (Reveal/Stagger), <Seo>
+  components/admin/kit   tabel, filter, paginasi, dialog hapus, field form
+  layouts/               SiteLayout (transisi halaman), AdminRoot (auth), AdminLayout (sidebar)
+  pages/                 halaman publik; pages/admin/ halaman admin
+  services/index.js      SEMUA akses data (API sungguhan atau mock) -> kontrak backend
+  lib/api.js             fetch + token Sanctum + error 422
+  mocks/                 data contoh mode demo
+scripts/
+  prerender.mjs          HTML statis per rute (title/OG untuk crawler WA/Facebook) + sitemap.xml
+  og-image.mjs           public/og-image.svg -> og-image.png
+docs/templates/          template proposal & perjanjian kerja (SOW)
+```
+
+### Menambah komponen shadcn
+
+```bash
+npx shadcn@latest add <nama>
+```
+
+> Catatan: generator kadang menulis `import { cn } from "cn"`. Ganti menjadi `@/lib/utils` (paket npm `cn` bukan utilitas shadcn).
+
+## Deploy (Cloudflare Pages / Netlify)
+
+- Build command `npm run build`, output `dist`, Node 20+.
+- Environment variable: `VITE_SITE_URL`, `VITE_WA_NUMBER`, `VITE_CONTACT_EMAIL`, nanti `VITE_API_URL`.
+- `public/_redirects` (fallback SPA) dan `public/_headers` (cache & keamanan) sudah disiapkan.
+- Setelah domain aktif: daftarkan di Google Search Console, kirim `https://domain/sitemap.xml`.
+- Analytics: isi `VITE_PLAUSIBLE_DOMAIN` atau `VITE_GA_ID` (tidak aktif di `/admin` dan `/portal`).
+
+## Alternatif: satu codebase dengan Laravel
+
+Bila ingin frontend & backend dalam satu proyek, halaman di `src/pages` bisa dipindah ke Laravel + Inertia + React
+(`laravel new --react`). Komponen `components/ui`, `components/site`, dan `data/` dapat disalin apa adanya; yang berubah
+hanya routing (Inertia) dan `services/` (diganti props dari controller).

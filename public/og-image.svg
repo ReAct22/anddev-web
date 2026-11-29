@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0b12"/><stop offset="1" stop-color="#1a1033"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.1" r="0.7"><stop offset="0" stop-color="#7c3aed" stop-opacity="0.55"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g transform="translate(80 80)">
+    <rect width="96" height="96" rx="24" fill="url(#g)"/>
+    <g transform="scale(3)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11 6 16l4 5M22 11l4 5-4 5"/><path d="m13 22 3-12 3 12M14.2 18h3.6"/></g>
+    <text x="124" y="66" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="52" font-weight="800" fill="#fff">And<tspan fill="#a78bfa">Dev</tspan></text>
+  </g>
+  <text x="80" y="330" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="68" font-weight="800" fill="#fff">Solusi IT yang rapi,</text>
+  <text x="80" y="412" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="68" font-weight="800" fill="#fff">dari ide sampai berjalan.</text>
+  <text x="80" y="500" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" fill="#a1a1aa">Website · Sistem Informasi · Integrasi API &amp; Bot · Konsultasi</text>
+  <text x="80" y="560" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="26" fill="#71717a">Andrean Ahmad Fauzi</text>
+</svg>

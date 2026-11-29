@@ -1,0 +1,30 @@
+{
+  "/": {
+    "title": "",
+    "description": "AndDev oleh Andrean Ahmad Fauzi: pembuatan website, sistem informasi custom, integrasi API, dan konsultasi IT."
+  },
+  "/layanan": {
+    "title": "Layanan & Paket",
+    "description": "Layanan AndDev: website, sistem informasi custom, integrasi API & bot, konsultasi dan maintenance. Paket Basic, Pro, dan Custom beserta FAQ."
+  },
+  "/proyek": {
+    "title": "Proyek",
+    "description": "Studi kasus proyek AndDev: dashboard, bot, dan sistem informasi berbasis Laravel."
+  },
+  "/produk": {
+    "title": "Produk",
+    "description": "Sistem siap pakai dari AndDev: CRM Omni untuk inbox WhatsApp dan AbsenBot untuk absensi lewat chat."
+  },
+  "/tentang": {
+    "title": "Tentang",
+    "description": "Tentang Andrean Ahmad Fauzi, developer PHP/Laravel di balik AndDev."
+  },
+  "/blog": {
+    "title": "Blog",
+    "description": "Catatan teknis seputar Laravel, integrasi WhatsApp API, dan pembuatan sistem informasi."
+  },
+  "/kontak": {
+    "title": "Kontak",
+    "description": "Hubungi AndDev untuk konsultasi website, sistem informasi, atau integrasi API. Kirim lewat WhatsApp atau email."
+  }
+}

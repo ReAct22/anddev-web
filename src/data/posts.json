@@ -1,0 +1,27 @@
+[
+  {
+    "slug": "kirim-notifikasi-whatsapp-dari-laravel",
+    "published": false,
+    "title": "Kirim notifikasi WhatsApp dari Laravel dengan WhatsApp Business API",
+    "excerpt": "TODO: ringkasan 1-2 kalimat.",
+    "date": "2026-12-01",
+    "tags": [
+      "Laravel",
+      "WhatsApp API"
+    ],
+    "content": [
+      "TODO: Pembuka. Masalah apa yang diselesaikan artikel ini.",
+      {
+        "h": "Persiapan"
+      },
+      "TODO: Akun Meta Business, nomor, token, dan template pesan.",
+      {
+        "h": "Kode"
+      },
+      {
+        "code": "Http::withToken(config('services.wa.token'))\n    ->post(\"https://graph.facebook.com/v21.0/{$phoneId}/messages\", [...]);"
+      },
+      "TODO: Penjelasan, penanganan error, antrian (queue)."
+    ]
+  }
+]

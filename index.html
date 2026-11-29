@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#7c3aed" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- seo:start
+      Meta default. scripts/prerender.mjs mengganti blok ini per halaman saat build, supaya
+      crawler yang tidak menjalankan JavaScript (WhatsApp, Facebook, LinkedIn) tetap membaca judul & gambar.
+      Saat aplikasi berjalan, elemen data-seo dihapus dan diganti komponen <Seo>. -->
+    <title data-seo>AndDev - Jasa & Produk IT</title>
+    <meta data-seo name="description" content="AndDev oleh Andrean Ahmad Fauzi: pembuatan website, sistem informasi custom, integrasi API, dan konsultasi IT." />
+    <meta data-seo property="og:title" content="AndDev - Jasa & Produk IT" />
+    <meta data-seo property="og:description" content="Website, sistem informasi custom, integrasi API, dan konsultasi IT." />
+    <meta data-seo property="og:type" content="website" />
+    <meta data-seo property="og:image" content="/og-image.png" />
+    <meta data-seo name="twitter:card" content="summary_large_image" />
+    <!-- seo:end -->
+    <script type="application/ld+json" id="ld-org">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "__SITE_URL__/#person",
+            "name": "Andrean Ahmad Fauzi",
+            "jobTitle": "Web Developer",
+            "url": "__SITE_URL__/tentang",
+            "knowsAbout": ["Laravel", "PHP", "JavaScript", "React", "WhatsApp Business API"]
+          },
+          {
+            "@type": "ProfessionalService",
+            "@id": "__SITE_URL__/#business",
+            "name": "AndDev",
+            "url": "__SITE_URL__",
+            "image": "__SITE_URL__/og-image.png",
+            "logo": "__SITE_URL__/favicon.svg",
+            "description": "Pembuatan website, sistem informasi custom, integrasi API, dan konsultasi IT.",
+            "founder": { "@id": "__SITE_URL__/#person" },
+            "areaServed": { "@type": "Country", "name": "Indonesia" },
+            "priceRange": "$$",
+            "knowsLanguage": ["id", "en"]
+          },
+          { "@type": "WebSite", "name": "AndDev", "url": "__SITE_URL__", "inLanguage": "id-ID" }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="font-family: system-ui; padding: 2rem">AndDev membutuhkan JavaScript. Hubungi kami lewat WhatsApp atau email yang tertera di halaman Kontak.</p>
+    </noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
