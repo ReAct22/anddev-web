@@ -66,13 +66,13 @@ npx shadcn@latest add <nama>
 
 > Catatan: generator kadang menulis `import { cn } from "cn"`. Ganti menjadi `@/lib/utils` (paket npm `cn` bukan utilitas shadcn).
 
-## Deploy (Cloudflare Pages / Netlify)
+## Deploy (Netlify: https://and-devgo.netlify.app)
 
 - Build command `npm run build`, output `dist`, Node 20+.
 - Environment variable: `VITE_SITE_URL`, `VITE_WA_NUMBER`, `VITE_CONTACT_EMAIL`. `VITE_API_URL` sudah ada di
   `.env.production`; isi di dashboard hosting hanya bila ingin menimpanya.
 - **CORS**: tambahkan domain produksi ke `FRONTEND_URL` di variabel Railway API, mis.
-  `FRONTEND_URL=http://localhost:5173,https://domain-anda.com` (tanpa garis miring di akhir). Tanpa ini admin, form
+  `FRONTEND_URL=http://localhost:5173,https://and-devgo.netlify.app` (tanpa garis miring di akhir). Tanpa ini admin, form
   kontak, dan portal gagal dengan "Tidak dapat terhubung ke server".
 - Setelah deploy, jalankan checklist di [README-API.md §16](README-API.md#16-checklist-uji-dari-ui).
 - `public/_redirects` (fallback SPA) dan `public/_headers` (cache & keamanan) sudah disiapkan.

@@ -1,0 +1,8 @@
+# Netlify: dipakai bila situs disambung ke repo Git (deploy otomatis tiap push).
+# Upload manual folder dist/ juga tetap jalan; _redirects & _headers ada di public/.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
