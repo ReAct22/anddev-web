@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -8,34 +9,51 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FormField, PageHeader, applyServerErrors } from "@/components/admin/kit"
 import { settingService } from "@/services"
+import { useAuth } from "@/lib/auth"
 import { USE_MOCK, API_URL } from "@/lib/api"
 import { resetMock } from "@/mocks/db"
 
 const NOTIFS = [
   { key: "email_on_inquiry", label: "Email saat ada inquiry baru", hint: "Dikirim ke email bisnis." },
-  { key: "wa_on_inquiry", label: "WhatsApp saat ada inquiry baru", hint: "Butuh WhatsApp Business API di backend." },
+  { key: "wa_on_inquiry", label: "WhatsApp saat ada inquiry baru", hint: "Dikirim ke nomor WhatsApp bisnis (butuh gateway WA di backend)." },
   { key: "weekly_report", label: "Ringkasan mingguan", hint: "Setiap Senin pagi." },
 ]
 
 export default function Settings() {
+  const { refresh } = useAuth()
+  const [loadError, setLoadError] = useState(null)
   const {
     register,
     control,
     handleSubmit,
     setError,
-    formState: { isSubmitting, isLoading },
-  } = useForm({ defaultValues: async () => (await settingService.get()).data })
+    reset,
+    formState: { errors, isSubmitting, isLoading },
+  } = useForm({
+    defaultValues: async () => {
+      try {
+        return (await settingService.get()).data
+      } catch (e) {
+        setLoadError(e)
+        return {}
+      }
+    },
+  })
+  const err = (path) => path.split(".").reduce((o, k) => o?.[k], errors)?.message
 
   async function onSubmit(values) {
     try {
-      await settingService.update(values)
+      const res = await settingService.update(values)
+      if (res?.data) reset(res.data) // nilai yang dinormalkan server, mis. prefix huruf besar
+      if (!USE_MOCK) refresh() // nama/email admin di sidebar ikut berubah
       toast.success("Pengaturan disimpan.")
-    } catch (err) {
-      if (!applyServerErrors(err, setError)) toast.error(err.message)
+    } catch (e) {
+      if (!applyServerErrors(e, setError)) toast.error(e.message)
     }
   }
 
   if (isLoading) return <Skeleton className="h-96 max-w-3xl rounded-xl" />
+  if (loadError) return <p className="text-destructive">{loadError.message}</p>
 
   return (
     <>
@@ -56,10 +74,10 @@ export default function Settings() {
                 <CardTitle>Profil admin</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-2">
-                <FormField id="pname" label="Nama">
+                <FormField id="pname" label="Nama" error={err("profile.name")}>
                   <Input id="pname" {...register("profile.name")} />
                 </FormField>
-                <FormField id="pemail" label="Email login">
+                <FormField id="pemail" label="Email login" error={err("profile.email")} hint="Dipakai untuk masuk ke panel admin.">
                   <Input id="pemail" type="email" {...register("profile.email")} />
                 </FormField>
               </CardContent>
@@ -73,16 +91,16 @@ export default function Settings() {
                 <CardDescription>Dipakai di invoice dan notifikasi. Kontak di website publik diatur di src/config/site.js.</CardDescription>
               </CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-2">
-                <FormField id="bwa" label="WhatsApp" hint="Format 628xxxxxxxxxx">
+                <FormField id="bwa" label="WhatsApp" hint="Format 628xxxxxxxxxx" error={err("business.whatsapp")}>
                   <Input id="bwa" {...register("business.whatsapp")} />
                 </FormField>
-                <FormField id="bemail" label="Email bisnis">
+                <FormField id="bemail" label="Email bisnis" hint="Tujuan notifikasi inquiry & laporan mingguan." error={err("business.email")}>
                   <Input id="bemail" type="email" {...register("business.email")} />
                 </FormField>
-                <FormField id="bhours" label="Jam respon">
+                <FormField id="bhours" label="Jam respon" error={err("business.response_hours")}>
                   <Input id="bhours" placeholder="Senin-Sabtu, 09.00-20.00 WIB" {...register("business.response_hours")} />
                 </FormField>
-                <FormField id="baddr" label="Alamat / kota">
+                <FormField id="baddr" label="Alamat / kota" error={err("business.address")}>
                   <Input id="baddr" {...register("business.address")} />
                 </FormField>
               </CardContent>
@@ -96,16 +114,16 @@ export default function Settings() {
                 <CardDescription>Rekening tujuan pembayaran yang tercetak di invoice.</CardDescription>
               </CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-2">
-                <FormField id="bank" label="Bank">
+                <FormField id="bank" label="Bank" error={err("invoice.bank_name")}>
                   <Input id="bank" {...register("invoice.bank_name")} />
                 </FormField>
-                <FormField id="acc" label="Nomor rekening">
+                <FormField id="acc" label="Nomor rekening" error={err("invoice.bank_account")}>
                   <Input id="acc" {...register("invoice.bank_account")} />
                 </FormField>
-                <FormField id="holder" label="Atas nama">
+                <FormField id="holder" label="Atas nama" error={err("invoice.bank_holder")}>
                   <Input id="holder" {...register("invoice.bank_holder")} />
                 </FormField>
-                <FormField id="prefix" label="Prefiks nomor" hint="Mis. INV → INV-2026-0001">
+                <FormField id="prefix" label="Prefiks nomor" hint="Huruf/angka, maks. 10. Mis. INV → INV-2026-0001" error={err("invoice.prefix")}>
                   <Input id="prefix" {...register("invoice.prefix")} />
                 </FormField>
               </CardContent>

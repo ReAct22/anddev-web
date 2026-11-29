@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -20,18 +21,20 @@ import { isValidUrl } from "@/lib/format"
 
 const schema = z
   .object({
-    title: z.string().trim().min(3, "Judul minimal 3 karakter."),
+    title: z.string().trim().min(3, "Judul minimal 3 karakter.").max(150, "Maksimal 150 karakter."),
     client_id: z.coerce.number({ message: "Pilih klien." }).int().positive("Pilih klien."),
     service: z.string().min(1),
     status: z.string().min(1),
     progress: z.coerce.number().int().min(0).max(100, "Maksimal 100."),
     start_date: z.string().optional(),
     due_date: z.string().optional(),
-    budget: z.coerce.number().min(0).optional(),
+    budget: z.coerce.number().int("Nilai harus bilangan bulat.").min(0, "Tidak boleh negatif.").optional(),
     url: z.string().trim().refine((v) => !v || isValidUrl(v), "URL harus diawali http:// atau https://"),
     url_visible: z.boolean(),
-    description: z.string().optional(),
-    milestones: z.array(z.object({ title: z.string().trim().min(1, "Isi judul tahap."), done: z.boolean() })),
+    description: z.string().max(5000, "Maksimal 5000 karakter.").optional(),
+    milestones: z
+      .array(z.object({ title: z.string().trim().min(1, "Isi judul tahap.").max(150, "Maksimal 150 karakter."), done: z.boolean() }))
+      .max(100, "Maksimal 100 tahap."),
   })
   .refine((v) => !v.start_date || !v.due_date || v.due_date >= v.start_date, { path: ["due_date"], message: "Tenggat harus setelah tanggal mulai." })
   .refine((v) => !v.url_visible || v.url, { path: ["url_visible"], message: "Isi URL proyek dulu sebelum ditampilkan ke klien." })
@@ -57,6 +60,7 @@ export default function ProjectForm() {
   const editing = Boolean(id)
   const navigate = useNavigate()
   const clients = useFetch(() => clientService.options(), [])
+  const [loadError, setLoadError] = useState(null)
   const {
     register,
     control,
@@ -67,8 +71,15 @@ export default function ProjectForm() {
     resolver: zodResolver(schema),
     defaultValues: editing
       ? async () => {
-          const { data } = await projectService.get(id)
-          return { ...EMPTY, ...data, client_id: data.client_id ?? "" }
+          try {
+            const { data } = await projectService.get(id)
+            // null dari API (tanggal kosong, klien terhapus) dijadikan "" agar input tetap terkontrol
+            const values = Object.fromEntries(Object.keys(EMPTY).map((k) => [k, data[k] ?? EMPTY[k]]))
+            return { ...values, client_id: data.client ? data.client_id : "" }
+          } catch (e) {
+            setLoadError(e)
+            return EMPTY
+          }
         }
       : { ...EMPTY, client_id: search.get("client") ?? "" },
   })
@@ -77,7 +88,8 @@ export default function ProjectForm() {
 
   async function onSubmit(values) {
     try {
-      const res = editing ? await projectService.update(id, values) : await projectService.create(values)
+      const payload = { ...values, start_date: values.start_date || null, due_date: values.due_date || null, budget: values.budget || 0 }
+      const res = editing ? await projectService.update(id, payload) : await projectService.create(payload)
       toast.success(editing ? "Perubahan disimpan." : "Proyek dibuat.")
       navigate(`/admin/projects/${res.data.id}`)
     } catch (err) {
@@ -90,7 +102,9 @@ export default function ProjectForm() {
   return (
     <>
       <PageHeader title={editing ? "Ubah proyek" : "Proyek baru"} description="Informasi proyek, tautan, dan tahapan." />
-      {isLoading ? (
+      {loadError ? (
+        <p className="text-destructive">{loadError.status === 404 ? "Proyek tidak ditemukan atau sudah dihapus." : loadError.message}</p>
+      ) : isLoading ? (
         <Skeleton className="h-96 w-full max-w-3xl rounded-xl" />
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-3xl gap-4">
@@ -114,16 +128,16 @@ export default function ProjectForm() {
               <FormField id="progress" label="Progres (%)" error={errors.progress?.message}>
                 <Input id="progress" type="number" min={0} max={100} {...register("progress")} />
               </FormField>
-              <FormField id="start_date" label="Mulai">
+              <FormField id="start_date" label="Mulai" error={errors.start_date?.message}>
                 <Input id="start_date" type="date" {...register("start_date")} />
               </FormField>
               <FormField id="due_date" label="Tenggat" error={errors.due_date?.message}>
                 <Input id="due_date" type="date" {...register("due_date")} />
               </FormField>
-              <FormField id="budget" label="Nilai proyek (Rp)" hint="Hanya untuk admin.">
+              <FormField id="budget" label="Nilai proyek (Rp)" hint="Hanya untuk admin." error={errors.budget?.message}>
                 <Input id="budget" type="number" min={0} step={1000} {...register("budget")} />
               </FormField>
-              <FormField id="description" label="Deskripsi" className="sm:col-span-2" hint="Terlihat oleh klien di portal.">
+              <FormField id="description" label="Deskripsi" className="sm:col-span-2" hint="Terlihat oleh klien di portal." error={errors.description?.message}>
                 <Textarea id="description" rows={3} {...register("description")} />
               </FormField>
             </CardContent>
@@ -176,6 +190,8 @@ export default function ProjectForm() {
                   </Button>
                 </div>
               ))}
+              {errors.milestones?.root && <p className="text-sm text-destructive">{errors.milestones.root.message}</p>}
+              {errors.milestones?.message && <p className="text-sm text-destructive">{errors.milestones.message}</p>}
               <Button type="button" variant="outline" className="justify-self-start" onClick={() => milestones.append({ title: "", done: false })}>
                 <Plus /> Tambah tahap
               </Button>

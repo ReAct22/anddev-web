@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { ConfirmDelete, FilterSelect, PageHeader, Pager, SearchInput, TableState, useListParams } from "@/components/admin/kit"
+import { ConfirmDelete, attempt, FilterSelect, PageHeader, Pager, SearchInput, TableState, useListParams } from "@/components/admin/kit"
 import { StatusBadge } from "@/components/status-badge"
 import { useFetch } from "@/hooks/use-fetch"
 import { inquiryService } from "@/services"
@@ -21,15 +21,28 @@ export default function Inquiries() {
   const [view, setView] = useState(null)
   const navigate = useNavigate()
 
+  const [busy, setBusy] = useState(false)
+
   async function setStatus(q, status) {
-    await inquiryService.update(q.id, { status })
-    toast.success(`Status diubah ke "${INQUIRY_STATUS[status].label}".`)
-    reload()
+    const res = await attempt(() => inquiryService.update(q.id, { status }), `Status diubah ke "${INQUIRY_STATUS[status].label}".`)
+    if (res) reload()
   }
   async function convert(q) {
-    const { data: client } = await inquiryService.convert(q.id)
-    toast.success("Inquiry dijadikan klien.")
-    navigate(`/admin/clients/${client.id}/edit`)
+    if (busy) return
+    setBusy(true)
+    try {
+      await inquiryService.convert(q.id).then(({ data: client }) => {
+        toast.success("Inquiry dijadikan klien.")
+        navigate(`/admin/clients/${client.id}/edit`)
+      })
+    } catch (err) {
+      // Mis. sudah pernah dikonversi (422 errors.status): tampilkan pesan lalu segarkan daftar
+      toast.error(Object.values(err.errors ?? {})[0]?.[0] || err.message)
+      setView(null)
+      reload()
+    } finally {
+      setBusy(false)
+    }
   }
   async function remove(q) {
     await inquiryService.remove(q.id)
@@ -89,20 +102,30 @@ export default function Inquiries() {
                         <DropdownMenuItem onClick={() => setView(q)}>
                           <Eye /> Lihat
                         </DropdownMenuItem>
+                        {q.client_id && (
+                          <DropdownMenuItem onClick={() => navigate(`/admin/clients/${q.client_id}/edit`)}>
+                            <UserPlus /> Lihat klien
+                          </DropdownMenuItem>
+                        )}
                         {q.status !== "converted" && (
                           <DropdownMenuItem onClick={() => convert(q)}>
                             <UserPlus /> Jadikan klien
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuLabel className="text-xs">Ubah status</DropdownMenuLabel>
-                        {Object.entries(INQUIRY_STATUS)
-                          .filter(([k]) => k !== q.status && k !== "converted")
-                          .map(([k, v]) => (
-                            <DropdownMenuItem key={k} onClick={() => setStatus(q, k)}>
-                              {v.label}
-                            </DropdownMenuItem>
-                          ))}
+                        {/* Inquiry yang sudah jadi klien tidak bisa diubah statusnya (API membalas 422) */}
+                        {q.status !== "converted" && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuLabel className="text-xs">Ubah status</DropdownMenuLabel>
+                            {Object.entries(INQUIRY_STATUS)
+                              .filter(([k]) => k !== q.status && k !== "converted")
+                              .map(([k, v]) => (
+                                <DropdownMenuItem key={k} onClick={() => setStatus(q, k)}>
+                                  {v.label}
+                                </DropdownMenuItem>
+                              ))}
+                          </>
+                        )}
                         <DropdownMenuSeparator />
                         <ConfirmDelete title={`Hapus inquiry dari ${q.name}?`} onConfirm={() => remove(q)}>
                           <DropdownMenuItem variant="destructive" onSelect={(e) => e.preventDefault()}>
@@ -141,7 +164,7 @@ export default function Inquiries() {
               </dl>
               <p className="rounded-lg bg-muted p-3 text-sm whitespace-pre-wrap">{view.message}</p>
               {view.status !== "converted" && (
-                <Button onClick={() => convert(view)}>
+                <Button onClick={() => convert(view)} disabled={busy}>
                   <UserPlus /> Jadikan klien
                 </Button>
               )}

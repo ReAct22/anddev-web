@@ -27,3 +27,5 @@ dist-ssr
 .env
 .env.*
 !.env.example
+# Konfigurasi build produksi (tanpa rahasia, hanya URL publik)
+!.env.production

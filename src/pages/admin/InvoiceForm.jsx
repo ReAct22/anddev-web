@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { useFieldArray, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -15,26 +16,36 @@ import { clientService, invoiceService, projectService } from "@/services"
 import { INVOICE_STATUS, toOptions } from "@/lib/constants"
 import { formatRupiah } from "@/lib/format"
 
-const schema = z.object({
-  client_id: z.coerce.number({ message: "Pilih klien." }).int().positive("Pilih klien."),
-  project_id: z.union([z.literal(""), z.coerce.number().int().positive()]).optional(),
-  issue_date: z.string().min(1, "Isi tanggal terbit."),
-  due_date: z.string().min(1, "Isi jatuh tempo."),
-  status: z.string(),
-  notes: z.string().optional(),
-  items: z
-    .array(
-      z.object({
-        description: z.string().trim().min(1, "Isi deskripsi."),
-        qty: z.coerce.number().positive("Min. 1"),
-        price: z.coerce.number().min(0),
-      }),
-    )
-    .min(1, "Tambahkan minimal satu item."),
-})
+const schema = z
+  .object({
+    client_id: z.coerce.number({ message: "Pilih klien." }).int().positive("Pilih klien."),
+    project_id: z.union([z.literal(""), z.coerce.number().int().positive()]).optional(),
+    issue_date: z.string().min(1, "Isi tanggal terbit."),
+    due_date: z.string().min(1, "Isi jatuh tempo."),
+    status: z.string(),
+    notes: z.string().max(2000, "Maksimal 2000 karakter.").optional(),
+    items: z
+      .array(
+        z.object({
+          description: z.string().trim().min(1, "Isi deskripsi.").max(255, "Maksimal 255 karakter."),
+          qty: z.coerce.number().int("Qty harus bilangan bulat.").min(1, "Qty minimal 1."),
+          price: z.coerce.number().int("Harga tanpa desimal.").min(0, "Harga tidak boleh negatif."),
+        }),
+      )
+      .min(1, "Tambahkan minimal satu item.")
+      .max(100, "Maksimal 100 item."),
+  })
+  .refine((v) => v.due_date >= v.issue_date, { path: ["due_date"], message: "Jatuh tempo tidak boleh sebelum tanggal terbit." })
 
-const today = () => new Date().toISOString().slice(0, 10)
-const plusDays = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10)
+// Tanggal lokal (WIB), bukan UTC: toISOString() memberi tanggal kemarin sebelum pukul 07.00
+const localDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+const today = () => localDate(new Date())
+const plusDays = (n) => {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return localDate(d)
+}
+const ITEM_KEYS = ["description", "qty", "price"]
 
 export default function InvoiceForm() {
   const { id } = useParams()
@@ -45,6 +56,7 @@ export default function InvoiceForm() {
   const projects = useFetch(() => projectService.list({ per_page: 100 }), [])
 
   const presetProject = search.get("project")
+  const [loadError, setLoadError] = useState(null)
   const {
     register,
     control,
@@ -56,13 +68,35 @@ export default function InvoiceForm() {
     resolver: zodResolver(schema),
     defaultValues: editing
       ? async () => {
-          const { data } = await invoiceService.get(id)
-          return { ...data, project_id: data.project_id ?? "", notes: data.notes ?? "" }
+          try {
+            const { data } = await invoiceService.get(id)
+            return {
+              client_id: data.client ? data.client_id : "",
+              project_id: data.project_id ?? "",
+              issue_date: data.issue_date ?? "",
+              due_date: data.due_date ?? "",
+              status: data.status,
+              notes: data.notes ?? "",
+              items: (data.items ?? []).map((it) => Object.fromEntries(ITEM_KEYS.map((k) => [k, it[k]]))),
+            }
+          } catch (e) {
+            setLoadError(e)
+            return { items: [] }
+          }
         }
       : async () => {
           let client_id = ""
-          if (presetProject) client_id = (await projectService.get(presetProject)).data.client_id
-          return { client_id, project_id: presetProject ?? "", issue_date: today(), due_date: plusDays(14), status: "draft", notes: "", items: [{ description: "", qty: 1, price: 0 }] }
+          let project_id = ""
+          if (presetProject) {
+            try {
+              const { data } = await projectService.get(presetProject)
+              client_id = data.client_id ?? ""
+              project_id = data.id
+            } catch {
+              // Proyek tidak ditemukan: buka form kosong saja
+            }
+          }
+          return { client_id, project_id, issue_date: today(), due_date: plusDays(14), status: "draft", notes: "", items: [{ description: "", qty: 1, price: 0 }] }
         },
   })
   const items = useFieldArray({ control, name: "items" })
@@ -71,10 +105,24 @@ export default function InvoiceForm() {
   const total = watchedItems.reduce((s, i) => s + (Number(i?.qty) || 0) * (Number(i?.price) || 0), 0)
 
   const projectOptions = (projects.data ?? []).filter((p) => !clientId || String(p.client_id) === String(clientId)).map((p) => ({ value: p.id, label: p.title }))
+  const projectId = useWatch({ control, name: "project_id" })
+
+  // API menolak proyek milik klien lain (422): kosongkan proyek bila klien diganti
+  useEffect(() => {
+    if (!projectId || !projects.data) return
+    const p = projects.data.find((x) => String(x.id) === String(projectId))
+    if (p && clientId && String(p.client_id) !== String(clientId)) setValue("project_id", "")
+  }, [clientId, projectId, projects.data, setValue])
+
+  // Pesan error item pertama (validasi lokal atau 422 "items.0.qty" dari API)
+  const itemError =
+    errors.items?.root?.message ||
+    errors.items?.message ||
+    (Array.isArray(errors.items) ? errors.items.flatMap((e) => (e ? ITEM_KEYS.map((k) => e[k]?.message) : [])).find(Boolean) : undefined)
 
   async function onSubmit(values) {
     try {
-      const payload = { ...values, project_id: values.project_id || null }
+      const payload = { ...values, project_id: values.project_id || null, notes: values.notes ?? "" }
       const res = editing ? await invoiceService.update(id, payload) : await invoiceService.create(payload)
       toast.success(editing ? "Invoice disimpan." : `Invoice ${res.data.number} dibuat.`)
       navigate("/admin/invoices")
@@ -95,7 +143,9 @@ export default function InvoiceForm() {
           )
         }
       />
-      {isLoading ? (
+      {loadError ? (
+        <p className="text-destructive">{loadError.status === 404 ? "Invoice tidak ditemukan atau sudah dihapus." : loadError.message}</p>
+      ) : isLoading ? (
         <Skeleton className="h-96 w-full max-w-3xl rounded-xl" />
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-3xl gap-4">
@@ -109,7 +159,7 @@ export default function InvoiceForm() {
                   placeholder="Pilih klien"
                 />
               </FormField>
-              <FormField id="project_id" label="Proyek (opsional)">
+              <FormField id="project_id" label="Proyek (opsional)" error={errors.project_id?.message}>
                 <ControlledSelect control={control} name="project_id" options={projectOptions} noneLabel="Tanpa proyek" />
               </FormField>
               <FormField id="issue_date" label="Tanggal terbit" error={errors.issue_date?.message}>
@@ -137,14 +187,14 @@ export default function InvoiceForm() {
               {items.fields.map((f, i) => (
                 <div key={f.id} className="grid grid-cols-[1fr_5rem_9rem_2.25rem] gap-2">
                   <Input {...register(`items.${i}.description`)} placeholder="Mis. Uang muka 50%" aria-label="Deskripsi" aria-invalid={!!errors.items?.[i]?.description} />
-                  <Input type="number" min={1} {...register(`items.${i}.qty`)} aria-label="Qty" />
-                  <Input type="number" min={0} step={1000} {...register(`items.${i}.price`)} aria-label="Harga" />
+                  <Input type="number" min={1} step={1} {...register(`items.${i}.qty`)} aria-label="Qty" aria-invalid={!!errors.items?.[i]?.qty} />
+                  <Input type="number" min={0} step={1} {...register(`items.${i}.price`)} aria-label="Harga" aria-invalid={!!errors.items?.[i]?.price} />
                   <Button type="button" variant="ghost" size="icon" disabled={items.fields.length === 1} onClick={() => items.remove(i)} aria-label="Hapus item">
                     <X />
                   </Button>
                 </div>
               ))}
-              {errors.items?.root && <p className="text-sm text-destructive">{errors.items.root.message}</p>}
+              {itemError && <p className="text-sm text-destructive">{itemError}</p>}
               <div className="flex items-center justify-between pt-2">
                 <Button type="button" variant="outline" onClick={() => items.append({ description: "", qty: 1, price: 0 })}>
                   <Plus /> Tambah item
@@ -159,7 +209,7 @@ export default function InvoiceForm() {
 
           <Card>
             <CardContent>
-              <FormField id="notes" label="Catatan" hint="Tampil di invoice, mis. syarat pembayaran.">
+              <FormField id="notes" label="Catatan" hint="Tampil di invoice, mis. syarat pembayaran." error={errors.notes?.message}>
                 <Textarea id="notes" rows={3} {...register("notes")} />
               </FormField>
             </CardContent>

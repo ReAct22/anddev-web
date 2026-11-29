@@ -97,7 +97,7 @@ export default function Projects() {
                         <Pencil />
                       </Link>
                     </Button>
-                    <ConfirmDelete title={`Hapus proyek "${p.title}"?`} description="Proyek beserta file-nya akan dihapus permanen." onConfirm={() => remove(p)}>
+                    <ConfirmDelete title={`Hapus proyek "${p.title}"?`} description="Proyek dihapus dari daftar dan tautan portal klien langsung tidak bisa dibuka." onConfirm={() => remove(p)}>
                       <Button variant="ghost" size="icon-sm" aria-label={`Hapus ${p.title}`} className="text-destructive">
                         <Trash2 />
                       </Button>

@@ -13,10 +13,16 @@ import { useFetch } from "@/hooks/use-fetch"
 import { publicService } from "@/services"
 import { INVOICE_STATUS, PROJECT_STATUS } from "@/lib/constants"
 import { formatBytes, formatDate, formatRupiah } from "@/lib/format"
+import { USE_MOCK } from "@/lib/api"
+
+// Signed URL file berumur 30 menit: muat ulang data portal tiap 25 menit selama halaman terbuka
+const URL_REFRESH_MS = 25 * 60 * 1000
 
 export default function Portal() {
   const { token } = useParams()
-  const { data: p, loading, error } = useFetch(() => publicService.portal(token), [token])
+  const { data: p, loading, error, reload } = useFetch(() => publicService.portal(token), [token], { refreshMs: USE_MOCK ? 0 : URL_REFRESH_MS })
+  // 404 = token salah/diganti/proyek dihapus. Selain itu (jaringan, 429, 5xx) cukup coba lagi.
+  const invalid = error?.status === 404
 
   return (
     <div className="min-h-svh bg-muted/40">
@@ -29,12 +35,23 @@ export default function Portal() {
       </header>
       <main id="main" className="container-page max-w-3xl space-y-6 py-10">
         {loading && <Skeleton className="h-64 w-full rounded-xl" />}
-        {error && (
+        {error && invalid && (
           <Card>
             <CardContent className="py-10 text-center">
               <h1 className="font-heading text-xl font-semibold">Tautan tidak valid</h1>
-              <p className="mt-2 text-sm text-muted-foreground">Tautan portal mungkin sudah kedaluwarsa. Hubungi AndDev untuk tautan baru.</p>
+              <p className="mt-2 text-sm text-muted-foreground">Tautan portal mungkin sudah diganti. Hubungi AndDev untuk tautan baru.</p>
               <WaButton className="mt-5" text="Halo Andrean, tautan portal proyek saya tidak bisa dibuka." />
+            </CardContent>
+          </Card>
+        )}
+        {error && !invalid && (
+          <Card>
+            <CardContent className="py-10 text-center">
+              <h1 className="font-heading text-xl font-semibold">Portal belum bisa dimuat</h1>
+              <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
+              <Button className="mt-5" variant="outline" onClick={reload}>
+                Coba lagi
+              </Button>
             </CardContent>
           </Card>
         )}
@@ -43,7 +60,7 @@ export default function Portal() {
             <div>
               <p className="text-sm text-muted-foreground">Halo, {p.client_name}</p>
               <h1 className="mt-1 font-heading text-3xl font-bold">{p.title}</h1>
-              <p className="mt-2 text-muted-foreground">{p.description}</p>
+              {p.description && <p className="mt-2 whitespace-pre-line text-muted-foreground">{p.description}</p>}
             </div>
             <Card>
               <CardContent className="space-y-4">
@@ -71,7 +88,7 @@ export default function Portal() {
               </CardContent>
             </Card>
 
-            {p.milestones.length > 0 && (
+            {p.milestones?.length > 0 && (
               <Card>
                 <CardHeader>
                   <CardTitle>Tahapan</CardTitle>
@@ -89,7 +106,7 @@ export default function Portal() {
               </Card>
             )}
 
-            {p.files.length > 0 && (
+            {p.files?.length > 0 && (
               <Card>
                 <CardHeader>
                   <CardTitle>File</CardTitle>
@@ -110,7 +127,7 @@ export default function Portal() {
               </Card>
             )}
 
-            {p.invoices.length > 0 && (
+            {p.invoices?.length > 0 && (
               <Card>
                 <CardHeader>
                   <CardTitle>Tagihan</CardTitle>

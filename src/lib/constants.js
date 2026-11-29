@@ -1,4 +1,4 @@
-// Nilai enum yang dipakai bersama frontend dan backend. Harus sama dengan README-BACKEND.md.
+// Nilai enum yang dipakai bersama frontend dan backend. Harus sama dengan README-API.md §4.
 
 export const INQUIRY_STATUS = {
   new: { label: "Baru", tone: "brand" },

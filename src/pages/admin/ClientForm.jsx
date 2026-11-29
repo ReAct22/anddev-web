@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -17,15 +17,15 @@ import { isValidUrl } from "@/lib/format"
 
 const schema = z
   .object({
-    name: z.string().trim().min(2, "Nama wajib diisi."),
-    company: z.string().trim().optional(),
-    email: z.union([z.literal(""), z.email("Format email belum benar.")]),
-    phone: z.string().trim().optional(),
+    name: z.string().trim().min(2, "Nama wajib diisi.").max(100, "Maksimal 100 karakter."),
+    company: z.string().trim().max(100, "Maksimal 100 karakter.").optional(),
+    email: z.union([z.literal(""), z.email("Format email belum benar.").max(150, "Maksimal 150 karakter.")]),
+    phone: z.string().trim().max(30, "Maksimal 30 karakter.").optional(),
     service: z.string().min(1, "Pilih layanan."),
     source: z.string().min(1, "Pilih sumber."),
     website: z.string().trim().refine((v) => !v || isValidUrl(v), "URL harus diawali http:// atau https://"),
     status: z.string().min(1),
-    notes: z.string().optional(),
+    notes: z.string().max(5000, "Maksimal 5000 karakter.").optional(),
   })
   .refine((v) => v.email || v.phone, { path: ["phone"], message: "Isi minimal nomor telepon atau email." })
 
@@ -35,6 +35,7 @@ export default function ClientForm() {
   const { id } = useParams()
   const editing = Boolean(id)
   const navigate = useNavigate()
+  const [loadError, setLoadError] = useState(null)
   const {
     register,
     control,
@@ -44,7 +45,18 @@ export default function ClientForm() {
     formState: { errors, isSubmitting, isLoading },
   } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: editing ? async () => ({ ...EMPTY, ...(await clientService.get(id)).data }) : EMPTY,
+    defaultValues: editing
+      ? async () => {
+          try {
+            const { data } = await clientService.get(id)
+            // Nilai null dari API dijadikan "" agar input tetap terkontrol
+            return Object.fromEntries(Object.keys(EMPTY).map((k) => [k, data[k] ?? EMPTY[k]]))
+          } catch (e) {
+            setLoadError(e)
+            return EMPTY
+          }
+        }
+      : EMPTY,
   })
   const websiteValue = useWatch({ control, name: "website" })
 
@@ -66,7 +78,9 @@ export default function ClientForm() {
   return (
     <>
       <PageHeader title={editing ? "Ubah klien" : "Tambah klien"} description="Data kontak dan status kerja sama." />
-      {isLoading ? (
+      {loadError ? (
+        <p className="text-destructive">{loadError.status === 404 ? "Klien tidak ditemukan atau sudah dihapus." : loadError.message}</p>
+      ) : isLoading ? (
         <Skeleton className="h-96 w-full max-w-3xl rounded-xl" />
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-3xl gap-4">

@@ -1,6 +1,6 @@
 // Semua akses data lewat sini. Setiap fungsi punya dua jalur: API sungguhan dan mock.
-// Path endpoint di bawah = kontrak di README-BACKEND.md. Ubah di dua tempat bila mengganti.
-import { api, USE_MOCK, ApiError, tokenStore } from "@/lib/api"
+// Path endpoint & payload di bawah = kontrak di README-API.md. Ubah di dua tempat bila mengganti.
+import { api, USE_MOCK, ApiError, tokenStore, pick } from "@/lib/api"
 import { collection, now, notFound } from "@/mocks/db"
 
 const wait = (ms = 300) => new Promise((r) => setTimeout(r, ms))
@@ -20,6 +20,13 @@ const mInvoices = collection("invoices", {
   decorate: (inv) => ({ ...withClient(inv), total: invoiceTotal(inv) }),
 })
 const mSettings = collection("settings")
+
+// Field yang boleh dikirim per resource (id, timestamp, relasi, total, number, portal_token diatur server)
+const INQUIRY_FIELDS = ["name", "contact", "service", "package", "message", "channel", "company_website"]
+const CLIENT_FIELDS = ["name", "company", "email", "phone", "service", "source", "website", "status", "notes"]
+const PROJECT_FIELDS = ["title", "client_id", "service", "status", "progress", "start_date", "due_date", "budget", "url", "url_visible", "description", "milestones"]
+const INVOICE_FIELDS = ["client_id", "project_id", "issue_date", "due_date", "status", "notes", "items"]
+const SETTING_GROUPS = ["profile", "business", "invoice", "notifications"]
 const mUsers = collection("users")
 
 // ---------- Auth (Laravel Sanctum token) ----------
@@ -55,9 +62,11 @@ export const authService = {
 
 // ---------- Publik: form kontak website ----------
 export const publicService = {
-  async submitInquiry(payload) {
+  // keepalive: request tetap terkirim walau pengunjung langsung pindah ke WhatsApp/email
+  async submitInquiry(values) {
+    const payload = pick(values, INQUIRY_FIELDS)
     if (USE_MOCK) return mInquiries.create({ ...payload, source: "website", status: "new" })
-    return api.post("/public/inquiries", payload, { auth: false })
+    return api.post("/public/inquiries", payload, { auth: false, keepalive: true })
   },
   // Halaman portal klien: progres proyek tanpa login, via token unik
   async portal(token) {
@@ -126,7 +135,7 @@ export const dashboardService = {
 export const inquiryService = {
   list: (params) => (USE_MOCK ? mInquiries.list(params) : api.get("/admin/inquiries", params)),
   get: (id) => (USE_MOCK ? mInquiries.get(id) : api.get(`/admin/inquiries/${id}`)),
-  update: (id, payload) => (USE_MOCK ? mInquiries.update(id, payload) : api.patch(`/admin/inquiries/${id}`, payload)),
+  update: (id, payload) => (USE_MOCK ? mInquiries.update(id, payload) : api.patch(`/admin/inquiries/${id}`, pick(payload, ["status"]))),
   remove: (id) => (USE_MOCK ? mInquiries.remove(id) : api.delete(`/admin/inquiries/${id}`)),
   // Ubah inquiry jadi klien baru; backend mengisi client_id dan status=converted
   async convert(id) {
@@ -153,8 +162,14 @@ export const inquiryService = {
 export const clientService = {
   list: (params) => (USE_MOCK ? mClients.list(params) : api.get("/admin/clients", params)),
   get: (id) => (USE_MOCK ? mClients.get(id) : api.get(`/admin/clients/${id}`)),
-  create: (payload) => (USE_MOCK ? mClients.create(payload) : api.post("/admin/clients", payload)),
-  update: (id, payload) => (USE_MOCK ? mClients.update(id, payload) : api.put(`/admin/clients/${id}`, payload)),
+  create: (values) => {
+    const payload = pick(values, CLIENT_FIELDS)
+    return USE_MOCK ? mClients.create(payload) : api.post("/admin/clients", payload)
+  },
+  update: (id, values) => {
+    const payload = pick(values, CLIENT_FIELDS)
+    return USE_MOCK ? mClients.update(id, payload) : api.put(`/admin/clients/${id}`, payload)
+  },
   remove: (id) => (USE_MOCK ? mClients.remove(id) : api.delete(`/admin/clients/${id}`)),
   // Daftar ringkas untuk dropdown
   async options() {
@@ -168,9 +183,15 @@ export const clientService = {
 export const projectService = {
   list: (params) => (USE_MOCK ? mProjects.list(params) : api.get("/admin/projects", params)),
   get: (id) => (USE_MOCK ? mProjects.get(id) : api.get(`/admin/projects/${id}`)),
-  create: (payload) =>
-    USE_MOCK ? mProjects.create({ files: [], milestones: [], portal_token: randomToken(), ...payload }) : api.post("/admin/projects", payload),
-  update: (id, payload) => (USE_MOCK ? mProjects.update(id, payload) : api.put(`/admin/projects/${id}`, payload)),
+  create: (values) => {
+    const payload = pick(values, PROJECT_FIELDS)
+    return USE_MOCK ? mProjects.create({ files: [], milestones: [], portal_token: randomToken(), ...payload }) : api.post("/admin/projects", payload)
+  },
+  // Update parsial: kirim hanya field yang berubah, mis. { milestones: [...] }
+  update: (id, values) => {
+    const payload = pick(values, PROJECT_FIELDS)
+    return USE_MOCK ? mProjects.update(id, payload) : api.put(`/admin/projects/${id}`, payload)
+  },
   remove: (id) => (USE_MOCK ? mProjects.remove(id) : api.delete(`/admin/projects/${id}`)),
 
   async uploadFile(id, file, { visible_to_client = false } = {}) {
@@ -194,7 +215,7 @@ export const projectService = {
     return { data: entry }
   },
   async updateFile(id, fileId, payload) {
-    if (!USE_MOCK) return api.patch(`/admin/projects/${id}/files/${fileId}`, payload)
+    if (!USE_MOCK) return api.patch(`/admin/projects/${id}/files/${fileId}`, pick(payload, ["visible_to_client"]))
     const { data: p } = await mProjects.get(id)
     const files = p.files.map((f) => (f.id === fileId ? { ...f, ...payload } : f))
     await mProjects.update(id, { files })
@@ -216,13 +237,17 @@ export const projectService = {
 export const invoiceService = {
   list: (params) => (USE_MOCK ? mInvoices.list(params) : api.get("/admin/invoices", params)),
   get: (id) => (USE_MOCK ? mInvoices.get(id) : api.get(`/admin/invoices/${id}`)),
-  async create(payload) {
+  async create(values) {
+    const payload = pick(values, INVOICE_FIELDS)
     if (!USE_MOCK) return api.post("/admin/invoices", payload)
     const count = mInvoices.all().length + 1
     const number = `INV-${new Date().getFullYear()}-${String(count).padStart(4, "0")}`
     return mInvoices.create({ number, ...payload })
   },
-  update: (id, payload) => (USE_MOCK ? mInvoices.update(id, payload) : api.put(`/admin/invoices/${id}`, payload)),
+  update: (id, values) => {
+    const payload = pick(values, INVOICE_FIELDS)
+    return USE_MOCK ? mInvoices.update(id, payload) : api.put(`/admin/invoices/${id}`, payload)
+  },
   remove: (id) => (USE_MOCK ? mInvoices.remove(id) : api.delete(`/admin/invoices/${id}`)),
 }
 
@@ -232,7 +257,8 @@ export const settingService = {
     if (!USE_MOCK) return api.get("/admin/settings")
     return mSettings.get(1)
   },
-  async update(payload) {
+  async update(values) {
+    const payload = pick(values, SETTING_GROUPS)
     if (!USE_MOCK) return api.put("/admin/settings", payload)
     return mSettings.update(1, payload)
   },

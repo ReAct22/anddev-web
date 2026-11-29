@@ -7,7 +7,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
-import { ConfirmDelete, PageHeader } from "@/components/admin/kit"
+import { ConfirmDelete, PageHeader, attempt, firstError } from "@/components/admin/kit"
 import { StatusBadge } from "@/components/status-badge"
 import { useFetch } from "@/hooks/use-fetch"
 import { projectService } from "@/services"
@@ -16,17 +16,23 @@ import { serviceLabel } from "@/data/services"
 import { formatBytes, formatDate, formatRupiah } from "@/lib/format"
 import { USE_MOCK } from "@/lib/api"
 
-const MAX_SIZE = 20 * 1024 * 1024 // 20 MB, samakan dengan validasi backend
+// Samakan dengan validasi backend (README-API.md 11.1)
+const MAX_SIZE = 20 * 1024 * 1024
+const ALLOWED_EXT = ["pdf", "png", "jpg", "jpeg", "webp", "gif", "zip", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "fig", "psd", "ai"]
+const ACCEPT = ALLOWED_EXT.map((e) => `.${e}`).join(",")
+const extOf = (name) => name.split(".").pop()?.toLowerCase() ?? ""
+// Signed URL file berumur 30 menit: muat ulang detail tiap 25 menit selama halaman terbuka
+const URL_REFRESH_MS = 25 * 60 * 1000
 
 export default function ProjectDetail() {
   const { id } = useParams()
-  const { data: p, loading, error, reload } = useFetch(() => projectService.get(id), [id])
+  const { data: p, loading, error, reload, setData } = useFetch(() => projectService.get(id), [id], { refreshMs: USE_MOCK ? 0 : URL_REFRESH_MS })
   const fileInput = useRef(null)
   const [uploading, setUploading] = useState(false)
   const [dragging, setDragging] = useState(false)
 
   if (loading && !p) return <Skeleton className="h-96 w-full rounded-xl" />
-  if (error) return <p className="text-destructive">{error.message}</p>
+  if (error) return <p className="text-destructive">{error.status === 404 ? "Proyek tidak ditemukan atau sudah dihapus." : error.message}</p>
 
   const portalUrl = `${window.location.origin}/portal/${p.portal_token}`
 
@@ -35,23 +41,38 @@ export default function ProjectDetail() {
     if (!list.length) return
     const tooBig = list.find((f) => f.size > MAX_SIZE)
     if (tooBig) return toast.error(`${tooBig.name} lebih dari 20 MB.`)
+    const badType = list.find((f) => !ALLOWED_EXT.includes(extOf(f.name)))
+    if (badType) return toast.error(`Jenis file ${badType.name} tidak didukung.`)
     setUploading(true)
+    let done = 0
     try {
-      for (const f of list) await projectService.uploadFile(p.id, f)
-      toast.success(`${list.length} file diunggah.`)
-      reload()
+      for (const f of list) {
+        await projectService.uploadFile(p.id, f)
+        done++
+      }
+      toast.success(`${done} file diunggah.`)
     } catch (e) {
-      toast.error(e.message)
+      toast.error(`${list[done]?.name ?? "File"}: ${firstError(e)}${done ? ` (${done} file lain sudah terunggah)` : ""}`)
     } finally {
+      reload()
       setUploading(false)
       if (fileInput.current) fileInput.current.value = ""
     }
   }
 
+  // Optimistis: centang langsung berubah, dikembalikan bila API gagal
   async function toggleMilestone(i) {
+    const before = p
     const milestones = p.milestones.map((m, j) => (j === i ? { ...m, done: !m.done } : m))
-    await projectService.update(p.id, { milestones })
-    reload()
+    setData({ ...p, milestones })
+    const res = await attempt(() => projectService.update(p.id, { milestones }))
+    if (res?.data) setData(res.data)
+    else setData(before)
+  }
+
+  async function toggleFile(f, visible_to_client) {
+    const res = await attempt(() => projectService.updateFile(p.id, f.id, { visible_to_client }))
+    if (res) setData({ ...p, files: p.files.map((x) => (x.id === f.id ? { ...x, ...res.data } : x)) })
   }
 
   return (
@@ -120,7 +141,7 @@ export default function ProjectDetail() {
                 <Button type="button" variant="outline" size="sm" disabled={uploading} onClick={() => fileInput.current?.click()}>
                   {uploading ? "Mengunggah…" : "Pilih file"}
                 </Button>
-                <input ref={fileInput} type="file" multiple hidden onChange={(e) => upload(e.target.files)} />
+                <input ref={fileInput} type="file" multiple hidden accept={ACCEPT} onChange={(e) => upload(e.target.files)} />
                 {USE_MOCK && <p className="text-xs text-muted-foreground">Mode demo: hanya nama file yang dicatat, file tidak benar-benar diunggah.</p>}
               </div>
               {p.files?.length > 0 && (
@@ -138,10 +159,7 @@ export default function ProjectDetail() {
                         <Switch
                           size="sm"
                           checked={!!f.visible_to_client}
-                          onCheckedChange={async (v) => {
-                            await projectService.updateFile(p.id, f.id, { visible_to_client: v })
-                            reload()
-                          }}
+                          onCheckedChange={(v) => toggleFile(f, v)}
                         />
                         Klien
                       </label>
@@ -178,8 +196,10 @@ export default function ProjectDetail() {
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    navigator.clipboard.writeText(portalUrl)
-                    toast.success("Tautan disalin.")
+                    navigator.clipboard.writeText(portalUrl).then(
+                      () => toast.success("Tautan disalin."),
+                      () => toast.error("Gagal menyalin. Salin manual dari kotak di atas."),
+                    )
                   }}
                 >
                   <Copy /> Salin

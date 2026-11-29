@@ -85,7 +85,7 @@ export default function Clients() {
                         <Pencil />
                       </Link>
                     </Button>
-                    <ConfirmDelete title={`Hapus ${c.name}?`} description="Data klien akan dihapus permanen. Proyek terkait tidak ikut terhapus." onConfirm={() => remove(c)}>
+                    <ConfirmDelete title={`Hapus ${c.name}?`} description={'Klien dihapus dari daftar. Proyek dan invoice-nya tetap ada dengan keterangan "Tanpa klien".'} onConfirm={() => remove(c)}>
                       <Button variant="ghost" size="icon-sm" aria-label={`Hapus ${c.name}`} className="text-destructive">
                         <Trash2 />
                       </Button>

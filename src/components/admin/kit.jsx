@@ -2,6 +2,7 @@
 // Komponen bersama panel admin.
 import { useEffect, useState } from "react"
 import { Controller } from "react-hook-form"
+import { toast } from "sonner"
 import { Search, Inbox, ExternalLink } from "lucide-react"
 import { isValidUrl } from "@/lib/format"
 import { Input } from "@/components/ui/input"
@@ -138,7 +139,7 @@ export function ConfirmDelete({ title = "Hapus data ini?", description = "Tindak
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Batal</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction variant="destructive" onClick={() => attempt(onConfirm)}>
             Hapus
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -206,10 +207,32 @@ export function UrlInput({ id, register, value, onInvalid }) {
   )
 }
 
-/** Gabungkan error validasi Laravel (422) ke react-hook-form */
-export function applyServerErrors(err, setError) {
-  if (err?.status === 422 && err.errors) {
-    Object.entries(err.errors).forEach(([k, msgs]) => setError(k, { message: msgs[0] }))
+/**
+ * Jalankan aksi (hapus, ubah status, dsb.) dan tampilkan error API sebagai toast.
+ * Pesan 422 diambil dari error field pertama, lebih jelas daripada "(dan N kesalahan lain)".
+ */
+export async function attempt(fn, successMessage) {
+  try {
+    const res = await fn()
+    if (successMessage) toast.success(successMessage)
+    return res
+  } catch (err) {
+    toast.error(firstError(err))
+    return undefined
+  }
+}
+
+export const firstError = (err) => Object.values(err?.errors ?? {})[0]?.[0] || err?.message || "Terjadi kesalahan."
+
+/**
+ * Gabungkan error validasi Laravel (422) ke react-hook-form. Kunci bersarang memakai titik
+ * (items.0.qty, business.whatsapp) dan langsung cocok dengan nama field RHF.
+ * Error untuk array utuh ("items", "milestones") ditaruh di `.root`.
+ */
+export function applyServerErrors(err, setError, { arrays = ["items", "milestones"] } = {}) {
+  if (err?.status === 422 && err.errors && Object.keys(err.errors).length) {
+    Object.entries(err.errors).forEach(([k, msgs]) => setError(arrays.includes(k) ? `${k}.root` : k, { message: msgs[0] }))
+    toast.error(firstError(err))
     return true
   }
   return false

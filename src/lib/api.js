@@ -1,4 +1,4 @@
-// Klien HTTP untuk backend Laravel. Kontrak lengkap ada di README-BACKEND.md.
+// Klien HTTP untuk backend Laravel (api-anddev). Kontrak lengkap ada di README-API.md.
 //
 // - VITE_API_URL kosong  -> semua service memakai data mock (localStorage), tanpa backend.
 // - VITE_API_URL terisi  -> request sungguhan dengan Bearer token (Laravel Sanctum).
@@ -7,6 +7,9 @@
 const env = import.meta.env
 export const API_URL = (env.VITE_API_URL || "").replace(/\/$/, "")
 export const USE_MOCK = !API_URL || env.VITE_USE_MOCK === "true"
+
+// Batas waktu request JSON. Unggah file tidak dibatasi (bisa sampai 20 MB).
+const TIMEOUT_MS = 30_000
 
 const TOKEN_KEY = "anddev_token"
 export const tokenStore = {
@@ -19,48 +22,65 @@ export class ApiError extends Error {
   constructor(status, message, errors = {}) {
     super(message)
     this.status = status
-    this.errors = errors // { field: ["pesan"] } dari validasi Laravel (422)
+    this.errors = errors || {} // { field: ["pesan"] } dari validasi Laravel (422)
   }
 }
 
 function toQuery(params = {}) {
   const q = new URLSearchParams()
-  Object.entries(params).forEach(([k, v]) => {
+  Object.entries(params || {}).forEach(([k, v]) => {
     if (v !== undefined && v !== null && v !== "") q.append(k, v)
   })
   const s = q.toString()
   return s ? `?${s}` : ""
 }
 
-export async function request(path, { method = "GET", body, params, auth = true, signal } = {}) {
+function statusMessage(res, data) {
+  if (res.status === 429) {
+    const s = Number(res.headers.get("Retry-After"))
+    return s > 0 ? `Terlalu banyak permintaan. Coba lagi dalam ${s} detik.` : "Terlalu banyak permintaan. Coba lagi sebentar lagi."
+  }
+  // 5xx: pesan Laravel ("Server Error") atau halaman HTML dari proxy, jangan ditampilkan mentah
+  if (res.status >= 500) return "Server sedang bermasalah. Coba lagi beberapa saat lagi."
+  return data.message || `Terjadi kesalahan (${res.status}).`
+}
+
+export async function request(path, { method = "GET", body, params, auth = true, signal, keepalive = false } = {}) {
   const headers = { Accept: "application/json" }
   const isForm = body instanceof FormData
   if (body && !isForm) headers["Content-Type"] = "application/json"
-  const token = tokenStore.get()
-  if (auth && token) headers.Authorization = `Bearer ${token}`
+  const token = auth ? tokenStore.get() : null
+  if (token) headers.Authorization = `Bearer ${token}`
 
+  const signals = [signal, isForm ? null : AbortSignal.timeout(TIMEOUT_MS)].filter(Boolean)
   let res
   try {
     res = await fetch(`${API_URL}${path}${toQuery(params)}`, {
       method,
       headers,
       body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
-      signal,
+      signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0],
+      keepalive,
     })
-  } catch {
+  } catch (e) {
+    if (signal?.aborted) throw e
+    if (e?.name === "TimeoutError") throw new ApiError(0, "Server terlalu lama merespons. Coba lagi.")
     throw new ApiError(0, "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.")
   }
 
   if (res.status === 204) return null
-  const data = await res.json().catch(() => ({}))
+  const isJson = (res.headers.get("Content-Type") || "").includes("json")
+  const data = isJson ? await res.json().catch(() => ({})) : {}
 
   if (!res.ok) {
-    if (res.status === 401) {
+    // Hanya keluarkan sesi bila request ini memang membawa token
+    if (res.status === 401 && token) {
       tokenStore.clear()
       window.dispatchEvent(new Event("auth:unauthorized"))
     }
-    throw new ApiError(res.status, data.message || `Terjadi kesalahan (${res.status})`, data.errors)
+    throw new ApiError(res.status, statusMessage(res, data), data.errors)
   }
+  if (!isJson) throw new ApiError(res.status, "Respons server tidak valid. Periksa VITE_API_URL.")
   return data
 }
 
@@ -71,3 +91,6 @@ export const api = {
   patch: (path, body, opts) => request(path, { ...opts, method: "PATCH", body }),
   delete: (path, opts) => request(path, { ...opts, method: "DELETE" }),
 }
+
+/** Ambil hanya kunci tertentu dari objek (payload sesuai kontrak, tanpa id/timestamp/relasi). */
+export const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]))

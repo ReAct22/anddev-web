@@ -19,15 +19,16 @@ import { PACKAGES } from "@/lib/constants"
 import { publicService } from "@/services"
 
 const schema = z.object({
-  name: z.string().trim().min(2, "Nama wajib diisi."),
+  name: z.string().trim().min(2, "Nama wajib diisi.").max(100, "Nama maksimal 100 karakter."),
   contact: z
     .string()
     .trim()
     .min(6, "Isi nomor WhatsApp atau email yang bisa dihubungi.")
+    .max(150, "Maksimal 150 karakter.")
     .refine((v) => /^[\d\s+()-]{8,}$/.test(v) || z.email().safeParse(v).success, "Format nomor atau email belum benar."),
   service: z.string().min(1),
   package: z.string().optional(),
-  message: z.string().trim().min(10, "Ceritakan sedikit kebutuhan Anda (minimal 10 karakter)."),
+  message: z.string().trim().min(10, "Ceritakan sedikit kebutuhan Anda (minimal 10 karakter).").max(5000, "Pesan maksimal 5000 karakter."),
   company_website: z.string().max(0).optional(), // honeypot anti-spam, harus kosong
 })
 
