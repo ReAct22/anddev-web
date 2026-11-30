@@ -10,6 +10,8 @@ Backend: proyek Laravel terpisah **api-anddev** (Laravel 13 + Sanctum, di Railwa
 ada di **[README-API.md](README-API.md)** (rancangan awal: [README-BACKEND.md](README-BACKEND.md)). `VITE_API_URL` wajib
 diisi; tidak ada lagi mode demo/mock.
 
+Rencana & backlog pengembangan berikutnya: **[README-NEXT.md](README-NEXT.md)**.
+
 ## Menjalankan
 
 ```bash

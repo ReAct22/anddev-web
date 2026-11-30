@@ -1,5 +1,7 @@
 # ROADMAP AndDev
 
+> **Catatan lama** (sebelum backend & production). Rencana terbaru ada di [README-NEXT.md](README-NEXT.md).
+
 Prioritas dari yang paling berdampak untuk dapat client pertama.
 Legenda: [x] selesai · [~] kode selesai, **isi/aksi dari Anda** masih diperlukan (cari teks `TODO:` di `src/`, tampil kuning) · [ ] belum.
 

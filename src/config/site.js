@@ -12,8 +12,8 @@ export const SITE = {
   // URL produksi tanpa garis miring di akhir. Dipakai untuk canonical, Open Graph, dan sitemap.
   url: env.VITE_SITE_URL || "https://anddev.example.com",
   // Nomor WhatsApp format internasional tanpa + (contoh 6281234567890)
-  wa: env.VITE_WA_NUMBER || "628XXXXXXXXXX",
-  email: env.VITE_CONTACT_EMAIL || "email@domain.com",
+  wa: env.VITE_WA_NUMBER || "6285880591614",
+  email: env.VITE_CONTACT_EMAIL || "anddev@and-dev.my.id",
   responseHours: "TODO: Isi jam respon, misal Senin-Sabtu, 09.00-20.00 WIB",
   location: "Indonesia",
   // Kosongkan ("") untuk menyembunyikan dari footer
