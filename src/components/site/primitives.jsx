@@ -16,14 +16,27 @@ import {
 
 const EASE = [0.22, 1, 0.36, 1]
 
-/** Teks yang diawali "TODO:" tampil kuning sebagai pengingat konten yang belum diisi. */
-export function Text({ children, as: Tag = "span", className }) {
-  if (typeof children === "string" && children.startsWith("TODO:")) {
+/**
+ * Pengingat konten "TODO:" hanya tampil (kuning) saat `npm run dev`.
+ * Di build produksi pengunjung tidak pernah melihatnya: teks TODO disembunyikan atau diganti `fallback`.
+ */
+export const SHOW_TODO = import.meta.env.DEV
+export const isTodo = (v) => typeof v === "string" && v.startsWith("TODO:")
+/** Nilai siap tampil: "" bila masih TODO di produksi. */
+export const filled = (v) => (isTodo(v) && !SHOW_TODO ? "" : v)
+
+export function Text({ children, as: Tag = "span", className, fallback = null }) {
+  if (isTodo(children)) {
+    if (!SHOW_TODO) return fallback == null ? null : <Tag className={className}>{fallback}</Tag>
     return <Tag className={cn("todo", className)}>{children.replace(/^TODO:\s*/, "")}</Tag>
   }
   return <Tag className={className}>{children}</Tag>
 }
-export const isTodo = (v) => typeof v === "string" && v.startsWith("TODO:")
+
+/** Petunjuk untuk pemilik situs (mis. "pasang screenshot"), hanya saat development. */
+export function TodoHint({ children }) {
+  return SHOW_TODO ? <span className="todo">{children}</span> : null
+}
 
 /** Muncul halus saat masuk viewport (Motion). */
 export function Reveal({ children, className, delay = 0, as = "div", y = 24 }) {

@@ -3,7 +3,7 @@ import { UserRound } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { PageHero, Reveal, Section, SectionHead, Seo, Stagger, StaggerItem, Text } from "@/components/site/primitives"
+import { PageHero, Reveal, Section, SectionHead, Seo, Stagger, StaggerItem, Text, TodoHint } from "@/components/site/primitives"
 import { CtaBlock } from "@/components/site/blocks"
 import { ABOUT } from "@/data/content"
 import { STACK } from "@/data/services"
@@ -24,7 +24,7 @@ export default function About() {
               <div className="grid aspect-[4/5] w-full place-items-center rounded-2xl border bg-[linear-gradient(160deg,color-mix(in_oklch,var(--brand)_20%,var(--muted)),var(--muted))] text-muted-foreground">
                 <span className="flex flex-col items-center gap-3 p-6 text-center text-sm">
                   <UserRound className="size-12" />
-                  <span className="todo">Pasang foto profesional: simpan di public/img/andrean.jpg lalu isi ABOUT.photo</span>
+                  <TodoHint>Pasang foto profesional: simpan di public/img/andrean.jpg lalu isi ABOUT.photo</TodoHint>
                 </span>
               </div>
             )}

@@ -70,7 +70,7 @@ export default function Services() {
                     <p className="text-sm text-muted-foreground">{p.subtitle}</p>
                   </div>
                   <div className={cn("font-heading text-2xl font-bold", isTodo(p.price) && "text-base font-normal")}>
-                    <Text>{p.price}</Text>
+                    <Text fallback="Harga menyesuaikan kebutuhan">{p.price}</Text>
                   </div>
                   <CheckList items={p.features} />
                   <Button asChild size="lg" variant={p.featured ? "default" : "outline"} className="mt-auto">

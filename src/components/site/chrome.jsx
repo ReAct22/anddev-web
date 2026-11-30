@@ -11,7 +11,7 @@ import { Logo, WhatsAppIcon } from "@/components/brand"
 import { SITE, waLink } from "@/config/site"
 import { PUBLISHED_POSTS } from "@/data/content"
 import { SERVICES } from "@/data/services"
-import { Text } from "./primitives"
+import { Text, filled } from "./primitives"
 import { cn } from "@/lib/utils"
 
 export const NAV = [
@@ -176,9 +176,11 @@ export function Footer() {
                 <Mail className="size-4" /> {SITE.email}
               </a>
             </li>
-            <li className="flex items-start gap-2">
-              <Clock className="mt-0.5 size-4 shrink-0" /> <Text>{SITE.responseHours}</Text>
-            </li>
+            {filled(SITE.responseHours) && (
+              <li className="flex items-start gap-2">
+                <Clock className="mt-0.5 size-4 shrink-0" /> <Text>{SITE.responseHours}</Text>
+              </li>
+            )}
           </ul>
           {socials.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-3 text-sm text-muted-foreground">

@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { PageHero, Reveal, Section, Seo, Text } from "@/components/site/primitives"
+import { PageHero, Reveal, Section, Seo, Text, filled } from "@/components/site/primitives"
 import { WhatsAppIcon } from "@/components/brand"
 import { SITE, mailLink, waLink } from "@/config/site"
 import { SERVICE_OPTIONS, serviceLabel } from "@/data/services"
@@ -73,7 +73,14 @@ export default function Contact() {
     reset,
   } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", contact: "", service: initialPackage === "Custom" ? "sistem-informasi" : "website", package: initialPackage, message: "", company_website: "" },
+    defaultValues: {
+      name: "",
+      contact: "",
+      service: initialPackage === "Custom" ? "sistem-informasi" : "website",
+      package: initialPackage,
+      message: "",
+      company_website: "",
+    },
   })
 
   // Simpan ke database (bila backend ada) lalu buka WhatsApp/email. Gagal simpan tidak menghalangi pengiriman.
@@ -169,7 +176,12 @@ export default function Contact() {
                       />
                     </Field>
                   </div>
-                  <Field id="message" label="Ceritakan kebutuhan Anda" error={errors.message?.message} hint="Tidak perlu teknis. Tujuan dan masalahnya saja sudah cukup.">
+                  <Field
+                    id="message"
+                    label="Ceritakan kebutuhan Anda"
+                    error={errors.message?.message}
+                    hint="Tidak perlu teknis. Tujuan dan masalahnya saja sudah cukup."
+                  >
                     <Textarea
                       id="message"
                       rows={6}
@@ -201,21 +213,28 @@ export default function Contact() {
               { icon: <WhatsAppIcon className="size-5" />, title: "WhatsApp", text: "Jalur tercepat untuk diskusi awal.", href: waLink() },
               { icon: <Mail className="size-5" />, title: "Email", text: SITE.email, href: `mailto:${SITE.email}` },
               { icon: <Clock className="size-5" />, title: "Jam respon", text: SITE.responseHours },
-            ].map((it) => (
-              <div key={it.title} className="flex gap-4">
-                <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">{it.icon}</div>
-                <div className="text-sm">
-                  <strong className="block">{it.title}</strong>
-                  {it.href ? (
-                    <a className="text-muted-foreground hover:text-foreground" href={it.href} target={it.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">
-                      {it.text}
-                    </a>
-                  ) : (
-                    <Text className="text-muted-foreground">{it.text}</Text>
-                  )}
+            ]
+              .filter((it) => filled(it.text))
+              .map((it) => (
+                <div key={it.title} className="flex gap-4">
+                  <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">{it.icon}</div>
+                  <div className="text-sm">
+                    <strong className="block">{it.title}</strong>
+                    {it.href ? (
+                      <a
+                        className="text-muted-foreground hover:text-foreground"
+                        href={it.href}
+                        target={it.href.startsWith("http") ? "_blank" : undefined}
+                        rel="noopener noreferrer"
+                      >
+                        {it.text}
+                      </a>
+                    ) : (
+                      <Text className="text-muted-foreground">{it.text}</Text>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
             <p className="text-sm text-muted-foreground">Data yang Anda isi hanya dipakai untuk membalas pesan ini dan tidak dibagikan ke pihak lain.</p>
           </Reveal>
         </div>

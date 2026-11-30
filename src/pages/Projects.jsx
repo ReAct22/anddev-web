@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { PageHero, Reveal, Section, Seo, Text, isTodo } from "@/components/site/primitives"
+import { PageHero, Reveal, Section, Seo, Text, filled, isTodo } from "@/components/site/primitives"
 import { CtaBlock, ProjectCover } from "@/components/site/blocks"
 import { PortfolioGrid } from "@/components/site/portfolio-grid"
 import { SITE } from "@/config/site"
@@ -65,13 +65,15 @@ export function ProjectDetail() {
 
   const idx = portfolios.findIndex((x) => x.slug === p.slug)
   const next = portfolios.length > 1 && idx >= 0 ? portfolios[(idx + 1) % portfolios.length] : null
-  const description = (!isTodo(p.summary) && p.summary) || p.headline || p.title
+  const description = (!isTodo(p.summary) && p.summary) || (!isTodo(p.headline) && p.headline) || p.title
   const meta = [
     ["Peran", p.role],
     ["Durasi", p.duration],
     ["Tipe", p.type],
-  ].filter(([, v]) => v)
-  const blocks = BLOCKS.filter((b) => (b.key === "stack" ? p.stack?.length : p[b.key]))
+  ].filter(([, v]) => filled(v))
+  // Di produksi, isi yang masih TODO dianggap kosong dan tidak ditampilkan
+  const stack = (p.stack ?? []).filter(filled)
+  const blocks = BLOCKS.filter((b) => (b.key === "stack" ? stack.length : filled(p[b.key])))
 
   return (
     <>
@@ -83,8 +85,8 @@ export function ProjectDetail() {
         type="article"
         jsonLd={{ "@context": "https://schema.org", "@type": "CreativeWork", name: p.title, description, author: { "@type": "Person", name: SITE.owner }, url: `${SITE.url}/proyek/${p.slug}` }}
       />
-      <PageHero crumbs={[{ label: "Proyek", to: "/proyek" }, { label: p.title }]} title={p.headline || p.title}>
-        {p.summary && <Text>{p.summary}</Text>}
+      <PageHero crumbs={[{ label: "Proyek", to: "/proyek" }, { label: p.title }]} title={filled(p.headline) || p.title}>
+        {filled(p.summary) && <Text>{p.summary}</Text>}
       </PageHero>
       {(meta.length > 0 || p.demo_url) && (
         <div className="container-page">
@@ -120,7 +122,7 @@ export function ProjectDetail() {
               <h2 className="mt-1 font-heading text-2xl font-semibold">{b.title}</h2>
               {b.key === "stack" ? (
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {p.stack.map((t) =>
+                  {stack.map((t) =>
                     isTodo(t) ? (
                       <Text key={t} className="text-sm">
                         {t}

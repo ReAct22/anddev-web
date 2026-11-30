@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { FAQ } from "@/data/faq"
 import { TESTIMONIALS } from "@/data/content"
-import { Reveal, Section, SectionHead, Stagger, StaggerItem, Text } from "./primitives"
+import { Reveal, Section, SectionHead, Stagger, StaggerItem, TodoHint, filled } from "./primitives"
 import { WaButton } from "./chrome"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
@@ -38,7 +38,7 @@ export function ProjectCover({ src, alt, className }) {
       >
         <span className="flex flex-col items-center gap-2 text-xs">
           <ImageIcon className="size-6" />
-          {src?.startsWith("/") ? <span className="todo">Tambahkan screenshot: public{src}</span> : <span>Gambar belum tersedia</span>}
+          <TodoHint>{src?.startsWith("/") ? `Tambahkan screenshot: public${src}` : "Tambahkan gambar di Admin › Portofolio"}</TodoHint>
         </span>
       </div>
     )
@@ -62,7 +62,7 @@ export function ProjectCard({ project }) {
         </div>
         <h3 className="font-heading text-lg font-semibold">{project.title}</h3>
         <p className="text-sm text-muted-foreground">
-          <Text>{project.summary || project.headline}</Text>
+          {filled(project.summary) || filled(project.headline)}
         </p>
         <Button asChild variant="outline" className="mt-auto self-start">
           <Link to={`/proyek/${project.slug}`}>
