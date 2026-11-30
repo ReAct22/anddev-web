@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Skeleton } from "@/components/ui/skeleton"
 import { FormField, PageHeader, UrlInput, firstError } from "@/components/admin/kit"
+import { ImageField } from "@/components/admin/image-field"
 import { portfolioService } from "@/services"
 import { isValidUrl } from "@/lib/format"
 
@@ -109,7 +110,8 @@ export default function PortfolioForm() {
         }
       : EMPTY,
   })
-  const [imageUrl, demoUrl, tags, stack, status] = useWatch({ control, name: ["image_url", "demo_url", "tags", "stack", "status"] })
+  const [demoUrl, tags, stack, status] = useWatch({ control, name: ["demo_url", "tags", "stack", "status"] })
+  const [uploading, setUploading] = useState(false)
 
   async function onSubmit(values) {
     try {
@@ -202,10 +204,15 @@ export default function PortfolioForm() {
               <CardTitle>Tampilan</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
-              <FormField id="image_url" label="Gambar" error={errors.image_url?.message} className="sm:col-span-2" hint='URL https:// atau path file di folder public situs, mis. "/img/projects/telephony.png". Rasio 16:9.'>
-                <Input id="image_url" placeholder="/img/projects/nama.png" {...register("image_url")} aria-invalid={!!errors.image_url} />
+              <FormField id="image_url" label="Gambar" error={errors.image_url?.message} className="sm:col-span-2" hint='Unggah screenshot, atau isi URL https:// / path file di folder public situs (mis. "/img/projects/telephony.png").'>
+                <Controller
+                  control={control}
+                  name="image_url"
+                  render={({ field }) => (
+                    <ImageField folder="portfolios" value={field.value} onChange={field.onChange} invalid={!!errors.image_url} placeholder="https:// atau /img/projects/nama.png" onBusyChange={setUploading} />
+                  )}
+                />
               </FormField>
-              {imageUrl && isUrlOrPath(imageUrl) && <img src={imageUrl} alt="Pratinjau gambar" className="aspect-video w-full rounded-lg border object-cover sm:col-span-2" />}
               <FormField id="demo_url" label="URL demo" error={errors.demo_url?.message} className="sm:col-span-2" hint='Kosongkan bila tidak ada; tombol "Lihat demo" ikut tersembunyi.'>
                 <UrlInput id="demo_url" register={register("demo_url")} value={demoUrl} onInvalid={() => setError("demo_url", { message: "URL harus diawali http:// atau https://" })} />
               </FormField>
@@ -231,8 +238,8 @@ export default function PortfolioForm() {
           </Card>
 
           <div className="flex gap-2">
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Menyimpan…" : editing ? "Simpan perubahan" : "Tambah studi kasus"}
+            <Button type="submit" disabled={isSubmitting || uploading}>
+              {isSubmitting ? "Menyimpan…" : uploading ? "Menunggu unggahan…" : editing ? "Simpan perubahan" : "Tambah studi kasus"}
             </Button>
             <Button asChild variant="outline">
               <Link to="/admin/portfolios">Batal</Link>

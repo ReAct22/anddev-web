@@ -11,6 +11,7 @@ import { Reveal, Section, SectionHead, Stagger, StaggerItem, TodoHint, filled } 
 import { WaButton } from "./chrome"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
+import { imageUrl } from "@/lib/image"
 
 export function CheckList({ items, className }) {
   return (
@@ -43,7 +44,7 @@ export function ProjectCover({ src, alt, className }) {
       </div>
     )
   }
-  return <img src={src} alt={alt} loading="lazy" decoding="async" width={1280} height={720} onError={() => setFailed(true)} className={cn("aspect-video w-full object-cover", className)} />
+  return <img src={imageUrl(src, "f_auto,q_auto,w_1280")} alt={alt} loading="lazy" decoding="async" width={1280} height={720} onError={() => setFailed(true)} className={cn("aspect-video w-full object-cover", className)} />
 }
 
 export function ProjectCard({ project }) {

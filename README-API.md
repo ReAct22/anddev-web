@@ -187,6 +187,7 @@ Semua path di bawah `/api/v1`.
 | GET/PUT/DELETE   | `/admin/products/{id}`                | ✓     | `productService.get/update/remove`        |
 | GET/POST         | `/admin/portfolios`                   | ✓     | `portfolioService.list/create`            |
 | GET/PUT/DELETE   | `/admin/portfolios/{id}`              | ✓     | `portfolioService.get/update/remove`      |
+| POST             | `/admin/media/signature`              | ✓     | `mediaService.uploadImage` (Cloudinary)   |
 | GET/PUT          | `/admin/settings`                     | ✓     | `settingService.get/update`               |
 
 Tambahan: `GET /up` (health check, 200) dan `GET /api/v1` (`{ "name": "AndDev API", "version": "v1" }`).
@@ -776,6 +777,59 @@ php artisan db:seed --class=PortfolioSeeder
 Slug yang sudah ada dilewati (aman diulang, tidak menimpa editan admin). `published: false` masuk sebagai `draft`.
 Seeder ini tidak ikut `db:seed` biasa yang jalan tiap deploy.
 
+### Upload gambar produk & portofolio (Cloudinary)
+
+File **tidak lewat API**. Browser admin mengunggah langsung ke Cloudinary; API hanya memberi signature.
+
+#### POST `/admin/media/signature`
+
+Body: `{ "folder": "products" }` atau `{ "folder": "portfolios" }`.
+
+```json
+{
+  "data": {
+    "upload_url": "https://api.cloudinary.com/v1_1/<cloud_name>/image/upload",
+    "cloud_name": "<cloud_name>",
+    "api_key": "743…",
+    "params": { "folder": "anddev/products", "timestamp": "1764550000", "upload_preset": "anddev" },
+    "signature": "a1b2c3…"
+  }
+}
+```
+
+- Server belum diisi variabel Cloudinary → 503 `{ "message": "Upload gambar belum dikonfigurasi di server." }`.
+- Signature berlaku ±1 jam; minta baru untuk setiap upload.
+- `params` dikirim apa adanya. Jangan menambah parameter lain ke form Cloudinary, karena signature-nya jadi tidak cocok (401 dari Cloudinary).
+
+Contoh di frontend:
+
+```js
+async function uploadImage(file, folder) {
+  const { data } = await api.post('/admin/media/signature', { folder })   // 'products' | 'portfolios'
+
+  const form = new FormData()
+  form.append('file', file)
+  form.append('api_key', data.api_key)
+  form.append('signature', data.signature)
+  Object.entries(data.params).forEach(([k, v]) => form.append(k, v))
+
+  const res = await fetch(data.upload_url, { method: 'POST', body: form })   // langsung ke Cloudinary, tanpa token API
+  const json = await res.json()
+  if (!res.ok) throw new Error(json.error?.message ?? 'Upload gagal')
+
+  return json.secure_url   // simpan sebagai image_url lewat POST/PATCH produk atau portofolio
+}
+```
+
+Validasi ukuran & tipe di browser sebelum upload (mis. `image/jpeg|png|webp`, maks 5 MB). Untuk tampilan, sisipkan
+transformasi ke URL: `…/image/upload/f_auto,q_auto,w_800/…`. Gambar yang diganti tidak otomatis terhapus di Cloudinary.
+
+**Di frontend** sudah dipakai lewat `mediaService.uploadImage(file, folder, { onProgress })` (`src/services/index.js`) dan
+komponen `ImageField` (`src/components/admin/image-field.jsx`) di form Produk & Portofolio: tombol Unggah, drag & drop,
+progres, pratinjau, hapus, dan input URL manual. Validasi browser: JPG/PNG/WebP/GIF, maks 5 MB. Tombol Simpan
+dinonaktifkan selama unggahan berjalan. Tampilan memakai `src/lib/image.js`: `w_800` (kartu produk), `w_1280` (cover
+studi kasus), thumbnail admin `w_160,h_100,c_fill`, dan Open Graph `w_1200,h_630,c_fill` (juga di `scripts/prerender.mjs`).
+
 ---
 
 ## 15. Pengaturan
@@ -857,5 +911,6 @@ Lewat batas → 429 dengan header `Retry-After` (detik).
 - [ ] Portal `/portal/{token}`: hanya URL/file/invoice yang diizinkan; "Ganti tautan" mematikan tautan lama
 - [ ] Invoice: nomor otomatis berurutan, total benar, versi cetak memuat rekening dari Pengaturan
 - [ ] Produk: tambah (slug kosong → otomatis), ubah urutan, Tayang/Draf; `/produk` hanya menampilkan yang Tayang
+- [ ] Unggah gambar di form Produk & Portofolio (drag & drop), tersimpan sebagai URL Cloudinary dan tampil di website
 - [ ] Portofolio: tambah studi kasus, Tayang → muncul di Beranda, `/proyek`, dan `/proyek/{slug}`; Draf → detail 404
 - [ ] Pengaturan tersimpan dan terbaca ulang setelah refresh

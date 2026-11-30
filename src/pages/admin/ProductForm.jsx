@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Skeleton } from "@/components/ui/skeleton"
-import { FormField, PageHeader, UrlInput, applyServerErrors } from "@/components/admin/kit"
+import { FormField, PageHeader, applyServerErrors } from "@/components/admin/kit"
+import { ImageField } from "@/components/admin/image-field"
 import { productService } from "@/services"
 import { formatRupiah, isValidUrl } from "@/lib/format"
 
@@ -57,7 +58,7 @@ export default function ProductForm() {
         }
       : EMPTY,
   })
-  const imageUrl = useWatch({ control, name: "image_url" })
+  const [uploading, setUploading] = useState(false)
   const price = useWatch({ control, name: "price" })
 
   async function onSubmit(values) {
@@ -122,10 +123,13 @@ export default function ProductForm() {
               <CardDescription>Gambar, urutan, dan status tayang.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
-              <FormField id="image_url" label="URL gambar" error={errors.image_url?.message} className="sm:col-span-2" hint="Rasio 16:9 paling rapi. Kosongkan bila tidak ada.">
-                <UrlInput id="image_url" register={register("image_url")} value={imageUrl} onInvalid={() => setError("image_url", { message: "URL harus diawali http:// atau https://" })} />
+              <FormField id="image_url" label="Gambar" error={errors.image_url?.message} className="sm:col-span-2" hint="Unggah gambar, atau tempel URL https:// gambar yang sudah online. Kosongkan bila tidak ada.">
+                <Controller
+                  control={control}
+                  name="image_url"
+                  render={({ field }) => <ImageField folder="products" value={field.value} onChange={field.onChange} invalid={!!errors.image_url} onBusyChange={setUploading} />}
+                />
               </FormField>
-              {isValidUrl(imageUrl) && <img src={imageUrl} alt="Pratinjau gambar produk" className="aspect-video w-full rounded-lg border object-cover sm:col-span-2" />}
               <FormField id="sort_order" label="Urutan" error={errors.sort_order?.message} hint="Angka kecil tampil duluan.">
                 <Input id="sort_order" type="number" min={0} max={65535} {...register("sort_order")} aria-invalid={!!errors.sort_order} />
               </FormField>
@@ -148,8 +152,8 @@ export default function ProductForm() {
           </Card>
 
           <div className="flex gap-2">
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Menyimpan…" : editing ? "Simpan perubahan" : "Tambah produk"}
+            <Button type="submit" disabled={isSubmitting || uploading}>
+              {isSubmitting ? "Menyimpan…" : uploading ? "Menunggu unggahan…" : editing ? "Simpan perubahan" : "Tambah produk"}
             </Button>
             <Button asChild variant="outline">
               <Link to="/admin/products">Batal</Link>

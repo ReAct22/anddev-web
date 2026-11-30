@@ -33,6 +33,9 @@ async function fetchPortfolios() {
   }
 }
 const projects = await fetchPortfolios()
+
+// Sama dengan src/lib/image.js: gambar Cloudinary dipotong 1200x630 untuk Open Graph
+const ogImageUrl = (url) => url?.replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)/, "$1f_jpg,q_auto,w_1200,h_630,c_fill/")
 const posts = (await readJson("src/data/posts.json")).filter((p) => p.published)
 
 const isTodo = (s) => typeof s === "string" && s.startsWith("TODO:")
@@ -46,7 +49,7 @@ const routes = [
     path: `/proyek/${p.slug}`,
     title: p.title,
     description: (!isTodo(p.summary) && p.summary) || p.headline || p.title,
-    image: p.image_url || undefined,
+    image: p.image_url ? ogImageUrl(p.image_url) : undefined,
     type: "article",
     priority: "0.7",
     lastmod: p.updated_at?.slice(0, 10),

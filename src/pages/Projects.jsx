@@ -12,6 +12,7 @@ import { useFetch } from "@/hooks/use-fetch"
 import { usePortfolios } from "@/hooks/use-portfolios"
 import { publicService } from "@/services"
 import NotFound from "./NotFound"
+import { ogImageUrl } from "@/lib/image"
 
 export function ProjectList() {
   return (
@@ -81,7 +82,7 @@ export function ProjectDetail() {
         title={p.title}
         path={`/proyek/${p.slug}`}
         description={description}
-        image={p.image_url || undefined}
+        image={p.image_url ? ogImageUrl(p.image_url) : undefined}
         type="article"
         jsonLd={{ "@context": "https://schema.org", "@type": "CreativeWork", name: p.title, description, author: { "@type": "Person", name: SITE.owner }, url: `${SITE.url}/proyek/${p.slug}` }}
       />

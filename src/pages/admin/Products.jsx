@@ -10,6 +10,7 @@ import { useFetch } from "@/hooks/use-fetch"
 import { productService } from "@/services"
 import { PRODUCT_STATUS, toOptions } from "@/lib/constants"
 import { formatRupiah } from "@/lib/format"
+import { thumbUrl } from "@/lib/image"
 
 export default function Products() {
   // Urutan sama dengan halaman publik: sort_order kecil tampil duluan
@@ -66,7 +67,7 @@ export default function Products() {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       {p.image_url ? (
-                        <img src={p.image_url} alt="" className="size-10 rounded-md border object-cover" loading="lazy" />
+                        <img src={thumbUrl(p.image_url)} alt="" className="size-10 rounded-md border object-cover" loading="lazy" />
                       ) : (
                         <div className="grid size-10 place-items-center rounded-md border bg-muted text-muted-foreground">
                           <Package className="size-4" />

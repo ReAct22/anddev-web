@@ -1,6 +1,6 @@
 // Semua akses data lewat sini. Path endpoint & payload di bawah = kontrak di README-API.md.
 // Ubah di dua tempat bila mengganti.
-import { api, tokenStore, pick } from "@/lib/api"
+import { api, ApiError, tokenStore, pick } from "@/lib/api"
 
 // Field yang boleh dikirim per resource (id, timestamp, relasi, total, number, portal_token diatur server)
 const INQUIRY_FIELDS = ["name", "contact", "service", "package", "message", "channel", "company_website"]
@@ -112,6 +112,51 @@ export const portfolioService = {
   create: (values) => api.post("/admin/portfolios", pick(values, PORTFOLIO_FIELDS)),
   update: (id, values) => api.put(`/admin/portfolios/${id}`, pick(values, PORTFOLIO_FIELDS)),
   remove: (id) => api.delete(`/admin/portfolios/${id}`),
+}
+
+// ---------- Media: upload gambar produk & portofolio ke Cloudinary ----------
+// File tidak lewat API: API hanya memberi signature (README-API.md §14 "Upload gambar"), browser mengunggah langsung.
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
+export const IMAGE_MAX_BYTES = 5 * 1024 * 1024
+
+export const mediaService = {
+  /**
+   * @param {File} file
+   * @param {"products"|"portfolios"} folder
+   * @param {{ onProgress?: (percent: number) => void }} [opts]
+   * @returns {Promise<string>} secure_url, disimpan sebagai image_url
+   */
+  async uploadImage(file, folder, { onProgress } = {}) {
+    if (!IMAGE_TYPES.includes(file.type)) throw new ApiError(422, "Format gambar harus JPG, PNG, WebP, atau GIF.")
+    if (file.size > IMAGE_MAX_BYTES) throw new ApiError(422, "Ukuran gambar maksimal 5 MB.")
+
+    const { data } = await api.post("/admin/media/signature", { folder })
+    const form = new FormData()
+    form.append("file", file)
+    form.append("api_key", data.api_key)
+    form.append("signature", data.signature)
+    // params dikirim apa adanya; parameter tambahan membuat signature tidak cocok (401 dari Cloudinary)
+    Object.entries(data.params).forEach(([k, v]) => form.append(k, v))
+
+    // XHR (bukan fetch) agar progres unggah bisa ditampilkan
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest()
+      xhr.open("POST", data.upload_url)
+      xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100))
+      xhr.onerror = () => reject(new ApiError(0, "Gagal terhubung ke Cloudinary. Periksa koneksi internet Anda."))
+      xhr.onload = () => {
+        let json = {}
+        try {
+          json = JSON.parse(xhr.responseText)
+        } catch {
+          // respons bukan JSON
+        }
+        if (xhr.status >= 200 && xhr.status < 300 && json.secure_url) resolve(json.secure_url)
+        else reject(new ApiError(xhr.status, `Upload gagal: ${json.error?.message || `Cloudinary membalas ${xhr.status}`}`))
+      }
+      xhr.send(form)
+    })
+  },
 }
 
 // ---------- Pengaturan ----------

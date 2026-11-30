@@ -10,6 +10,7 @@ import { useFetch } from "@/hooks/use-fetch"
 import { usePortfolios } from "@/hooks/use-portfolios"
 import { publicService } from "@/services"
 import { formatRupiah } from "@/lib/format"
+import { imageUrl } from "@/lib/image"
 
 /**
  * Deskripsi produk dari API (teks biasa). Baris berurutan yang diawali "- " atau "• " menjadi checklist,
@@ -34,7 +35,7 @@ function ProductCard({ p, hasCaseStudy }) {
   return (
     <Card className="h-full overflow-hidden pt-0">
       {p.image_url ? (
-        <img src={p.image_url} alt={p.name} loading="lazy" className="aspect-video w-full border-b object-cover" />
+        <img src={imageUrl(p.image_url)} alt={p.name} loading="lazy" className="aspect-video w-full border-b object-cover" />
       ) : (
         <div className="grid aspect-video w-full place-items-center border-b bg-muted/60 text-muted-foreground">
           <Package className="size-10" />

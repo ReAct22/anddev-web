@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/status-badge"
 import { useFetch } from "@/hooks/use-fetch"
 import { portfolioService } from "@/services"
 import { PRODUCT_STATUS, toOptions } from "@/lib/constants"
+import { thumbUrl } from "@/lib/image"
 
 export default function Portfolios() {
   // Urutan sama dengan halaman publik /proyek: sort_order kecil tampil duluan
@@ -66,7 +67,7 @@ export default function Portfolios() {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       {p.image_url ? (
-                        <img src={p.image_url} alt="" className="h-10 w-16 rounded-md border object-cover" loading="lazy" />
+                        <img src={thumbUrl(p.image_url)} alt="" className="h-10 w-16 rounded-md border object-cover" loading="lazy" />
                       ) : (
                         <div className="grid h-10 w-16 place-items-center rounded-md border bg-muted text-muted-foreground">
                           <ImageIcon className="size-4" />
