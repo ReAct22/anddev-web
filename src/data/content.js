@@ -1,9 +1,6 @@
-import projectsJson from "./projects.json"
 import postsJson from "./posts.json"
 
-// Studi kasus portofolio (statis). Hanya yang published: true yang tampil di website.
-export const PROJECTS = projectsJson.filter((p) => p.published)
-export const getProject = (slug) => PROJECTS.find((p) => p.slug === slug)
+// Studi kasus portofolio kini diatur dari Admin › Portofolio (API GET /public/portfolios), bukan dari file ini.
 
 // Testimoni: isi HANYA dengan testimoni asli dari client (dengan izin). Bagian testimoni otomatis
 // tersembunyi selama array ini kosong.

@@ -17,7 +17,22 @@ const TAGLINE = "Jasa & Produk IT"
 
 const readJson = async (p) => JSON.parse(await readFile(join(root, p), "utf8"))
 const pages = await readJson("src/data/seo.json")
-const projects = (await readJson("src/data/projects.json")).filter((p) => p.published)
+const API_URL = (env.VITE_API_URL || "").replace(/\/$/, "")
+
+// Studi kasus dari API (hanya published). Gagal = build tetap jalan; halaman /proyek/:slug tetap bisa dibuka
+// (dirender di browser), hanya tanpa meta/preview khusus & tidak masuk sitemap sampai build berikutnya.
+async function fetchPortfolios() {
+  if (!API_URL) return console.warn("⚠ VITE_API_URL kosong: studi kasus tidak di-prerender"), []
+  try {
+    const res = await fetch(`${API_URL}/public/portfolios?per_page=100`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20_000) })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return (await res.json()).data ?? []
+  } catch (e) {
+    console.warn(`⚠ Gagal mengambil portofolio dari API (${e.message}): studi kasus tidak di-prerender`)
+    return []
+  }
+}
+const projects = await fetchPortfolios()
 const posts = (await readJson("src/data/posts.json")).filter((p) => p.published)
 
 const isTodo = (s) => typeof s === "string" && s.startsWith("TODO:")
@@ -30,10 +45,11 @@ const routes = [
   ...projects.map((p) => ({
     path: `/proyek/${p.slug}`,
     title: p.title,
-    description: isTodo(p.summary) ? p.headline : p.summary,
-    image: p.image,
+    description: (!isTodo(p.summary) && p.summary) || p.headline || p.title,
+    image: p.image_url || undefined,
     type: "article",
     priority: "0.7",
+    lastmod: p.updated_at?.slice(0, 10),
   })),
   ...posts.map((p) => ({ path: `/blog/${p.slug}`, title: p.title, description: p.excerpt, type: "article", priority: "0.6", lastmod: p.date })),
 ]
@@ -41,7 +57,7 @@ const routes = [
 function metaBlock(r) {
   const title = r.title ? `${r.title} · ${NAME}` : `${NAME} - ${TAGLINE}`
   const url = `${SITE_URL}${r.path === "/" ? "/" : r.path}`
-  const image = `${SITE_URL}${r.image || "/og-image.png"}`
+  const image = r.image?.startsWith("http") ? r.image : `${SITE_URL}${r.image || "/og-image.png"}`
   return [
     `<title data-seo>${esc(title)}</title>`,
     `<meta data-seo name="description" content="${esc(r.description)}" />`,
@@ -84,4 +100,4 @@ const robots = (await readFile(join(dist, "robots.txt"), "utf8")).replace(/Sitem
 await writeFile(join(dist, "robots.txt"), robots)
 
 if (SITE_URL.includes("example.com")) console.warn("⚠ VITE_SITE_URL belum diisi; sitemap & canonical memakai https://anddev.example.com")
-console.log(`prerender: ${routes.length} halaman + sitemap.xml`)
+console.log(`prerender: ${routes.length} halaman (${projects.length} studi kasus dari API) + sitemap.xml`)

@@ -6,8 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { PageHero, Section, Seo, Stagger, StaggerItem } from "@/components/site/primitives"
 import { CheckList, CtaBlock } from "@/components/site/blocks"
 import { WaButton } from "@/components/site/chrome"
-import { getProject } from "@/data/content"
 import { useFetch } from "@/hooks/use-fetch"
+import { usePortfolios } from "@/hooks/use-portfolios"
 import { publicService } from "@/services"
 import { formatRupiah } from "@/lib/format"
 
@@ -30,7 +30,7 @@ function parseDescription(text = "") {
   return blocks
 }
 
-function ProductCard({ p }) {
+function ProductCard({ p, hasCaseStudy }) {
   return (
     <Card className="h-full overflow-hidden pt-0">
       {p.image_url ? (
@@ -62,7 +62,7 @@ function ProductCard({ p }) {
           <WaButton size="default" text={`Halo Andrean, saya tertarik dengan ${p.name}.`}>
             Tanya {p.name}
           </WaButton>
-          {getProject(p.slug) && (
+          {hasCaseStudy && (
             <Button asChild variant="ghost">
               <Link to={`/proyek/${p.slug}`}>Studi kasus</Link>
             </Button>
@@ -88,6 +88,9 @@ function Notice({ title, text, children }) {
 export default function Products() {
   // Katalog dari API (GET /public/products): hanya produk Tayang, urut sesuai "Urutan" di admin
   const { data: products, loading, error, reload } = useFetch(() => publicService.products({ per_page: 100 }), [])
+  // Tombol "Studi kasus" muncul bila ada portofolio published dengan slug yang sama
+  const { portfolios } = usePortfolios()
+  const caseStudySlugs = new Set(portfolios.map((x) => x.slug))
 
   return (
     <>
@@ -117,7 +120,7 @@ export default function Products() {
           <Stagger className="grid gap-6 lg:grid-cols-2">
             {products.map((p) => (
               <StaggerItem key={p.id}>
-                <ProductCard p={p} />
+                <ProductCard p={p} hasCaseStudy={caseStudySlugs.has(p.slug)} />
               </StaggerItem>
             ))}
           </Stagger>

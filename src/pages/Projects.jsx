@@ -2,10 +2,15 @@ import { Link, useParams } from "react-router"
 import { ArrowRight, ExternalLink } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { PageHero, Reveal, Section, Seo, Stagger, StaggerItem, Text, isTodo } from "@/components/site/primitives"
-import { CtaBlock, ProjectCard, ProjectCover } from "@/components/site/blocks"
-import { PROJECTS, getProject } from "@/data/content"
+import { Card, CardContent } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHero, Reveal, Section, Seo, Text, isTodo } from "@/components/site/primitives"
+import { CtaBlock, ProjectCover } from "@/components/site/blocks"
+import { PortfolioGrid } from "@/components/site/portfolio-grid"
 import { SITE } from "@/config/site"
+import { useFetch } from "@/hooks/use-fetch"
+import { usePortfolios } from "@/hooks/use-portfolios"
+import { publicService } from "@/services"
 import NotFound from "./NotFound"
 
 export function ProjectList() {
@@ -16,13 +21,7 @@ export function ProjectList() {
         Setiap studi kasus menjelaskan masalah, solusi, teknologi, dan hasilnya.
       </PageHero>
       <Section className="pt-4 md:pt-6">
-        <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {PROJECTS.map((p) => (
-            <StaggerItem key={p.slug}>
-              <ProjectCard project={p} />
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <PortfolioGrid />
       </Section>
       <CtaBlock title="Punya kebutuhan serupa?" text="Ceritakan alur kerja Anda, saya rancangkan solusinya." />
     </>
@@ -38,11 +37,41 @@ const BLOCKS = [
 
 export function ProjectDetail() {
   const { slug } = useParams()
-  const p = getProject(slug)
-  if (!p) return <NotFound />
-  const idx = PROJECTS.indexOf(p)
-  const next = PROJECTS[(idx + 1) % PROJECTS.length]
-  const description = isTodo(p.summary) ? p.headline : p.summary
+  const { data: p, loading, error, reload } = useFetch(() => publicService.portfolio(slug), [slug])
+  const { portfolios } = usePortfolios()
+
+  if (error?.status === 404) return <NotFound />
+  if (error)
+    return (
+      <Section>
+        <Card>
+          <CardContent className="py-10 text-center text-sm">
+            <p className="text-muted-foreground">{error.message}</p>
+            <Button variant="outline" className="mt-4" onClick={reload}>
+              Coba lagi
+            </Button>
+          </CardContent>
+        </Card>
+      </Section>
+    )
+  if (loading || !p)
+    return (
+      <div className="container-page space-y-6 py-16" aria-busy="true">
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="h-5 w-1/2" />
+        <Skeleton className="aspect-video w-full rounded-2xl" />
+      </div>
+    )
+
+  const idx = portfolios.findIndex((x) => x.slug === p.slug)
+  const next = portfolios.length > 1 && idx >= 0 ? portfolios[(idx + 1) % portfolios.length] : null
+  const description = (!isTodo(p.summary) && p.summary) || p.headline || p.title
+  const meta = [
+    ["Peran", p.role],
+    ["Durasi", p.duration],
+    ["Tipe", p.type],
+  ].filter(([, v]) => v)
+  const blocks = BLOCKS.filter((b) => (b.key === "stack" ? p.stack?.length : p[b.key]))
 
   return (
     <>
@@ -50,44 +79,42 @@ export function ProjectDetail() {
         title={p.title}
         path={`/proyek/${p.slug}`}
         description={description}
-        image={p.image}
+        image={p.image_url || undefined}
         type="article"
         jsonLd={{ "@context": "https://schema.org", "@type": "CreativeWork", name: p.title, description, author: { "@type": "Person", name: SITE.owner }, url: `${SITE.url}/proyek/${p.slug}` }}
       />
-      <PageHero crumbs={[{ label: "Proyek", to: "/proyek" }, { label: p.title }]} title={p.headline}>
-        <Text>{p.summary}</Text>
+      <PageHero crumbs={[{ label: "Proyek", to: "/proyek" }, { label: p.title }]} title={p.headline || p.title}>
+        {p.summary && <Text>{p.summary}</Text>}
       </PageHero>
-      <div className="container-page">
-        <Reveal as="dl" className="flex flex-wrap gap-x-10 gap-y-4 border-y py-5 text-sm">
-          {[
-            ["Peran", p.role],
-            ["Durasi", p.duration],
-            ["Tipe", p.type],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd className="mt-1 font-medium">
-                <Text>{v}</Text>
-              </dd>
-            </div>
-          ))}
-          {p.demoUrl && (
-            <div className="ml-auto self-center">
-              <Button asChild variant="outline">
-                <a href={p.demoUrl} target="_blank" rel="noopener noreferrer">
-                  Lihat demo <ExternalLink />
-                </a>
-              </Button>
-            </div>
-          )}
-        </Reveal>
-      </div>
+      {(meta.length > 0 || p.demo_url) && (
+        <div className="container-page">
+          <Reveal as="dl" className="flex flex-wrap gap-x-10 gap-y-4 border-y py-5 text-sm">
+            {meta.map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-muted-foreground">{k}</dt>
+                <dd className="mt-1 font-medium">
+                  <Text>{v}</Text>
+                </dd>
+              </div>
+            ))}
+            {p.demo_url && (
+              <div className="ml-auto self-center">
+                <Button asChild variant="outline">
+                  <a href={p.demo_url} target="_blank" rel="noopener noreferrer">
+                    Lihat demo <ExternalLink />
+                  </a>
+                </Button>
+              </div>
+            )}
+          </Reveal>
+        </div>
+      )}
       <Section className="pt-10 md:pt-12">
         <Reveal className="mb-14 overflow-hidden rounded-2xl border shadow-sm">
-          <ProjectCover src={p.image} alt={`Tampilan ${p.title}`} />
+          <ProjectCover key={p.image_url} src={p.image_url} alt={`Tampilan ${p.title}`} />
         </Reveal>
         <div className="grid gap-12 md:grid-cols-2">
-          {BLOCKS.map((b) => (
+          {blocks.map((b) => (
             <Reveal key={b.key}>
               <span className="text-xs font-semibold tracking-widest text-brand uppercase">{b.eyebrow}</span>
               <h2 className="mt-1 font-heading text-2xl font-semibold">{b.title}</h2>
@@ -106,7 +133,7 @@ export function ProjectDetail() {
                   )}
                 </div>
               ) : (
-                <p className="mt-3 leading-relaxed text-muted-foreground">
+                <p className="mt-3 leading-relaxed whitespace-pre-line text-muted-foreground">
                   <Text>{p[b.key]}</Text>
                 </p>
               )}
@@ -115,7 +142,7 @@ export function ProjectDetail() {
         </div>
       </Section>
       <CtaBlock
-        title={p.cta}
+        title={p.cta || "Punya kebutuhan serupa?"}
         text="Ceritakan alur kerja Anda, saya rancangkan solusinya."
         primary={
           <Button asChild size="lg">
@@ -123,7 +150,7 @@ export function ProjectDetail() {
           </Button>
         }
         secondary={
-          next !== p && (
+          next && (
             <Button asChild size="lg" variant="outline">
               <Link to={`/proyek/${next.slug}`}>
                 Lihat {next.title} <ArrowRight />

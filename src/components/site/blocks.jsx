@@ -38,7 +38,7 @@ export function ProjectCover({ src, alt, className }) {
       >
         <span className="flex flex-col items-center gap-2 text-xs">
           <ImageIcon className="size-6" />
-          <span className="todo">Tambahkan screenshot: public{src}</span>
+          {src?.startsWith("/") ? <span className="todo">Tambahkan screenshot: public{src}</span> : <span>Gambar belum tersedia</span>}
         </span>
       </div>
     )
@@ -50,11 +50,11 @@ export function ProjectCard({ project }) {
   return (
     <Card className="group h-full pt-0 transition-shadow hover:shadow-lg">
       <div className="overflow-hidden">
-        <ProjectCover src={project.image} alt={`Tampilan ${project.title}`} className="transition-transform duration-500 group-hover:scale-[1.03]" />
+        <ProjectCover src={project.image_url} alt={`Tampilan ${project.title}`} className="transition-transform duration-500 group-hover:scale-[1.03]" />
       </div>
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex flex-wrap gap-1.5">
-          {project.tags.map((t) => (
+          {(project.tags ?? []).map((t) => (
             <Badge key={t} variant="secondary">
               {t}
             </Badge>
@@ -62,7 +62,7 @@ export function ProjectCard({ project }) {
         </div>
         <h3 className="font-heading text-lg font-semibold">{project.title}</h3>
         <p className="text-sm text-muted-foreground">
-          <Text>{project.summary}</Text>
+          <Text>{project.summary || project.headline}</Text>
         </p>
         <Button asChild variant="outline" className="mt-auto self-start">
           <Link to={`/proyek/${project.slug}`}>

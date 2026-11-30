@@ -32,6 +32,8 @@ const InvoicePrint = lazy(() => import("@/pages/admin/InvoicePrint"))
 const Settings = lazy(() => import("@/pages/admin/Settings"))
 const AdminProducts = lazy(() => import("@/pages/admin/Products"))
 const ProductForm = lazy(() => import("@/pages/admin/ProductForm"))
+const Portfolios = lazy(() => import("@/pages/admin/Portfolios"))
+const PortfolioForm = lazy(() => import("@/pages/admin/PortfolioForm"))
 
 const Fallback = () => <div className="min-h-[60svh]" aria-busy="true" />
 const s = (el) => <Suspense fallback={<Fallback />}>{el}</Suspense>
@@ -81,6 +83,9 @@ export const router = createBrowserRouter([
           { path: "products", element: s(<AdminProducts />) },
           { path: "products/new", element: s(<ProductForm key="new" />) },
           { path: "products/:id/edit", element: s(<ProductForm />) },
+          { path: "portfolios", element: s(<Portfolios />) },
+          { path: "portfolios/new", element: s(<PortfolioForm key="new" />) },
+          { path: "portfolios/:id/edit", element: s(<PortfolioForm />) },
           { path: "settings", element: s(<Settings />) },
         ],
       },

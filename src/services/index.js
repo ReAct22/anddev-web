@@ -8,6 +8,7 @@ const CLIENT_FIELDS = ["name", "company", "email", "phone", "service", "source",
 const PROJECT_FIELDS = ["title", "client_id", "service", "status", "progress", "start_date", "due_date", "budget", "url", "url_visible", "description", "milestones"]
 const INVOICE_FIELDS = ["client_id", "project_id", "issue_date", "due_date", "status", "notes", "items"]
 const PRODUCT_FIELDS = ["name", "slug", "summary", "description", "price", "image_url", "status", "sort_order"]
+const PORTFOLIO_FIELDS = ["title", "slug", "headline", "summary", "type", "role", "duration", "image_url", "tags", "stack", "problem", "solution", "result", "demo_url", "cta", "status", "sort_order"]
 const SETTING_GROUPS = ["profile", "business", "invoice", "notifications"]
 
 // ---------- Auth (Laravel Sanctum token) ----------
@@ -35,6 +36,9 @@ export const publicService = {
   portal: (token) => api.get(`/public/portal/${token}`, null, { auth: false }),
   // Hanya produk berstatus published, urut sort_order lalu nama
   products: (params = { per_page: 100 }) => api.get("/public/products", params, { auth: false }),
+  // Studi kasus /proyek: hanya status published. Detail draf/tidak ada -> 404
+  portfolios: (params = { per_page: 100 }) => api.get("/public/portfolios", params, { auth: false }),
+  portfolio: (slug) => api.get(`/public/portfolios/${encodeURIComponent(slug)}`, null, { auth: false }),
 }
 
 // ---------- Dashboard ----------
@@ -99,6 +103,15 @@ export const productService = {
   create: (values) => api.post("/admin/products", pick(values, PRODUCT_FIELDS)),
   update: (id, values) => api.put(`/admin/products/${id}`, pick(values, PRODUCT_FIELDS)),
   remove: (id) => api.delete(`/admin/products/${id}`),
+}
+
+// ---------- Portofolio (studi kasus, terpisah dari proyek klien) ----------
+export const portfolioService = {
+  list: (params) => api.get("/admin/portfolios", params),
+  get: (id) => api.get(`/admin/portfolios/${id}`),
+  create: (values) => api.post("/admin/portfolios", pick(values, PORTFOLIO_FIELDS)),
+  update: (id, values) => api.put(`/admin/portfolios/${id}`, pick(values, PORTFOLIO_FIELDS)),
+  remove: (id) => api.delete(`/admin/portfolios/${id}`),
 }
 
 // ---------- Pengaturan ----------

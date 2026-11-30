@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Reveal, Section, SectionHead, Seo, Stagger, StaggerItem, Text } from "@/components/site/primitives"
-import { CtaBlock, ProjectCard, Testimonials } from "@/components/site/blocks"
+import { CtaBlock, Testimonials } from "@/components/site/blocks"
 import { WaButton } from "@/components/site/chrome"
 import { SERVICES, STEPS, STACK } from "@/data/services"
-import { ABOUT, PROJECTS } from "@/data/content"
+import { ABOUT } from "@/data/content"
+import { PortfolioGrid } from "@/components/site/portfolio-grid"
 import { SITE } from "@/config/site"
 
 const REDUCE = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -145,13 +146,7 @@ export default function Home() {
         <SectionHead eyebrow="Proyek" title="Karya yang sudah saya bangun.">
           Beberapa sistem yang bisa Anda lihat langsung detailnya.
         </SectionHead>
-        <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {PROJECTS.map((p) => (
-            <StaggerItem key={p.slug}>
-              <ProjectCard project={p} />
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <PortfolioGrid />
       </Section>
 
       <Section alt>

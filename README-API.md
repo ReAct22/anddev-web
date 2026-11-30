@@ -22,10 +22,11 @@ Frontend memakai API ini lewat `src/services/index.js`. `VITE_API_URL` wajib dii
 11. [Proyek & file](#11-proyek--file)
 12. [Invoice](#12-invoice)
 13. [Produk](#13-produk)
-14. [Pengaturan](#14-pengaturan)
-15. [Rate limit](#15-rate-limit)
-16. [Catatan perilaku API](#16-catatan-perilaku-api)
-17. [Checklist uji dari UI](#17-checklist-uji-dari-ui)
+14. [Portofolio (studi kasus)](#14-portofolio-studi-kasus)
+15. [Pengaturan](#15-pengaturan)
+16. [Rate limit](#16-rate-limit)
+17. [Catatan perilaku API](#17-catatan-perilaku-api)
+18. [Checklist uji dari UI](#18-checklist-uji-dari-ui)
 
 ---
 
@@ -150,7 +151,7 @@ Nilai harus persis sama (huruf kecil/besar berpengaruh). Label tampilan tetap di
 | Sumber klien `source`      | `website`, `whatsapp`, `referral`, `social`, `marketplace`, `other`     |
 | Status proyek              | `planning`, `in_progress`, `review`, `completed`, `on_hold`             |
 | Status invoice             | `draft`, `sent`, `paid`, `overdue`, `cancelled`                         |
-| Status produk              | `draft`, `published`                                                    |
+| Status produk & portofolio | `draft`, `published`                                                    |
 
 ---
 
@@ -166,6 +167,8 @@ Semua path di bawah `/api/v1`.
 | POST             | `/public/inquiries`                   | -     | `publicService.submitInquiry`             |
 | GET              | `/public/portal/{token}`              | -     | `publicService.portal`                    |
 | GET              | `/public/products`                    | -     | `publicService.products`                  |
+| GET              | `/public/portfolios`                  | -     | `publicService.portfolios`, prerender     |
+| GET              | `/public/portfolios/{slug}`           | -     | `publicService.portfolio`                 |
 | GET              | `/files/{id}/download?signature=…`    | signed| URL `files[].url` (jangan disusun sendiri) |
 | GET              | `/admin/dashboard`                    | ✓     | `dashboardService.stats`                  |
 | GET              | `/admin/inquiries`                    | ✓     | `inquiryService.list`                     |
@@ -182,6 +185,8 @@ Semua path di bawah `/api/v1`.
 | GET/PUT/DELETE   | `/admin/invoices/{id}`                | ✓     | `invoiceService.get/update/remove`        |
 | GET/POST         | `/admin/products`                     | ✓     | `productService.list/create`              |
 | GET/PUT/DELETE   | `/admin/products/{id}`                | ✓     | `productService.get/update/remove`        |
+| GET/POST         | `/admin/portfolios`                   | ✓     | `portfolioService.list/create`            |
+| GET/PUT/DELETE   | `/admin/portfolios/{id}`              | ✓     | `portfolioService.get/update/remove`      |
 | GET/PUT          | `/admin/settings`                     | ✓     | `settingService.get/update`               |
 
 Tambahan: `GET /up` (health check, 200) dan `GET /api/v1` (`{ "name": "AndDev API", "version": "v1" }`).
@@ -678,7 +683,102 @@ Frontend tidak mengirim `slug` bila input slug kosong.
 
 ---
 
-## 14. Pengaturan
+## 14. Portofolio (studi kasus)
+
+Studi kasus untuk halaman `/proyek`, `/proyek/:slug`, bagian Proyek di Beranda, dan tombol "Studi kasus" di `/produk`
+(slug portofolio = slug produk). Dikelola di Admin › Portofolio (`src/pages/admin/Portfolios.jsx`, `PortfolioForm.jsx`). **Terpisah dari Proyek** (§11): proyek klien tetap privat (budget, data klien,
+`portal_token` tidak pernah keluar lewat endpoint publik). Status memakai nilai yang sama dengan produk: `draft`/`published`.
+
+### GET `/public/portfolios` (tanpa login)
+
+Hanya yang `published`, urut `sort_order` naik lalu `title`. Paginasi standar (`per_page` default 10, maks 100);
+untuk halaman `/proyek`, Beranda, dan prerender pakai `?per_page=100`. Opsional `search` di `title`, `headline`, `summary`.
+
+### GET `/public/portfolios/{slug}` (tanpa login)
+
+`{ "data": PortfolioResource }`. Slug tidak ada **atau masih draf** → 404 `{ "message": "Data tidak ditemukan." }`.
+
+Rate limit kedua endpoint publik: 120/menit per IP (prerender saat build memanggil detail satu per satu).
+
+### GET `/admin/portfolios`
+
+`search` di `title`, `slug`, `headline`, `summary`, `type`. Filter `status`.
+Sort: `created_at`, `updated_at`, `title`, `status`, `sort_order`.
+
+#### PortfolioResource
+
+Nama field mengikuti `src/data/projects.json` dengan dua perubahan: `image` → `image_url`, `demoUrl` → `demo_url`,
+dan `published: true/false` → `status: "published"/"draft"`.
+
+```json
+{
+  "id": 1,
+  "slug": "telephony",
+  "title": "Telephony",
+  "headline": "Telephony: dashboard yang merangkum aktivitas panggilan.",
+  "summary": "…",
+  "type": "Dashboard web",
+  "role": "Developer (frontend + backend)",
+  "duration": "3 bulan",
+  "image_url": "/img/projects/telephony.png",
+  "tags": ["Dashboard", "Telephony"],
+  "stack": ["Laravel", "PHP", "JavaScript"],
+  "problem": "…",
+  "solution": "…",
+  "result": "…",
+  "demo_url": "",
+  "cta": "Butuh dashboard atau sistem serupa?",
+  "status": "published",
+  "sort_order": 1,
+  "created_at": "2026-12-01T09:00:00+07:00",
+  "updated_at": "2026-12-01T09:00:00+07:00"
+}
+```
+
+Teks kosong dikirim `""`, `tags`/`stack` kosong dikirim `[]`. Frontend: field kosong tidak ditampilkan; form admin
+mengetik `tags`/`stack` dipisah koma lalu mengirimnya sebagai array. `scripts/prerender.mjs` memanggil
+`GET /public/portfolios?per_page=100` saat `npm run build` untuk meta/Open Graph tiap `/proyek/{slug}`, jadi studi kasus
+baru baru punya preview link setelah build & deploy ulang frontend.
+
+### GET `/admin/portfolios/{id}` → `{ "data": PortfolioResource }`
+
+### POST `/admin/portfolios` (201) · PUT/PATCH `/admin/portfolios/{id}` (200)
+
+Payload = field PortfolioResource tanpa `id` dan timestamp. PUT/PATCH boleh parsial.
+
+| Field                            | Aturan                                                                                   |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| `title`                          | wajib, 2–150                                                                             |
+| `slug`                           | opsional, huruf kecil/angka/tanda hubung, unik, maks 160. Kosong saat buat → otomatis dari `title`. Tidak ikut berubah saat `title` diubah |
+| `headline`                       | opsional, maks 255                                                                       |
+| `summary`                        | opsional, maks 500                                                                       |
+| `type`, `duration`               | opsional, maks 100                                                                       |
+| `role`                           | opsional, maks 150                                                                       |
+| `image_url`                      | opsional, URL `http(s)://…` **atau** path situs yang diawali `/` (mis. `/img/projects/a.png`) |
+| `tags`                           | opsional, array teks (maks 20, tiap item maks 50). Spasi dirapikan, item kosong & duplikat dibuang |
+| `stack`                          | opsional, array teks (maks 30, tiap item maks 50), dirapikan seperti `tags`              |
+| `problem`, `solution`, `result`  | opsional, maks 10000                                                                     |
+| `demo_url`                       | opsional, URL `http://` / `https://`                                                     |
+| `cta`                            | opsional, maks 255                                                                       |
+| `status`                         | wajib, `draft` atau `published`                                                          |
+| `sort_order`                     | opsional, integer 0–65535, default 0 (kecil tampil duluan)                              |
+
+### DELETE `/admin/portfolios/{id}` → 204 (hapus permanen)
+
+### Impor awal dari `projects.json`
+
+`database/seeders/data/portfolios.json` adalah salinan `anddev-web/src/data/projects.json`. Jalankan sekali:
+
+```sh
+php artisan db:seed --class=PortfolioSeeder
+```
+
+Slug yang sudah ada dilewati (aman diulang, tidak menimpa editan admin). `published: false` masuk sebagai `draft`.
+Seeder ini tidak ikut `db:seed` biasa yang jalan tiap deploy.
+
+---
+
+## 15. Pengaturan
 
 ### GET `/admin/settings`
 
@@ -715,7 +815,7 @@ Kunci error memakai titik, mis. `errors["business.whatsapp"]`.
 
 ---
 
-## 15. Rate limit
+## 16. Rate limit
 
 | Endpoint                  | Batas                         | Kunci        |
 | ------------------------- | ----------------------------- | ------------ |
@@ -723,13 +823,14 @@ Kunci error memakai titik, mis. `errors["business.whatsapp"]`.
 | `POST /public/inquiries`  | 5 / menit dan 30 / hari       | IP           |
 | `GET /public/portal/*`    | 30 / menit                    | IP           |
 | `GET /public/products`    | 60 / menit                    | IP           |
+| `GET /public/portfolios*` | 120 / menit                   | IP           |
 | `GET /files/*/download`   | 60 / menit                    | IP           |
 
 Lewat batas → 429 dengan header `Retry-After` (detik).
 
 ---
 
-## 16. Catatan perilaku API
+## 17. Catatan perilaku API
 
 - **Login non-admin**: ditolak dengan pesan yang sama seperti sandi salah.
 - **Token kedaluwarsa** setelah 7 hari → 401 → frontend otomatis ke login (sudah ditangani `src/lib/api.js`).
@@ -743,7 +844,7 @@ Lewat batas → 429 dengan header `Retry-After` (detik).
 
 ---
 
-## 17. Checklist uji dari UI
+## 18. Checklist uji dari UI
 
 - [ ] Login benar masuk dashboard; salah menampilkan "Email atau kata sandi salah."; logout menghapus sesi
 - [ ] Dashboard: 5 angka + grafik 6 bulan (bulan ini paling kanan) + 5 inquiry terbaru
@@ -756,4 +857,5 @@ Lewat batas → 429 dengan header `Retry-After` (detik).
 - [ ] Portal `/portal/{token}`: hanya URL/file/invoice yang diizinkan; "Ganti tautan" mematikan tautan lama
 - [ ] Invoice: nomor otomatis berurutan, total benar, versi cetak memuat rekening dari Pengaturan
 - [ ] Produk: tambah (slug kosong → otomatis), ubah urutan, Tayang/Draf; `/produk` hanya menampilkan yang Tayang
+- [ ] Portofolio: tambah studi kasus, Tayang → muncul di Beranda, `/proyek`, dan `/proyek/{slug}`; Draf → detail 404
 - [ ] Pengaturan tersimpan dan terbaca ulang setelah refresh

@@ -32,7 +32,7 @@ Cari teks **`TODO:`** di `src/` (tampil kuning di halaman):
 |---|---|
 | `.env.local` / `src/config/site.js` | Nomor WhatsApp, email, jam respon, URL situs, tautan sosial/freelance |
 | `src/data/services.js` | Kisaran harga paket (`PLANS[].price`) |
-| `src/data/projects.json` | Cerita studi kasus (masalah, solusi, hasil). `published: true` hanya bila boleh dipublikasikan |
+| Admin › Portofolio | Cerita studi kasus (masalah, solusi, hasil). Tayang hanya bila boleh dipublikasikan |
 | `src/data/content.js` | Cerita "Tentang", foto, pengalaman, harga & status produk, testimoni asli |
 | `src/data/faq.js` | Sesuaikan jawaban FAQ |
 | `src/data/posts.json` | Artikel blog (menu Blog muncul otomatis bila ada artikel `published`) |
@@ -44,7 +44,7 @@ Cari teks **`TODO:`** di `src/` (tampil kuning di halaman):
 ```text
 src/
   config/site.js         kontak & identitas (satu tempat)
-  data/                  konten: layanan, paket, FAQ, proyek, produk, blog, SEO per halaman
+  data/                  konten statis: layanan, paket, FAQ, blog, SEO per halaman (produk & portofolio dari API)
   components/ui/         komponen shadcn/ui (hasil generator, jangan diubah manual)
   components/site/       navbar, footer, tombol WA, blok konten, animasi (Reveal/Stagger), <Seo>
   components/admin/kit   tabel, filter, paginasi, dialog hapus, field form
@@ -74,7 +74,7 @@ npx shadcn@latest add <nama>
 - **CORS**: tambahkan domain produksi ke `FRONTEND_URL` di variabel Railway API, mis.
   `FRONTEND_URL=http://localhost:5173,https://and-devgo.netlify.app` (tanpa garis miring di akhir). Tanpa ini admin, form
   kontak, dan portal gagal dengan "Tidak dapat terhubung ke server".
-- Setelah deploy, jalankan checklist di [README-API.md §17](README-API.md#17-checklist-uji-dari-ui).
+- Setelah deploy, jalankan checklist di [README-API.md §18](README-API.md#18-checklist-uji-dari-ui).
 - `public/_redirects` (fallback SPA) dan `public/_headers` (cache & keamanan) sudah disiapkan.
 - Setelah domain aktif: daftarkan di Google Search Console, kirim `https://domain/sitemap.xml`.
 - Analytics: isi `VITE_PLAUSIBLE_DOMAIN` atau `VITE_GA_ID` (tidak aktif di `/admin` dan `/portal`).
