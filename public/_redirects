@@ -1,2 +1,7 @@
-# Netlify & Cloudflare Pages: rute SPA yang tidak punya file HTML statis diarahkan ke index.html
+# Netlify & Cloudflare Pages
+# 1. File di /assets yang tidak ada (nama chunk lama setelah deploy baru) -> 404 sungguhan, BUKAN index.html.
+#    Tanpa ini browser menerima HTML untuk modul JS dan muncul "Failed to fetch dynamically imported module".
+#    Aturan tanpa "!" hanya berlaku bila file tidak ada, jadi aset yang ada tetap dilayani normal.
+/assets/*  /404.html  404
+# 2. Rute SPA yang tidak punya file HTML statis diarahkan ke index.html
 /*    /index.html   200

@@ -8,6 +8,10 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# HTML selalu dicek ulang agar setelah deploy browser langsung memakai daftar chunk terbaru
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
 /admin/*
   X-Robots-Tag: noindex, nofollow
 

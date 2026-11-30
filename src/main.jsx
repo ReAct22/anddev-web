@@ -6,9 +6,15 @@ import { LazyMotion, domAnimation } from "motion/react"
 import { Toaster } from "@/components/ui/sonner"
 import { router } from "./router"
 import { initAnalytics } from "@/lib/analytics"
+import { reloadForNewVersion } from "@/components/route-error"
 import "./index.css"
 
 initAnalytics()
+
+// Vite memicu event ini bila chunk/CSS gagal dimuat (biasanya setelah deploy baru): muat ulang sekali
+window.addEventListener("vite:preloadError", (e) => {
+  if (reloadForNewVersion()) e.preventDefault()
+})
 
 // Meta statis dari HTML hasil prerender diganti komponen <Seo> agar tidak dobel
 document.querySelectorAll("[data-seo]").forEach((el) => el.remove())

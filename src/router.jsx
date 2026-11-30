@@ -3,6 +3,7 @@ import { createBrowserRouter } from "react-router"
 import SiteLayout from "@/layouts/SiteLayout"
 import Home from "@/pages/Home"
 import NotFound from "@/pages/NotFound"
+import RouteError from "@/components/route-error"
 
 // Halaman selain beranda dimuat terpisah (code splitting) agar bundle awal kecil.
 const Services = lazy(() => import("@/pages/Services"))
@@ -41,6 +42,7 @@ const s = (el) => <Suspense fallback={<Fallback />}>{el}</Suspense>
 export const router = createBrowserRouter([
   {
     element: <SiteLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <Home /> },
       { path: "layanan", element: s(<Services />) },
@@ -54,10 +56,11 @@ export const router = createBrowserRouter([
       { path: "*", element: <NotFound /> },
     ],
   },
-  { path: "portal/:token", element: s(<Portal />) },
+  { path: "portal/:token", element: s(<Portal />), errorElement: <RouteError /> },
   {
     path: "admin",
     element: s(<AdminRoot />),
+    errorElement: <RouteError />,
     children: [
       { path: "login", element: s(<Login />) },
       {
