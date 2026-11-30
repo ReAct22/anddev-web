@@ -13,6 +13,12 @@ initAnalytics()
 // Meta statis dari HTML hasil prerender diganti komponen <Seo> agar tidak dobel
 document.querySelectorAll("[data-seo]").forEach((el) => el.remove())
 
+// Sisa mode demo lama (sudah dihapus): bersihkan data mock & token palsu di browser admin
+Object.keys(localStorage)
+  .filter((k) => k.startsWith("anddev_mock_"))
+  .forEach((k) => localStorage.removeItem(k))
+if (localStorage.getItem("anddev_token") === "mock-token") localStorage.removeItem("anddev_token")
+
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

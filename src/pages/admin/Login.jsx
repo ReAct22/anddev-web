@@ -8,13 +8,12 @@ import { Label } from "@/components/ui/label"
 import { Logo } from "@/components/brand"
 import { Seo } from "@/components/site/primitives"
 import { useAuth } from "@/lib/auth"
-import { USE_MOCK } from "@/lib/api"
 
 export default function Login() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [form, setForm] = useState({ email: USE_MOCK ? "admin@anddev.test" : "", password: "" })
+  const [form, setForm] = useState({ email: "", password: "" })
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -45,7 +44,7 @@ export default function Login() {
         <Card>
           <CardHeader>
             <CardTitle className="text-xl">Masuk ke panel admin</CardTitle>
-            <CardDescription>{USE_MOCK ? "Mode demo: isi kata sandi apa saja." : "Gunakan akun admin Anda."}</CardDescription>
+            <CardDescription>Gunakan akun admin Anda.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={onSubmit} className="grid gap-4">

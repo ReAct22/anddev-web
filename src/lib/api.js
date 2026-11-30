@@ -1,12 +1,7 @@
-// Klien HTTP untuk backend Laravel (api-anddev). Kontrak lengkap ada di README-API.md.
-//
-// - VITE_API_URL kosong  -> semua service memakai data mock (localStorage), tanpa backend.
-// - VITE_API_URL terisi  -> request sungguhan dengan Bearer token (Laravel Sanctum).
-// - VITE_USE_MOCK=true    -> paksa mock walau VITE_API_URL terisi.
+// Klien HTTP untuk backend Laravel (api-anddev), Bearer token Laravel Sanctum. Kontrak lengkap ada di README-API.md.
+// VITE_API_URL wajib: build produksi memakai .env.production, development memakai .env.local (lihat .env.example).
 
-const env = import.meta.env
-export const API_URL = (env.VITE_API_URL || "").replace(/\/$/, "")
-export const USE_MOCK = !API_URL || env.VITE_USE_MOCK === "true"
+export const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "")
 
 // Batas waktu request JSON. Unggah file tidak dibatasi (bisa sampai 20 MB).
 const TIMEOUT_MS = 30_000
@@ -46,6 +41,7 @@ function statusMessage(res, data) {
 }
 
 export async function request(path, { method = "GET", body, params, auth = true, signal, keepalive = false } = {}) {
+  if (!API_URL) throw new ApiError(0, "VITE_API_URL belum diisi. Buat file .env.local (contoh di .env.example), lalu jalankan ulang npm run dev.")
   const headers = { Accept: "application/json" }
   const isForm = body instanceof FormData
   if (body && !isForm) headers["Content-Type"] = "application/json"

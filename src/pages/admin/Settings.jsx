@@ -10,8 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FormField, PageHeader, applyServerErrors } from "@/components/admin/kit"
 import { settingService } from "@/services"
 import { useAuth } from "@/lib/auth"
-import { USE_MOCK, API_URL } from "@/lib/api"
-import { resetMock } from "@/mocks/db"
+import { API_URL } from "@/lib/api"
 
 const NOTIFS = [
   { key: "email_on_inquiry", label: "Email saat ada inquiry baru", hint: "Dikirim ke email bisnis." },
@@ -45,7 +44,7 @@ export default function Settings() {
     try {
       const res = await settingService.update(values)
       if (res?.data) reset(res.data) // nilai yang dinormalkan server, mis. prefix huruf besar
-      if (!USE_MOCK) refresh() // nama/email admin di sidebar ikut berubah
+      refresh() // nama/email admin di sidebar ikut berubah
       toast.success("Pengaturan disimpan.")
     } catch (e) {
       if (!applyServerErrors(e, setError)) toast.error(e.message)
@@ -164,24 +163,9 @@ export default function Settings() {
                 <CardTitle>Koneksi API</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-3 text-sm">
-                <p>
-                  Mode: <strong>{USE_MOCK ? "Demo (mock, localStorage)" : "API"}</strong>
+                <p className="text-muted-foreground">
+                  Server API: <code className="break-all">{API_URL}</code>
                 </p>
-                <p className="text-muted-foreground">VITE_API_URL: {API_URL || "(kosong)"}</p>
-                {USE_MOCK && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="justify-self-start"
-                    onClick={() => {
-                      resetMock()
-                      toast.success("Data demo dikembalikan ke awal.")
-                      setTimeout(() => window.location.reload(), 600)
-                    }}
-                  >
-                    Reset data demo
-                  </Button>
-                )}
               </CardContent>
             </Card>
           </TabsContent>

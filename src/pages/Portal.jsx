@@ -13,14 +13,13 @@ import { useFetch } from "@/hooks/use-fetch"
 import { publicService } from "@/services"
 import { INVOICE_STATUS, PROJECT_STATUS } from "@/lib/constants"
 import { formatBytes, formatDate, formatRupiah } from "@/lib/format"
-import { USE_MOCK } from "@/lib/api"
 
 // Signed URL file berumur 30 menit: muat ulang data portal tiap 25 menit selama halaman terbuka
 const URL_REFRESH_MS = 25 * 60 * 1000
 
 export default function Portal() {
   const { token } = useParams()
-  const { data: p, loading, error, reload } = useFetch(() => publicService.portal(token), [token], { refreshMs: USE_MOCK ? 0 : URL_REFRESH_MS })
+  const { data: p, loading, error, reload } = useFetch(() => publicService.portal(token), [token], { refreshMs: URL_REFRESH_MS })
   // 404 = token salah/diganti/proyek dihapus. Selain itu (jaringan, 429, 5xx) cukup coba lagi.
   const invalid = error?.status === 404
 

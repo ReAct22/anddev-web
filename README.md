@@ -7,21 +7,22 @@ Website portofolio + panel admin AndDev. React 19, Vite, Tailwind CSS v4, shadcn
 - **Panel admin**: `/admin` (dashboard, inquiry, klien, proyek + file, invoice, pengaturan).
 
 Backend: proyek Laravel terpisah **api-anddev** (Laravel 13 + Sanctum, di Railway). Kontrak API yang dipakai frontend
-ada di **[README-API.md](README-API.md)** (rancangan awal: [README-BACKEND.md](README-BACKEND.md)). Tanpa `VITE_API_URL`
-panel admin berjalan dalam **mode demo** (localStorage).
+ada di **[README-API.md](README-API.md)** (rancangan awal: [README-BACKEND.md](README-BACKEND.md)). `VITE_API_URL` wajib
+diisi; tidak ada lagi mode demo/mock.
 
 ## Menjalankan
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173  (admin: /admin, password apa saja di mode demo)
+npm run dev        # http://localhost:5173  (admin: /admin, login dengan akun admin API)
 npm run build      # build + prerender meta per halaman + sitemap -> dist/
 npm run preview    # cek hasil build
 npm run lint
 ```
 
 Salin `.env.example` menjadi `.env.local` dan isi bila perlu. `npm run build` otomatis memakai `.env.production`
-(API produksi Railway); `npm run dev` tanpa `.env.local` = mode demo.
+(API produksi Railway). Untuk `npm run dev` buat `.env.local` berisi `VITE_API_URL`, mis. API lokal Laragon
+`http://api-anddev.test/api/v1` (data produksi tidak ikut berubah saat uji coba).
 
 ## Yang perlu Anda isi sebelum rilis
 
@@ -49,9 +50,8 @@ src/
   components/admin/kit   tabel, filter, paginasi, dialog hapus, field form
   layouts/               SiteLayout (transisi halaman), AdminRoot (auth), AdminLayout (sidebar)
   pages/                 halaman publik; pages/admin/ halaman admin
-  services/index.js      SEMUA akses data (API sungguhan atau mock) -> kontrak README-API.md
+  services/index.js      SEMUA akses data ke API -> kontrak README-API.md
   lib/api.js             fetch + token Sanctum + error 422
-  mocks/                 data contoh mode demo
 scripts/
   prerender.mjs          HTML statis per rute (title/OG untuk crawler WA/Facebook) + sitemap.xml
   og-image.mjs           public/og-image.svg -> og-image.png
@@ -74,7 +74,7 @@ npx shadcn@latest add <nama>
 - **CORS**: tambahkan domain produksi ke `FRONTEND_URL` di variabel Railway API, mis.
   `FRONTEND_URL=http://localhost:5173,https://and-devgo.netlify.app` (tanpa garis miring di akhir). Tanpa ini admin, form
   kontak, dan portal gagal dengan "Tidak dapat terhubung ke server".
-- Setelah deploy, jalankan checklist di [README-API.md §16](README-API.md#16-checklist-uji-dari-ui).
+- Setelah deploy, jalankan checklist di [README-API.md §17](README-API.md#17-checklist-uji-dari-ui).
 - `public/_redirects` (fallback SPA) dan `public/_headers` (cache & keamanan) sudah disiapkan.
 - Setelah domain aktif: daftarkan di Google Search Console, kirim `https://domain/sitemap.xml`.
 - Analytics: isi `VITE_PLAUSIBLE_DOMAIN` atau `VITE_GA_ID` (tidak aktif di `/admin` dan `/portal`).

@@ -30,6 +30,11 @@ export const INVOICE_STATUS = {
   cancelled: { label: "Dibatalkan", tone: "muted" },
 }
 
+export const PRODUCT_STATUS = {
+  draft: { label: "Draf", tone: "muted" },
+  published: { label: "Tayang", tone: "success" },
+}
+
 export const CLIENT_SOURCES = [
   { value: "website", label: "Form website" },
   { value: "whatsapp", label: "WhatsApp" },

@@ -3,8 +3,7 @@
 Kontrak lengkap API backend (Laravel 13 + Sanctum) yang dipakai `anddev-web`. Semua endpoint, payload, dan bentuk
 respons di bawah sudah diimplementasikan dan diuji (`php artisan test`, 53 test).
 
-Frontend tidak perlu diubah: isi `VITE_API_URL`, dan semua service di `src/services/index.js` otomatis memakai API ini
-alih-alih mock.
+Frontend memakai API ini lewat `src/services/index.js`. `VITE_API_URL` wajib diisi (mode demo/mock sudah dihapus).
 
 ---
 
@@ -22,10 +21,11 @@ alih-alih mock.
 10. [Klien](#10-klien)
 11. [Proyek & file](#11-proyek--file)
 12. [Invoice](#12-invoice)
-13. [Pengaturan](#13-pengaturan)
-14. [Rate limit](#14-rate-limit)
-15. [Catatan & perbedaan dari mock](#15-catatan--perbedaan-dari-mock)
-16. [Checklist uji dari UI](#16-checklist-uji-dari-ui)
+13. [Produk](#13-produk)
+14. [Pengaturan](#14-pengaturan)
+15. [Rate limit](#15-rate-limit)
+16. [Catatan perilaku API](#16-catatan-perilaku-api)
+17. [Checklist uji dari UI](#17-checklist-uji-dari-ui)
 
 ---
 
@@ -41,14 +41,15 @@ VITE_API_URL=https://api-anddev-production.up.railway.app/api/v1
 # VITE_API_URL=http://api-anddev.test/api/v1
 ```
 
-Lalu `npm run dev` dan buka `http://localhost:5173/admin`. Badge **"Mode demo (mock)"** di topbar harus hilang.
+Lalu `npm run dev` dan buka `http://localhost:5173/admin`. Bila `VITE_API_URL` kosong, setiap request menampilkan
+pesan "VITE_API_URL belum diisi".
 
 Syarat di sisi API:
 
 - `FRONTEND_URL` di `.env` API berisi origin frontend (CORS). Beberapa origin dipisah koma:
   `FRONTEND_URL=http://localhost:5173,https://anddev.id`
 - Akun admin sudah dibuat (`php artisan db:seed`, memakai `ADMIN_EMAIL` / `ADMIN_PASSWORD`).
-- Data contoh yang sama dengan `src/mocks/seed.js`: `php artisan db:seed --class=DemoSeeder`
+- Data contoh untuk uji lokal (jangan di produksi): `php artisan db:seed --class=DemoSeeder`
   (termasuk portal demo `/portal/demo-kopinusa`).
 
 ---
@@ -149,6 +150,7 @@ Nilai harus persis sama (huruf kecil/besar berpengaruh). Label tampilan tetap di
 | Sumber klien `source`      | `website`, `whatsapp`, `referral`, `social`, `marketplace`, `other`     |
 | Status proyek              | `planning`, `in_progress`, `review`, `completed`, `on_hold`             |
 | Status invoice             | `draft`, `sent`, `paid`, `overdue`, `cancelled`                         |
+| Status produk              | `draft`, `published`                                                    |
 
 ---
 
@@ -163,6 +165,7 @@ Semua path di bawah `/api/v1`.
 | POST             | `/auth/logout`                        | ✓     | `authService.logout`                      |
 | POST             | `/public/inquiries`                   | -     | `publicService.submitInquiry`             |
 | GET              | `/public/portal/{token}`              | -     | `publicService.portal`                    |
+| GET              | `/public/products`                    | -     | `publicService.products`                  |
 | GET              | `/files/{id}/download?signature=…`    | signed| URL `files[].url` (jangan disusun sendiri) |
 | GET              | `/admin/dashboard`                    | ✓     | `dashboardService.stats`                  |
 | GET              | `/admin/inquiries`                    | ✓     | `inquiryService.list`                     |
@@ -177,6 +180,8 @@ Semua path di bawah `/api/v1`.
 | POST             | `/admin/projects/{id}/portal-token`   | ✓     | `projectService.regeneratePortal`         |
 | GET/POST         | `/admin/invoices`                     | ✓     | `invoiceService.list/create`              |
 | GET/PUT/DELETE   | `/admin/invoices/{id}`                | ✓     | `invoiceService.get/update/remove`        |
+| GET/POST         | `/admin/products`                     | ✓     | `productService.list/create`              |
+| GET/PUT/DELETE   | `/admin/products/{id}`                | ✓     | `productService.get/update/remove`        |
 | GET/PUT          | `/admin/settings`                     | ✓     | `settingService.get/update`               |
 
 Tambahan: `GET /up` (health check, 200) dan `GET /api/v1` (`{ "name": "AndDev API", "version": "v1" }`).
@@ -613,7 +618,67 @@ Versi cetak (`/admin/invoices/:id/print`) memakai `GET /admin/invoices/{id}` + `
 
 ---
 
-## 13. Pengaturan
+## 13. Produk
+
+Dipakai halaman publik `/produk` (`src/pages/Products.jsx`) dan Admin › Produk (`src/pages/admin/Products.jsx`,
+`ProductForm.jsx`).
+
+### GET `/public/products` (tanpa login)
+
+Katalog untuk halaman publik. **Hanya produk berstatus `published`**, urut `sort_order` naik lalu `name`.
+Paginasi sama seperti daftar admin (`page`, `per_page` default 10 maks 100). Opsional `search` di `name` dan `summary`.
+Frontend memanggil `?per_page=100` (`publicService.products`). Rate limit 60/menit per IP.
+
+### GET `/admin/products`
+
+`search` di `name`, `slug`, `summary`. Filter `status`.
+Sort: `created_at`, `updated_at`, `name`, `price`, `status`, `sort_order` (admin memakai `sort=sort_order`).
+
+#### ProductResource
+
+```json
+{
+  "id": 1,
+  "name": "Paket Website Company Profile",
+  "slug": "paket-website-company-profile",
+  "summary": "Website 5 halaman, siap online dalam 7 hari",
+  "description": "",
+  "price": 1500000,
+  "image_url": "https://contoh.test/produk.png",
+  "status": "published",
+  "sort_order": 1,
+  "created_at": "2026-11-30T09:00:00+07:00",
+  "updated_at": "2026-11-30T09:00:00+07:00"
+}
+```
+
+`summary`, `description`, `image_url` = `""` bila kosong. Frontend: `price = 0` tampil "hubungi kami untuk penawaran";
+baris `description` yang diawali `- ` tampil sebagai checklist fitur, baris lain sebagai paragraf.
+
+### GET `/admin/products/{id}` → `{ "data": ProductResource }`
+
+### POST `/admin/products` (201) · PUT/PATCH `/admin/products/{id}` (200)
+
+Payload = field ProductResource tanpa `id` dan timestamp. PUT/PATCH boleh parsial.
+
+| Field         | Aturan                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| `name`        | wajib, 2–150                                                                                    |
+| `slug`        | opsional, huruf kecil/angka/tanda hubung, unik, maks 160. Kosong saat buat → dibuat otomatis dari `name` (ditambah `-2`, `-3` bila bentrok). Tidak ikut berubah saat `name` diubah |
+| `summary`     | opsional, maks 255                                                                              |
+| `description` | opsional, maks 10000                                                                            |
+| `price`       | wajib, integer rupiah ≥ 0                                                                       |
+| `image_url`   | opsional, URL `http://` / `https://`                                                            |
+| `status`      | wajib, `draft` atau `published`                                                                 |
+| `sort_order`  | opsional, integer 0–65535, default 0 (kecil tampil duluan)                                     |
+
+Frontend tidak mengirim `slug` bila input slug kosong.
+
+### DELETE `/admin/products/{id}` → 204 (hapus permanen)
+
+---
+
+## 14. Pengaturan
 
 ### GET `/admin/settings`
 
@@ -650,34 +715,35 @@ Kunci error memakai titik, mis. `errors["business.whatsapp"]`.
 
 ---
 
-## 14. Rate limit
+## 15. Rate limit
 
 | Endpoint                  | Batas                         | Kunci        |
 | ------------------------- | ----------------------------- | ------------ |
 | `POST /auth/login`        | 5 / menit                     | email + IP   |
 | `POST /public/inquiries`  | 5 / menit dan 30 / hari       | IP           |
 | `GET /public/portal/*`    | 30 / menit                    | IP           |
+| `GET /public/products`    | 60 / menit                    | IP           |
 | `GET /files/*/download`   | 60 / menit                    | IP           |
 
 Lewat batas → 429 dengan header `Retry-After` (detik).
 
 ---
 
-## 15. Catatan & perbedaan dari mock
+## 16. Catatan perilaku API
 
 - **Login non-admin**: ditolak dengan pesan yang sama seperti sandi salah.
 - **Token kedaluwarsa** setelah 7 hari → 401 → frontend otomatis ke login (sudah ditangani `src/lib/api.js`).
-- **Nomor invoice** berurutan per tahun dari server (mock menghitung dari jumlah data).
-- **URL file** berumur pendek (mock: `"#"`). Muat ulang data bila link sudah kedaluwarsa.
-- **Mode `fields`** pada daftar klien tetap mengembalikan `meta` (mock hanya `data`). Frontend hanya membaca `data`,
+- **Nomor invoice** berurutan per tahun dari server.
+- **URL file** berumur pendek (30 menit). Halaman detail proyek & portal memuat ulang otomatis tiap 25 menit.
+- **Mode `fields`** pada daftar klien tetap mengembalikan `meta`. Frontend hanya membaca `data`,
   jadi aman.
 - **Inquiry `package`** kosong dikirim sebagai `""`; field teks klien/proyek yang kosong juga `""`.
-- **Dashboard `inquiries_per_month`** berisi angka asli (mock menambahkan angka contoh).
+- **Dashboard `inquiries_per_month`** berisi angka asli.
 - **Settings** juga menerima `PATCH` (sama dengan `PUT`).
 
 ---
 
-## 16. Checklist uji dari UI
+## 17. Checklist uji dari UI
 
 - [ ] Login benar masuk dashboard; salah menampilkan "Email atau kata sandi salah."; logout menghapus sesi
 - [ ] Dashboard: 5 angka + grafik 6 bulan (bulan ini paling kanan) + 5 inquiry terbaru
@@ -689,4 +755,5 @@ Lewat batas → 429 dengan header `Retry-After` (detik).
 - [ ] Unggah file (drag & drop), saklar "Klien", unduh, hapus; file > 20 MB ditolak
 - [ ] Portal `/portal/{token}`: hanya URL/file/invoice yang diizinkan; "Ganti tautan" mematikan tautan lama
 - [ ] Invoice: nomor otomatis berurutan, total benar, versi cetak memuat rekening dari Pengaturan
+- [ ] Produk: tambah (slug kosong → otomatis), ubah urutan, Tayang/Draf; `/produk` hanya menampilkan yang Tayang
 - [ ] Pengaturan tersimpan dan terbaca ulang setelah refresh

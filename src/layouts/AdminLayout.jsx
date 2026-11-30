@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router"
-import { LayoutDashboard, Inbox, Users, FolderKanban, Receipt, Settings, LogOut, ExternalLink, ChevronsUpDown } from "lucide-react"
+import { LayoutDashboard, Inbox, Users, FolderKanban, Receipt, Package, Settings, LogOut, ExternalLink, ChevronsUpDown } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -25,12 +25,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Badge } from "@/components/ui/badge"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { LogoMark } from "@/components/brand"
 import { ThemeToggle } from "@/components/site/chrome"
 import { useAuth } from "@/lib/auth"
-import { USE_MOCK } from "@/lib/api"
 import { initials } from "@/lib/format"
 
 const MENU = [
@@ -39,6 +37,7 @@ const MENU = [
   { to: "/admin/clients", label: "Klien", icon: Users },
   { to: "/admin/projects", label: "Proyek", icon: FolderKanban },
   { to: "/admin/invoices", label: "Invoice", icon: Receipt },
+  { to: "/admin/products", label: "Produk", icon: Package },
   { to: "/admin/settings", label: "Pengaturan", icon: Settings },
 ]
 
@@ -139,15 +138,6 @@ export default function AdminLayout() {
             <Separator orientation="vertical" className="mx-1 h-5" />
             <span className="text-sm font-medium">{current?.label}</span>
             <div className="ml-auto flex items-center gap-2">
-              {USE_MOCK && (
-                <Badge
-                  variant="outline"
-                  className="border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                  title="VITE_API_URL belum diisi. Data disimpan di localStorage browser ini."
-                >
-                  Mode demo (mock)
-                </Badge>
-              )}
               <ThemeToggle />
             </div>
           </header>

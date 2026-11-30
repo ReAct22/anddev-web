@@ -1,14 +1,94 @@
 import { Link } from "react-router"
-import { ExternalLink } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Package } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { PageHero, Section, Seo, Stagger, StaggerItem, Text } from "@/components/site/primitives"
+import { Skeleton } from "@/components/ui/skeleton"
+import { PageHero, Section, Seo, Stagger, StaggerItem } from "@/components/site/primitives"
 import { CheckList, CtaBlock } from "@/components/site/blocks"
 import { WaButton } from "@/components/site/chrome"
-import { PRODUCTS, getProject } from "@/data/content"
+import { getProject } from "@/data/content"
+import { useFetch } from "@/hooks/use-fetch"
+import { publicService } from "@/services"
+import { formatRupiah } from "@/lib/format"
+
+/**
+ * Deskripsi produk dari API (teks biasa). Baris berurutan yang diawali "- " atau "• " menjadi checklist,
+ * baris lain menjadi paragraf.
+ */
+function parseDescription(text = "") {
+  const blocks = []
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim()
+    if (!line) continue
+    const bullet = line.match(/^[-•*]\s+(.*)$/)
+    const last = blocks.at(-1)
+    if (bullet) {
+      if (last?.type === "list") last.items.push(bullet[1])
+      else blocks.push({ type: "list", items: [bullet[1]] })
+    } else blocks.push({ type: "p", text: line })
+  }
+  return blocks
+}
+
+function ProductCard({ p }) {
+  return (
+    <Card className="h-full overflow-hidden pt-0">
+      {p.image_url ? (
+        <img src={p.image_url} alt={p.name} loading="lazy" className="aspect-video w-full border-b object-cover" />
+      ) : (
+        <div className="grid aspect-video w-full place-items-center border-b bg-muted/60 text-muted-foreground">
+          <Package className="size-10" />
+        </div>
+      )}
+      <CardContent className="flex h-full flex-col gap-5">
+        <div>
+          <h2 className="font-heading text-2xl font-bold">{p.name}</h2>
+          {p.summary && <p className="mt-1 text-muted-foreground">{p.summary}</p>}
+        </div>
+        {parseDescription(p.description).map((b, i) =>
+          b.type === "list" ? (
+            <CheckList key={i} items={b.items} />
+          ) : (
+            <p key={i} className="text-sm text-muted-foreground">
+              {b.text}
+            </p>
+          ),
+        )}
+        <div className="rounded-lg bg-muted/60 p-4 text-sm">
+          <span className="text-muted-foreground">Harga: </span>
+          <span className="font-medium">{p.price > 0 ? `mulai ${formatRupiah(p.price)}` : "hubungi kami untuk penawaran"}</span>
+        </div>
+        <div className="mt-auto flex flex-wrap gap-3">
+          <WaButton size="default" text={`Halo Andrean, saya tertarik dengan ${p.name}.`}>
+            Tanya {p.name}
+          </WaButton>
+          {getProject(p.slug) && (
+            <Button asChild variant="ghost">
+              <Link to={`/proyek/${p.slug}`}>Studi kasus</Link>
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function Notice({ title, text, children }) {
+  return (
+    <Card>
+      <CardContent className="py-10 text-center">
+        <h2 className="font-heading text-xl font-semibold">{title}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{text}</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">{children}</div>
+      </CardContent>
+    </Card>
+  )
+}
 
 export default function Products() {
+  // Katalog dari API (GET /public/products): hanya produk Tayang, urut sesuai "Urutan" di admin
+  const { data: products, loading, error, reload } = useFetch(() => publicService.products({ per_page: 100 }), [])
+
   return (
     <>
       <Seo path="/produk" />
@@ -16,51 +96,32 @@ export default function Products() {
         Tidak perlu membangun dari nol. Pakai sistem yang sudah teruji, lalu sesuaikan dengan kebutuhan Anda.
       </PageHero>
       <Section className="pt-4 md:pt-6">
-        <Stagger className="grid gap-6 lg:grid-cols-2">
-          {PRODUCTS.map((p) => (
-            <StaggerItem key={p.slug}>
-              <Card className="h-full">
-                <CardContent className="flex h-full flex-col gap-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="font-heading text-2xl font-bold">{p.name}</h2>
-                      <p className="mt-1 text-muted-foreground">{p.tagline}</p>
-                    </div>
-                    <Badge variant="secondary">
-                      <Text>{p.status}</Text>
-                    </Badge>
-                  </div>
-                  <CheckList items={p.features} />
-                  <div className="rounded-lg bg-muted/60 p-4 text-sm">
-                    <span className="text-muted-foreground">Harga: </span>
-                    <Text className="font-medium">{p.pricing}</Text>
-                  </div>
-                  <div className="mt-auto flex flex-wrap gap-3">
-                    {p.demoUrl ? (
-                      <Button asChild>
-                        <a href={p.demoUrl} target="_blank" rel="noopener noreferrer">
-                          Coba demo <ExternalLink />
-                        </a>
-                      </Button>
-                    ) : (
-                      <Button disabled variant="secondary" title="Demo belum tersedia">
-                        Demo segera hadir
-                      </Button>
-                    )}
-                    <WaButton size="default" text={`Halo Andrean, saya tertarik dengan ${p.name}.`}>
-                      Tanya {p.name}
-                    </WaButton>
-                    {getProject(p.slug) && (
-                      <Button asChild variant="ghost">
-                        <Link to={`/proyek/${p.slug}`}>Studi kasus</Link>
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </StaggerItem>
-          ))}
-        </Stagger>
+        {loading && !products ? (
+          <div className="grid gap-6 lg:grid-cols-2" aria-busy="true">
+            {[0, 1].map((i) => (
+              <Skeleton key={i} className="h-[28rem] rounded-xl" />
+            ))}
+          </div>
+        ) : error ? (
+          <Notice title="Katalog belum bisa dimuat" text={error.message}>
+            <Button variant="outline" onClick={reload}>
+              Coba lagi
+            </Button>
+            <WaButton size="default" text="Halo Andrean, saya mau tanya produk AndDev." />
+          </Notice>
+        ) : !products?.length ? (
+          <Notice title="Katalog sedang disiapkan" text="Produk siap pakai akan segera tampil di sini. Sementara itu, tanyakan langsung kebutuhan Anda.">
+            <WaButton size="default" text="Halo Andrean, saya mau tanya produk AndDev." />
+          </Notice>
+        ) : (
+          <Stagger className="grid gap-6 lg:grid-cols-2">
+            {products.map((p) => (
+              <StaggerItem key={p.id}>
+                <ProductCard p={p} />
+              </StaggerItem>
+            ))}
+          </Stagger>
+        )}
       </Section>
       <CtaBlock title="Butuh versi yang disesuaikan?" text="Produk bisa dikustomisasi atau diintegrasikan dengan sistem Anda yang sudah ada." />
     </>

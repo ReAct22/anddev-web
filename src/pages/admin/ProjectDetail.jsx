@@ -14,7 +14,6 @@ import { projectService } from "@/services"
 import { PROJECT_STATUS } from "@/lib/constants"
 import { serviceLabel } from "@/data/services"
 import { formatBytes, formatDate, formatRupiah } from "@/lib/format"
-import { USE_MOCK } from "@/lib/api"
 
 // Samakan dengan validasi backend (README-API.md 11.1)
 const MAX_SIZE = 20 * 1024 * 1024
@@ -26,7 +25,7 @@ const URL_REFRESH_MS = 25 * 60 * 1000
 
 export default function ProjectDetail() {
   const { id } = useParams()
-  const { data: p, loading, error, reload, setData } = useFetch(() => projectService.get(id), [id], { refreshMs: USE_MOCK ? 0 : URL_REFRESH_MS })
+  const { data: p, loading, error, reload, setData } = useFetch(() => projectService.get(id), [id], { refreshMs: URL_REFRESH_MS })
   const fileInput = useRef(null)
   const [uploading, setUploading] = useState(false)
   const [dragging, setDragging] = useState(false)
@@ -142,7 +141,6 @@ export default function ProjectDetail() {
                   {uploading ? "Mengunggah…" : "Pilih file"}
                 </Button>
                 <input ref={fileInput} type="file" multiple hidden accept={ACCEPT} onChange={(e) => upload(e.target.files)} />
-                {USE_MOCK && <p className="text-xs text-muted-foreground">Mode demo: hanya nama file yang dicatat, file tidak benar-benar diunggah.</p>}
               </div>
               {p.files?.length > 0 && (
                 <ul className="divide-y rounded-lg border">
