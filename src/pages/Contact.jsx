@@ -4,7 +4,7 @@ import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { toast } from "sonner"
-import { Clock, Mail, CircleCheck } from "lucide-react"
+import { CalendarCheck, Clock, Mail, CircleCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { PageHero, Reveal, Section, Seo, Text, filled } from "@/components/site/primitives"
 import { WhatsAppIcon } from "@/components/brand"
-import { SITE, mailLink, waLink } from "@/config/site"
+import { SITE, kirimKeKantor, konsultasiLink, mailLink, waLink } from "@/config/site"
 import { SERVICE_OPTIONS, serviceLabel } from "@/data/services"
 import { PACKAGES } from "@/lib/constants"
 import { publicService } from "@/services"
@@ -89,6 +89,7 @@ export default function Contact() {
       const text = buildMessage(values)
       // Simpan di latar belakang; jangan ditunggu agar jendela WhatsApp tidak diblokir popup blocker
       publicService.submitInquiry({ ...values, channel }).catch((e) => console.warn("Inquiry tidak tersimpan:", e))
+      kirimKeKantor({ ...values, channel }) // salinan ke tim CS AndDev (tidak ditunggu)
       if (channel === "wa") {
         // Tanpa fitur "noopener" karena dengan itu window.open selalu mengembalikan null
         const win = window.open(waLink(text), "_blank")
@@ -210,6 +211,7 @@ export default function Contact() {
 
           <Reveal delay={0.1} as="aside" className="space-y-5">
             {[
+              { icon: <CalendarCheck className="size-5" />, title: "Konsultasi gratis 45 menit", text: "Pilih jadwal sendiri, undangan Google Meet langsung terkirim.", href: konsultasiLink() },
               { icon: <WhatsAppIcon className="size-5" />, title: "WhatsApp", text: "Jalur tercepat untuk diskusi awal.", href: waLink() },
               { icon: <Mail className="size-5" />, title: "Email", text: SITE.email, href: `mailto:${SITE.email}` },
               { icon: <Clock className="size-5" />, title: "Jam respon", text: SITE.responseHours },

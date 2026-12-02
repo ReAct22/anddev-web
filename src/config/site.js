@@ -30,6 +30,19 @@ export const SITE = {
 
 export const isPlaceholder = (v) => typeof v === "string" && (v.startsWith("TODO:") || v.includes("XXXX") || v === "email@domain.com")
 
+// Server kantor AndDev (penerima salinan form kontak & halaman booking konsultasi). Hanya URL publik.
+export const KANTOR_URL = (env.VITE_KANTOR_URL || "https://kantor-ai-anddev-production.up.railway.app").replace(/\/$/, "")
+export const konsultasiLink = () => `${KANTOR_URL}/konsultasi`
+
+/** Salinan form kontak ke kantor AndDev agar tim CS tetap menindaklanjuti walau pesan WA/email batal dikirim. Tidak ditunggu. */
+export function kirimKeKantor(values) {
+  try {
+    return fetch(`${KANTOR_URL}/kontak`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values), keepalive: true }).catch(() => {})
+  } catch {
+    return Promise.resolve()
+  }
+}
+
 export function waLink(text = "Halo Andrean, saya tertarik dengan layanan AndDev.") {
   return `https://wa.me/${SITE.wa}?text=${encodeURIComponent(text)}`
 }
