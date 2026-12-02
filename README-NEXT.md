@@ -46,9 +46,9 @@ Catatan kerja untuk melanjutkan website portofolio AndDev. Isinya: apa yang **su
 
 Urut dari yang paling merugikan bila dibiarkan.
 
-### 2.1 ~~Nomor WhatsApp & email masih placeholder~~ (selesai 1 Des 2026)
+### 2.1 ~~Nomor WhatsApp & email masih placeholder~~ (selesai 1 Des 2026; nomor diganti 3 Des 2026)
 
-`.env.production` sudah berisi `VITE_WA_NUMBER=6285880591614` dan `VITE_CONTACT_EMAIL=anddev@and-dev.my.id`
+`.env.production` sudah berisi `VITE_WA_NUMBER=6281703612342` dan `VITE_CONTACT_EMAIL=anddev@and-dev.my.id`
 (juga jadi nilai cadangan di `src/config/site.js`). Pastikan `dist/` hasil build terbaru sudah di-upload ke Netlify.
 Bila nomor/email berganti, ubah keduanya lalu build ulang.
 
@@ -84,7 +84,7 @@ Teks `TODO:` tidak terlihat oleh pengunjung di production (disembunyikan), tapi 
 Sebagian besar pekerjaan di `anddev-web` **belum di-commit** (cek `git status`). Commit dulu sebelum mengubah apa pun
 lagi, supaya ada titik kembali bila ada yang rusak.
 
-### 2.5 ~~Sambungkan Netlify ke Git~~ (selesai 1 Des 2026)
+### 2.5 ~~Sambungkan Netlify ke Git~~ (selesai 1 Des 2026; nomor diganti 3 Des 2026)
 
 `anddev-web` (Netlify) dan `api-anddev` (Railway) sudah deploy otomatis setiap push. Variabel `VITE_*` diisi di
 dashboard Netlify (nilai di sana mengalahkan `.env.production`).
