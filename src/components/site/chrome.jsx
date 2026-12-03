@@ -121,7 +121,7 @@ export function Navbar() {
   )
 }
 
-const SOCIAL_LABEL = { linkedin: "LinkedIn", github: "GitHub", instagram: "Instagram", upwork: "Upwork", fastwork: "Fastwork", sribulancer: "Sribulancer" }
+const SOCIAL_LABEL = { linkedin: "LinkedIn", github: "GitHub", instagram: "Instagram", upwork: "Upwork", fastwork: "Fastwork", sribulancer: "Sribulancer", tiktok: "TikTok" }
 
 export function Footer() {
   const socials = Object.entries(SITE.socials).filter(([, url]) => url)

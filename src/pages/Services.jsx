@@ -21,7 +21,7 @@ const jsonLd = {
       "@type": "Service",
       name: s.title,
       description: s.long,
-      provider: { "@type": "ProfessionalService", name: SITE.name, url: SITE.url },
+      provider: { "@type": "Organization", "@id": `${SITE.url}/#organization`, name: SITE.name, url: `${SITE.url}/` },
       areaServed: "ID",
     })),
   ],

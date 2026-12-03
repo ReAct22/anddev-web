@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /portal
 
 # Diganti otomatis saat build (scripts/prerender.mjs) sesuai VITE_SITE_URL
-Sitemap: https://anddev.example.com/sitemap.xml
+Sitemap: https://and-dev.my.id/sitemap.xml

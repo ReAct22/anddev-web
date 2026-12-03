@@ -5,7 +5,7 @@ import { PageHero, Reveal, Section, Seo, Stagger, StaggerItem, Text } from "@/co
 import { CtaBlock } from "@/components/site/blocks"
 import { PUBLISHED_POSTS, getPost } from "@/data/content"
 import { formatDate } from "@/lib/format"
-import { SITE } from "@/config/site"
+import { SITE, pageUrl } from "@/config/site"
 import NotFound from "./NotFound"
 
 export function BlogList() {
@@ -62,7 +62,7 @@ export function BlogPost() {
         path={`/blog/${post.slug}`}
         description={post.excerpt}
         type="article"
-        jsonLd={{ "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, datePublished: post.date, author: { "@type": "Person", name: SITE.owner }, url: `${SITE.url}/blog/${post.slug}` }}
+        jsonLd={{ "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, datePublished: post.date, author: { "@type": "Person", name: SITE.owner }, url: pageUrl(`/blog/${post.slug}`) }}
       />
       <PageHero crumbs={[{ label: "Blog", to: "/blog" }, { label: post.title }]} title={post.title}>
         <time dateTime={post.date}>{formatDate(post.date)}</time>

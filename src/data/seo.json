@@ -1,30 +1,31 @@
 {
   "/": {
     "title": "",
-    "description": "AndDev oleh Andrean Ahmad Fauzi: pembuatan website, sistem informasi custom, integrasi API, dan konsultasi IT."
+    "fullTitle": "AndDev - Jasa Pembuatan Website & Sistem Informasi Custom",
+    "description": "AndDev (Andrean Ahmad Fauzi): jasa pembuatan website, landing page, sistem informasi custom berbasis Laravel, integrasi API & WhatsApp, dan konsultasi IT. Langsung ke developer."
   },
   "/layanan": {
-    "title": "Layanan & Paket",
-    "description": "Layanan AndDev: website, sistem informasi custom, integrasi API & bot, konsultasi dan maintenance. Paket Basic, Pro, dan Custom beserta FAQ."
+    "title": "Jasa Website, Sistem Informasi & Integrasi API",
+    "description": "Layanan AndDev: website & landing page, sistem informasi custom, integrasi API & bot, serta konsultasi dan maintenance. Lengkap dengan pilihan paket dan FAQ."
   },
   "/proyek": {
-    "title": "Proyek",
-    "description": "Studi kasus proyek AndDev: dashboard, bot, dan sistem informasi berbasis Laravel."
+    "title": "Portofolio & Studi Kasus",
+    "description": "Portofolio AndDev: studi kasus dashboard, bot, dan sistem informasi berbasis Laravel, mulai dari masalah, solusi, sampai fitur yang dibangun."
   },
   "/produk": {
-    "title": "Produk",
-    "description": "Sistem siap pakai dari AndDev: CRM Omni untuk inbox WhatsApp dan AbsenBot untuk absensi lewat chat."
+    "title": "Produk Sistem Siap Pakai",
+    "description": "Produk sistem siap pakai dari AndDev, seperti sistem manajemen wedding organizer. Lihat fitur, harga, dan cara pemasangannya."
   },
   "/tentang": {
-    "title": "Tentang",
-    "description": "Tentang Andrean Ahmad Fauzi, developer PHP/Laravel di balik AndDev."
+    "title": "Tentang Andrean, Developer Laravel",
+    "description": "Kenali Andrean Ahmad Fauzi, developer PHP/Laravel di balik AndDev yang mengerjakan frontend, backend, dan integrasi API, termasuk WhatsApp Business API."
   },
   "/blog": {
-    "title": "Blog",
-    "description": "Catatan teknis seputar Laravel, integrasi WhatsApp API, dan pembuatan sistem informasi."
+    "title": "Blog Laravel & Integrasi API",
+    "description": "Catatan teknis AndDev seputar Laravel, integrasi WhatsApp API, dan pembuatan sistem informasi."
   },
   "/kontak": {
-    "title": "Kontak",
-    "description": "Hubungi AndDev untuk konsultasi website, sistem informasi, atau integrasi API. Kirim lewat WhatsApp atau email."
+    "title": "Kontak & Konsultasi Gratis",
+    "description": "Hubungi AndDev lewat WhatsApp atau email, atau pilih jadwal konsultasi gratis untuk membahas website, sistem informasi, atau integrasi API Anda."
   }
 }

@@ -11,7 +11,9 @@ import { loadEnv } from "vite"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const dist = join(root, "dist")
 const env = loadEnv("production", root, "")
-const SITE_URL = (env.VITE_SITE_URL || "https://anddev.example.com").replace(/\/$/, "")
+const SITE_URL = (env.VITE_SITE_URL || "https://and-dev.my.id").replace(/\/$/, "")
+// Sama dengan pageUrl() di src/config/site.js: Netlify mengalihkan /layanan -> /layanan/ (301), jadi URL resmi berakhiran "/"
+const pageUrl = (path = "/") => `${SITE_URL}${!path || path === "/" ? "/" : path.replace(/\/?$/, "/")}`
 const NAME = "AndDev"
 const TAGLINE = "Jasa & Produk IT"
 
@@ -44,7 +46,7 @@ const esc = (s = "") => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace
 const routes = [
   ...Object.entries(pages)
     .filter(([path]) => path !== "/blog" || posts.length)
-    .map(([path, m]) => ({ path, title: m.title, description: m.description, priority: path === "/" ? "1.0" : "0.8" })),
+    .map(([path, m]) => ({ path, title: m.title, fullTitle: m.fullTitle, description: m.description, priority: path === "/" ? "1.0" : "0.8" })),
   ...projects.map((p) => ({
     path: `/proyek/${p.slug}`,
     title: p.title,
@@ -58,17 +60,17 @@ const routes = [
 ]
 
 function metaBlock(r) {
-  const title = r.title ? `${r.title} · ${NAME}` : `${NAME} - ${TAGLINE}`
-  const url = `${SITE_URL}${r.path === "/" ? "/" : r.path}`
+  const title = r.fullTitle || (r.title ? `${r.title} · ${NAME}` : `${NAME} - ${TAGLINE}`)
+  const url = pageUrl(r.path)
   const image = r.image?.startsWith("http") ? r.image : `${SITE_URL}${r.image || "/og-image.png"}`
   return [
     `<title data-seo>${esc(title)}</title>`,
     `<meta data-seo name="description" content="${esc(r.description)}" />`,
-    `<link data-seo rel="canonical" href="${url}" />`,
+    r.noindex ? `<meta data-seo name="robots" content="noindex" />` : `<link data-seo rel="canonical" href="${url}" />`,
     `<meta data-seo property="og:title" content="${esc(title)}" />`,
     `<meta data-seo property="og:description" content="${esc(r.description)}" />`,
     `<meta data-seo property="og:type" content="${r.type || "website"}" />`,
-    `<meta data-seo property="og:url" content="${url}" />`,
+    ...(r.noindex ? [] : [`<meta data-seo property="og:url" content="${url}" />`]),
     `<meta data-seo property="og:image" content="${image}" />`,
     `<meta data-seo property="og:image:width" content="1200" />`,
     `<meta data-seo property="og:image:height" content="630" />`,
@@ -89,12 +91,12 @@ for (const r of routes) {
 }
 
 // Halaman 404 untuk hosting statis (rute admin/portal tetap ditangani _redirects -> index.html)
-await writeFile(join(dist, "404.html"), template.replace(SEO_BLOCK, metaBlock({ path: "/", title: "Halaman tidak ditemukan", description: "Halaman tidak ditemukan." }).replace("<title", '<meta name="robots" content="noindex" />\n    <title')))
+await writeFile(join(dist, "404.html"), template.replace(SEO_BLOCK, metaBlock({ path: "/", title: "Halaman tidak ditemukan", description: "Halaman tidak ditemukan.", noindex: true })))
 
 const today = new Date().toISOString().slice(0, 10)
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${routes.map((r) => `  <url><loc>${SITE_URL}${r.path === "/" ? "/" : r.path}</loc><lastmod>${r.lastmod || today}</lastmod><priority>${r.priority}</priority></url>`).join("\n")}
+${routes.map((r) => `  <url><loc>${pageUrl(r.path)}</loc><lastmod>${r.lastmod || today}</lastmod><priority>${r.priority}</priority></url>`).join("\n")}
 </urlset>
 `
 await writeFile(join(dist, "sitemap.xml"), sitemap)
@@ -102,5 +104,5 @@ await writeFile(join(dist, "sitemap.xml"), sitemap)
 const robots = (await readFile(join(dist, "robots.txt"), "utf8")).replace(/Sitemap: .*/, `Sitemap: ${SITE_URL}/sitemap.xml`)
 await writeFile(join(dist, "robots.txt"), robots)
 
-if (SITE_URL.includes("example.com")) console.warn("⚠ VITE_SITE_URL belum diisi; sitemap & canonical memakai https://anddev.example.com")
+if (!env.VITE_SITE_URL) console.warn(`⚠ VITE_SITE_URL belum diisi; sitemap & canonical memakai ${SITE_URL}`)
 console.log(`prerender: ${routes.length} halaman (${projects.length} studi kasus dari API) + sitemap.xml`)

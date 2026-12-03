@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { PageHero, Reveal, Section, Seo, Text, filled, isTodo } from "@/components/site/primitives"
 import { CtaBlock, ProjectCover } from "@/components/site/blocks"
 import { PortfolioGrid } from "@/components/site/portfolio-grid"
-import { SITE } from "@/config/site"
+import { SITE, pageUrl } from "@/config/site"
 import { useFetch } from "@/hooks/use-fetch"
 import { usePortfolios } from "@/hooks/use-portfolios"
 import { publicService } from "@/services"
@@ -84,7 +84,7 @@ export function ProjectDetail() {
         description={description}
         image={p.image_url ? ogImageUrl(p.image_url) : undefined}
         type="article"
-        jsonLd={{ "@context": "https://schema.org", "@type": "CreativeWork", name: p.title, description, author: { "@type": "Person", name: SITE.owner }, url: `${SITE.url}/proyek/${p.slug}` }}
+        jsonLd={{ "@context": "https://schema.org", "@type": "CreativeWork", name: p.title, description, author: { "@type": "Person", name: SITE.owner }, url: pageUrl(`/proyek/${p.slug}`) }}
       />
       <PageHero crumbs={[{ label: "Proyek", to: "/proyek" }, { label: p.title }]} title={filled(p.headline) || p.title}>
         {filled(p.summary) && <Text>{p.summary}</Text>}

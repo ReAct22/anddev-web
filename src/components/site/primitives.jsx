@@ -3,7 +3,7 @@
 import { m, useReducedMotion } from "motion/react"
 import { Link } from "react-router"
 import { cn } from "@/lib/utils"
-import { SITE } from "@/config/site"
+import { SITE, pageUrl } from "@/config/site"
 import SEO_PAGES from "@/data/seo.json"
 import {
   Breadcrumb,
@@ -152,16 +152,17 @@ export function PageHero({ crumbs = [], title, children }) {
 export function Seo({ title, description, path = "", image = SITE.ogImage, type = "website", noindex, jsonLd }) {
   // Judul & deskripsi halaman statis diambil dari data/seo.json (juga dipakai scripts/prerender.mjs)
   const page = SEO_PAGES[path] ?? {}
+  const pageFullTitle = title == null ? page.fullTitle : undefined
   title = title ?? page.title
   description = description ?? page.description ?? SITE.description
-  const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} - ${SITE.tagline}`
-  const url = `${SITE.url}${path}`
+  const fullTitle = pageFullTitle || (title ? `${title} · ${SITE.name}` : `${SITE.name} - ${SITE.tagline}`)
+  const url = pageUrl(path)
   const img = image?.startsWith("http") ? image : `${SITE.url}${image}`
   return (
     <>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      <link rel="canonical" href={url} />
+      {!noindex && <link rel="canonical" href={url} />}
       {noindex && <meta name="robots" content="noindex,nofollow" />}
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
@@ -171,6 +172,7 @@ export function Seo({ title, description, path = "", image = SITE.ogImage, type 
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:locale" content="id_ID" />
+      <meta property="og:site_name" content={SITE.name} />
       <meta name="twitter:card" content="summary_large_image" />
       {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
     </>

@@ -9,7 +9,7 @@
       Meta default. scripts/prerender.mjs mengganti blok ini per halaman saat build, supaya
       crawler yang tidak menjalankan JavaScript (WhatsApp, Facebook, LinkedIn) tetap membaca judul & gambar.
       Saat aplikasi berjalan, elemen data-seo dihapus dan diganti komponen <Seo>. -->
-    <title data-seo>AndDev - Jasa & Produk IT</title>
+    <title data-seo>AndDev - Jasa Pembuatan Website &amp; Sistem Informasi Custom</title>
     <meta data-seo name="description" content="AndDev oleh Andrean Ahmad Fauzi: pembuatan website, sistem informasi custom, integrasi API, dan konsultasi IT." />
     <meta data-seo property="og:title" content="AndDev - Jasa & Produk IT" />
     <meta data-seo property="og:description" content="Website, sistem informasi custom, integrasi API, dan konsultasi IT." />
@@ -22,27 +22,46 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Organization",
+            "@id": "__SITE_URL__/#organization",
+            "name": "AndDev",
+            "alternateName": "And Dev",
+            "url": "__SITE_URL__/",
+            "logo": "__SITE_URL__/favicon.svg",
+            "image": "__SITE_URL__/og-image.png",
+            "description": "Jasa pembuatan website, sistem informasi custom, integrasi API, dan konsultasi IT oleh Andrean Ahmad Fauzi.",
+            "email": "anddev@and-dev.my.id",
+            "founder": { "@id": "__SITE_URL__/#person" },
+            "areaServed": { "@type": "Country", "name": "Indonesia" },
+            "knowsLanguage": ["id", "en"],
+            "sameAs": ["https://www.instagram.com/anddev9/", "https://www.tiktok.com/@anddev46"],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "customer service",
+              "telephone": "+62-817-0361-2342",
+              "email": "anddev@and-dev.my.id",
+              "url": "https://wa.me/6281703612342",
+              "availableLanguage": ["id"]
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "__SITE_URL__/#website",
+            "name": "AndDev",
+            "alternateName": "And Dev",
+            "url": "__SITE_URL__/",
+            "inLanguage": "id-ID",
+            "publisher": { "@id": "__SITE_URL__/#organization" }
+          },
+          {
             "@type": "Person",
             "@id": "__SITE_URL__/#person",
             "name": "Andrean Ahmad Fauzi",
-            "jobTitle": "Web Developer",
-            "url": "__SITE_URL__/tentang",
+            "jobTitle": "Developer PHP/Laravel",
+            "url": "__SITE_URL__/tentang/",
+            "worksFor": { "@id": "__SITE_URL__/#organization" },
             "knowsAbout": ["Laravel", "PHP", "JavaScript", "React", "WhatsApp Business API"]
-          },
-          {
-            "@type": "ProfessionalService",
-            "@id": "__SITE_URL__/#business",
-            "name": "AndDev",
-            "url": "__SITE_URL__",
-            "image": "__SITE_URL__/og-image.png",
-            "logo": "__SITE_URL__/favicon.svg",
-            "description": "Pembuatan website, sistem informasi custom, integrasi API, dan konsultasi IT.",
-            "founder": { "@id": "__SITE_URL__/#person" },
-            "areaServed": { "@type": "Country", "name": "Indonesia" },
-            "priceRange": "$$",
-            "knowsLanguage": ["id", "en"]
-          },
-          { "@type": "WebSite", "name": "AndDev", "url": "__SITE_URL__", "inLanguage": "id-ID" }
+          }
         ]
       }
     </script>
@@ -50,7 +69,17 @@
   <body>
     <div id="root"></div>
     <noscript>
-      <p style="font-family: system-ui; padding: 2rem">AndDev membutuhkan JavaScript. Hubungi kami lewat WhatsApp atau email yang tertera di halaman Kontak.</p>
+      <div style="font-family: system-ui; padding: 2rem; max-width: 40rem">
+        <h1>AndDev - Jasa Pembuatan Website &amp; Sistem Informasi Custom</h1>
+        <p>AndDev oleh Andrean Ahmad Fauzi: pembuatan website, landing page, sistem informasi custom berbasis Laravel, integrasi API &amp; WhatsApp, dan konsultasi IT. Halaman ini membutuhkan JavaScript untuk tampil lengkap.</p>
+        <ul>
+          <li><a href="/layanan/">Layanan &amp; paket</a></li>
+          <li><a href="/proyek/">Portofolio &amp; studi kasus</a></li>
+          <li><a href="/produk/">Produk sistem siap pakai</a></li>
+          <li><a href="/tentang/">Tentang Andrean</a></li>
+          <li><a href="/kontak/">Kontak</a> · <a href="https://wa.me/6281703612342">WhatsApp 0817-0361-2342</a></li>
+        </ul>
+      </div>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>

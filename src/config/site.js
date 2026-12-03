@@ -10,7 +10,7 @@ export const SITE = {
   description:
     "AndDev oleh Andrean Ahmad Fauzi: pembuatan website, sistem informasi custom, integrasi API, dan konsultasi IT.",
   // URL produksi tanpa garis miring di akhir. Dipakai untuk canonical, Open Graph, dan sitemap.
-  url: env.VITE_SITE_URL || "https://anddev.example.com",
+  url: (env.VITE_SITE_URL || "https://and-dev.my.id").replace(/\/$/, ""),
   // Nomor WhatsApp format internasional tanpa + (contoh 6281234567890)
   wa: env.VITE_WA_NUMBER || "6281703612342",
   email: env.VITE_CONTACT_EMAIL || "anddev@and-dev.my.id",
@@ -20,13 +20,21 @@ export const SITE = {
   socials: {
     linkedin: "",
     github: "",
-    instagram: "",
+    instagram: "https://www.instagram.com/anddev9/",
+    tiktok: "https://www.tiktok.com/@anddev46",
     upwork: "",
     fastwork: "",
     sribulancer: "",
   },
   ogImage: "/og-image.png",
 }
+
+/**
+ * URL absolut sebuah halaman, selalu diakhiri "/". Hosting (Netlify) mengalihkan /layanan -> /layanan/ (301),
+ * jadi canonical, og:url, sitemap, dan JSON-LD harus memakai bentuk ber-garis-miring agar tidak menunjuk ke redirect.
+ * Harus sama dengan pageUrl() di scripts/prerender.mjs.
+ */
+export const pageUrl = (path = "/") => `${SITE.url}${!path || path === "/" ? "/" : path.replace(/\/?$/, "/")}`
 
 export const isPlaceholder = (v) => typeof v === "string" && (v.startsWith("TODO:") || v.includes("XXXX") || v === "email@domain.com")
 
