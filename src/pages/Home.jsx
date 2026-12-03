@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Reveal, Section, SectionHead, Seo, Stagger, StaggerItem, Text } from "@/components/site/primitives"
 import { CtaBlock, Testimonials } from "@/components/site/blocks"
-import { WaButton } from "@/components/site/chrome"
+import { KonsultasiButton, WaButton } from "@/components/site/chrome"
 import { SERVICES, STEPS, STACK } from "@/data/services"
 import { ABOUT } from "@/data/content"
 import { PortfolioGrid } from "@/components/site/portfolio-grid"
@@ -64,6 +64,7 @@ function Hero() {
             informasi custom, integrasi API, hingga konsultasi teknis.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
+            <KonsultasiButton />
             <WaButton />
             <Button asChild variant="outline" size="lg">
               <Link to="/layanan">Lihat Layanan</Link>

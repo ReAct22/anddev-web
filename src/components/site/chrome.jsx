@@ -4,11 +4,11 @@ import { useEffect, useState } from "react"
 import { Link, NavLink } from "react-router"
 import { useTheme } from "next-themes"
 import { m, useScroll, useSpring } from "motion/react"
-import { Menu, Moon, Sun, Mail, Clock } from "lucide-react"
+import { Menu, Moon, Sun, Mail, Clock, CalendarCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet"
 import { Logo, WhatsAppIcon } from "@/components/brand"
-import { SITE, waLink } from "@/config/site"
+import { SITE, konsultasiLink, waLink } from "@/config/site"
 import { PUBLISHED_POSTS } from "@/data/content"
 import { SERVICES } from "@/data/services"
 import { Text, filled } from "./primitives"
@@ -51,6 +51,17 @@ export function WaButton({ text, children = "Chat WhatsApp", className, size = "
   )
 }
 
+export function KonsultasiButton({ children = "Konsultasi Gratis", className, size = "lg", variant = "default", ...props }) {
+  return (
+    <Button asChild size={size} variant={variant} className={className} {...props}>
+      <a href={konsultasiLink()} target="_blank" rel="noopener noreferrer">
+        <CalendarCheck />
+        {children}
+      </a>
+    </Button>
+  )
+}
+
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
@@ -86,9 +97,7 @@ export function Navbar() {
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <WaButton size="default" className="hidden sm:inline-flex">
-            WhatsApp
-          </WaButton>
+          <KonsultasiButton size="default" className="hidden sm:inline-flex" />
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden" aria-label="Buka menu">
@@ -111,7 +120,8 @@ export function Navbar() {
                     </NavLink>
                   </SheetClose>
                 ))}
-                <WaButton className="mt-4 w-full" />
+                <KonsultasiButton className="mt-4 w-full" />
+                <WaButton className="w-full" />
               </div>
             </SheetContent>
           </Sheet>

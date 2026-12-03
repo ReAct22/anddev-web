@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { PageHero, Reveal, Section, SectionHead, Seo, Stagger, StaggerItem, Text, isTodo } from "@/components/site/primitives"
 import { CheckList, CtaBlock, FaqList } from "@/components/site/blocks"
-import { WaButton } from "@/components/site/chrome"
+import { KonsultasiButton, WaButton } from "@/components/site/chrome"
 import { PLANS, SERVICES } from "@/data/services"
 import { FAQ } from "@/data/faq"
 import { SITE } from "@/config/site"
@@ -33,6 +33,10 @@ export default function Services() {
       <Seo path="/layanan" jsonLd={jsonLd} />
       <PageHero crumbs={[{ label: "Layanan" }]} title="Layanan yang jelas, hasil yang bisa dipakai.">
         Dari halaman web sederhana sampai sistem operasional lengkap. Setiap proyek dimulai dengan diskusi kebutuhan, jadi Anda hanya membayar yang benar-benar dipakai.
+        <span className="mt-6 flex flex-wrap gap-3">
+          <KonsultasiButton />
+          <WaButton text="Halo Andrean, saya mau tanya soal layanan AndDev." />
+        </span>
       </PageHero>
 
       <Section className="pt-4 md:pt-6">
@@ -95,7 +99,7 @@ export default function Services() {
         </div>
       </Section>
 
-      <CtaBlock title="Belum yakin paket mana yang cocok?" text="Ceritakan kebutuhan Anda singkat saja. Saya bantu arahkan ke pilihan yang paling masuk akal." />
+      <CtaBlock title="Belum yakin paket mana yang cocok?" text="Ceritakan kebutuhan Anda singkat saja. Saya bantu arahkan ke pilihan yang paling masuk akal." primary={<KonsultasiButton />} secondary={<WaButton />} />
     </>
   )
 }
