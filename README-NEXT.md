@@ -134,7 +134,7 @@ Saat ini sebagian konten masih di file statis sehingga perlu build ulang untuk m
 
 | Pekerjaan | Catatan | Ukuran |
 | --------- | ------- | ------ |
-| **Domain sendiri** | Setelah aktif: ubah `VITE_SITE_URL`, tambah domain ke `FRONTEND_URL` (CORS) di Railway, build ulang | S |
+| **Domain sendiri** | Setelah aktif: ubah `VITE_SITE_URL`, tambah domain (`https://and-dev.my.id`, `https://www.and-dev.my.id`) ke `FRONTEND_URL` (CORS) di Railway **sebelum merge/deploy**, lalu build ulang | S |
 | **Google Search Console** | Daftarkan domain, kirim `/sitemap.xml` | S |
 | **Analytics** | Isi `VITE_PLAUSIBLE_DOMAIN` atau `VITE_GA_ID` (tidak aktif di `/admin` & `/portal`) | S |
 | **Kecilkan bundle awal** | `index-*.js` ±600 KB (peringatan Vite > 500 KB). Pecah `recharts`/`motion` ke chunk admin, cek dengan `npx vite-bundle-visualizer` | M |
