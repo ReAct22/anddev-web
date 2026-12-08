@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 
-/** Logo AndDev: tanda kurung kode + huruf A. TODO: ganti dengan logo final bila sudah ada. */
+/** Logo AndDev Game Studio: ikon D-pad / diamond play + inisial A. TODO: ganti dengan logo final bila sudah ada. */
 export function LogoMark({ className }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={cn("size-7", className)}>
@@ -11,8 +11,14 @@ export function LogoMark({ className }) {
         </linearGradient>
       </defs>
       <rect width="32" height="32" rx="8" fill="url(#ad-g)" />
-      <path d="M10 11 6 16l4 5M22 11l4 5-4 5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="m13 22 3-12 3 12M14.2 18h3.6" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Aksen D-pad kiri & tombol aksi kanan */}
+      <path d="M8.5 13.5v5M6 16h5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="23.5" cy="14" r="1.2" fill="#fff" />
+      <circle cx="25.5" cy="16" r="1.2" fill="#fff" />
+      <circle cx="23.5" cy="18" r="1.2" fill="#fff" />
+      <circle cx="21.5" cy="16" r="1.2" fill="#fff" />
+      {/* Huruf A di tengah */}
+      <path d="m13 21.5 3-11 3 11M14.2 18h3.6" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

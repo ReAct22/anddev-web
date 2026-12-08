@@ -31,11 +31,11 @@ export default function Services() {
   return (
     <>
       <Seo path="/layanan" jsonLd={jsonLd} />
-      <PageHero crumbs={[{ label: "Layanan" }]} title="Layanan yang jelas, hasil yang bisa dipakai.">
-        Dari halaman web sederhana sampai sistem operasional lengkap. Setiap proyek dimulai dengan diskusi kebutuhan, jadi Anda hanya membayar yang benar-benar dipakai.
+      <PageHero crumbs={[{ label: "Layanan" }]} title="Layanan game dev, dari prototype sampai rilis.">
+        Mulai dari mini-game WebGL, prototype untuk pitch publisher, hingga produksi game penuh di PC dan Mobile. Setiap proyek diawali diskusi konsep yang jelas.
         <span className="mt-6 flex flex-wrap gap-3">
           <KonsultasiButton />
-          <WaButton text="Halo Andrean, saya mau tanya soal layanan AndDev." />
+          <WaButton text="Halo Andrean, saya mau tanya soal layanan game dev AndDev Studio." />
         </span>
       </PageHero>
 
@@ -57,8 +57,8 @@ export default function Services() {
       </Section>
 
       <Section alt id="paket">
-        <SectionHead eyebrow="Paket" title="Pilih titik awal, sesuaikan sesuai kebutuhan.">
-          Harga final bergantung pada lingkup pekerjaan. Hubungi saya untuk penawaran yang pas.
+        <SectionHead eyebrow="Paket Produksi" title="Pilih skala produksi yang sesuai.">
+          Estimasi akhir bergantung pada genre, aset, dan kompleksitas mekanik. Hubungi kami untuk penawaran yang pas.
         </SectionHead>
         <Stagger className="grid gap-5 lg:grid-cols-3">
           {PLANS.map((p) => (
@@ -89,17 +89,17 @@ export default function Services() {
 
       <Section id="faq">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
-          <SectionHead eyebrow="FAQ" title="Pertanyaan yang sering muncul." className="mb-0">
+          <SectionHead eyebrow="FAQ Studio" title="Pertanyaan yang sering muncul." className="mb-0">
             Tidak menemukan jawabannya? Tanyakan langsung.
             <div className="mt-5">
-              <WaButton text="Halo Andrean, saya mau tanya soal layanan AndDev." />
+              <WaButton text="Halo Andrean, saya mau tanya soal jasa & kolaborasi AndDev Game Studio." />
             </div>
           </SectionHead>
           <FaqList />
         </div>
       </Section>
 
-      <CtaBlock title="Belum yakin paket mana yang cocok?" text="Ceritakan kebutuhan Anda singkat saja. Saya bantu arahkan ke pilihan yang paling masuk akal." primary={<KonsultasiButton />} secondary={<WaButton />} />
+      <CtaBlock title="Belum yakin skala produksi yang cocok?" text="Ceritakan genre, target platform, dan timeline Anda. Kami bantu arahkan ke opsi yang paling masuk akal." primary={<KonsultasiButton />} secondary={<WaButton />} />
     </>
   )
 }

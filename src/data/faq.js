@@ -1,27 +1,27 @@
-// TODO: sesuaikan jawaban dengan kebijakan Anda sendiri sebelum rilis.
+// TODO: sesuaikan jawaban dengan kebijakan studio Anda sendiri sebelum rilis.
 export const FAQ = [
   {
-    q: "Bagaimana proses kerjanya?",
-    a: "Diskusi kebutuhan, rancangan dan estimasi, pengembangan bertahap dengan update berkala, lalu rilis dan serah terima. Anda bisa memberi masukan di setiap tahap.",
+    q: "Apakah AndDev hanya membuat game sendiri atau juga menerima jasa?",
+    a: "Keduanya. Selain mengembangkan IP game orisinal AndDev untuk PC, Mobile, dan Web, kami juga menerima jasa pembuatan game custom, playable prototype, gamifikasi brand, serta co-development.",
   },
   {
-    q: "Berapa lama pengerjaannya?",
-    a: "Landing page biasanya hitungan hari hingga sekitar dua minggu. Website multi-halaman beberapa minggu. Sistem custom bergantung pada fitur, dan estimasinya saya berikan setelah analisis kebutuhan.",
+    q: "Engine dan platform apa saja yang didukung?",
+    a: "Kami bekerja dengan Unity, Godot, dan Unreal Engine untuk target PC (Steam / itch.io), Mobile (Android & iOS), serta WebGL / HTML5 yang bisa dimainkan langsung di browser.",
   },
   {
-    q: "Bagaimana pembayarannya?",
-    a: "Umumnya dibayar bertahap: uang muka di awal, sisanya sesuai tahapan atau saat serah terima. Detailnya disepakati tertulis sebelum pengerjaan dimulai.",
+    q: "Berapa lama waktu pengerjaan satu game?",
+    a: "Playable prototype atau mini-game WebGL biasanya memakan waktu 2–6 minggu. Game komersial penuh (PC/Mobile) berkisar beberapa bulan tergantung genre, jumlah konten, dan fitur multiplayer.",
   },
   {
-    q: "Apakah ada revisi?",
-    a: "Ada. Jumlah putaran revisi mengikuti paket. Perubahan di luar lingkup awal dihitung terpisah agar adil bagi kedua pihak.",
+    q: "Bagaimana sistem pembayaran untuk proyek klien?",
+    a: "Pembayaran dilakukan bertahap berdasarkan milestone (misalnya uang muka, milestone prototype, alpha/beta, dan rilis final) yang disepakati tertulis sebelum produksi dimulai.",
   },
   {
-    q: "Bagaimana setelah sistem selesai?",
-    a: "Tersedia masa dukungan untuk perbaikan bug, dan paket maintenance bulanan bila Anda ingin pembaruan, backup, dan penambahan fitur berkelanjutan.",
+    q: "Bagaimana dengan aset grafis, musik, dan hak cipta (IP)?",
+    a: "Untuk proyek custom klien, seluruh source code dan hak kekayaan intelektual (IP) game diserahkan sesuai kontrak kerja. Kami bisa memakai aset orisinal studio, aset berlisensi, atau berkolaborasi dengan artist pilihan Anda.",
   },
   {
-    q: "Siapa yang memiliki source code?",
-    a: "Itu disepakati di awal. Untuk proyek custom, kepemilikan dan hak pakai dituliskan dalam kesepakatan kerja.",
+    q: "Apakah tersedia dukungan setelah game rilis?",
+    a: "Ya, kami menyediakan masa garansi perbaikan bug pasca-rilis serta opsi paket Live-Ops & maintenance untuk update konten, penyesuaian SDK store, dan optimasi lanjutan.",
   },
 ]

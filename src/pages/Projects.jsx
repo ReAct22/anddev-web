@@ -18,22 +18,22 @@ export function ProjectList() {
   return (
     <>
       <Seo path="/proyek" />
-      <PageHero crumbs={[{ label: "Proyek" }]} title="Karya yang sudah saya bangun.">
-        Setiap studi kasus menjelaskan masalah, solusi, teknologi, dan hasilnya.
+      <PageHero crumbs={[{ label: "Game & Proyek" }]} title="Game orisinal & showcase proyek.">
+        Setiap showcase merangkum konsep, mekanik gameplay, engine yang dipakai, hingga hasil rilis.
       </PageHero>
       <Section className="pt-4 md:pt-6">
         <PortfolioGrid />
       </Section>
-      <CtaBlock title="Punya kebutuhan serupa?" text="Ceritakan alur kerja Anda, saya rancangkan solusinya." />
+      <CtaBlock title="Ingin membangun game atau butuh co-dev?" text="Ceritakan konsep dan target platform Anda, mari kita wujudkan bersama." />
     </>
   )
 }
 
 const BLOCKS = [
-  { key: "problem", eyebrow: "Masalah", title: "Apa yang ingin dipecahkan" },
-  { key: "solution", eyebrow: "Solusi", title: "Pendekatan yang dipilih" },
-  { key: "stack", eyebrow: "Teknologi", title: "Yang dipakai" },
-  { key: "result", eyebrow: "Hasil", title: "Dampaknya" },
+  { key: "problem", eyebrow: "Konsep & Tantangan", title: "Ide awal & tantangan desain" },
+  { key: "solution", eyebrow: "Mekanik & Solusi", title: "Pendekatan gameplay & teknis" },
+  { key: "stack", eyebrow: "Engine & Tech", title: "Yang digunakan" },
+  { key: "result", eyebrow: "Hasil & Rilis", title: "Pencapaian & dampak" },
 ]
 
 export function ProjectDetail() {
@@ -68,9 +68,9 @@ export function ProjectDetail() {
   const next = portfolios.length > 1 && idx >= 0 ? portfolios[(idx + 1) % portfolios.length] : null
   const description = (!isTodo(p.summary) && p.summary) || (!isTodo(p.headline) && p.headline) || p.title
   const meta = [
-    ["Peran", p.role],
+    ["Peran Studio", p.role],
     ["Durasi", p.duration],
-    ["Tipe", p.type],
+    ["Genre / Tipe", p.type],
   ].filter(([, v]) => filled(v))
   // Di produksi, isi yang masih TODO dianggap kosong dan tidak ditampilkan
   const stack = (p.stack ?? []).filter(filled)
@@ -86,7 +86,7 @@ export function ProjectDetail() {
         type="article"
         jsonLd={{ "@context": "https://schema.org", "@type": "CreativeWork", name: p.title, description, author: { "@type": "Person", name: SITE.owner }, url: pageUrl(`/proyek/${p.slug}`) }}
       />
-      <PageHero crumbs={[{ label: "Proyek", to: "/proyek" }, { label: p.title }]} title={filled(p.headline) || p.title}>
+      <PageHero crumbs={[{ label: "Game & Proyek", to: "/proyek" }, { label: p.title }]} title={filled(p.headline) || p.title}>
         {filled(p.summary) && <Text>{p.summary}</Text>}
       </PageHero>
       {(meta.length > 0 || p.demo_url) && (
@@ -104,7 +104,7 @@ export function ProjectDetail() {
               <div className="ml-auto self-center">
                 <Button asChild variant="outline">
                   <a href={p.demo_url} target="_blank" rel="noopener noreferrer">
-                    Lihat demo <ExternalLink />
+                    Mainkan / Lihat Demo <ExternalLink />
                   </a>
                 </Button>
               </div>
@@ -145,8 +145,8 @@ export function ProjectDetail() {
         </div>
       </Section>
       <CtaBlock
-        title={p.cta || "Punya kebutuhan serupa?"}
-        text="Ceritakan alur kerja Anda, saya rancangkan solusinya."
+        title={p.cta || "Tertarik berkolaborasi atau bikin game serupa?"}
+        text="Ceritakan konsep dan target platform Anda, kami bantu rancang produksinya."
         primary={
           <Button asChild size="lg">
             <Link to="/kontak">Diskusi Proyek</Link>

@@ -12,8 +12,8 @@ export function BlogList() {
   return (
     <>
       <Seo path="/blog" />
-      <PageHero crumbs={[{ label: "Blog" }]} title="Catatan teknis.">
-        Seputar Laravel, integrasi WhatsApp API, dan membangun sistem yang mudah dirawat.
+      <PageHero crumbs={[{ label: "Devlog" }]} title="Devlog & catatan teknis.">
+        Perkembangan game orisinal AndDev, eksperimen shader, dan catatan teknis Unity, Godot, serta Unreal Engine.
       </PageHero>
       <Section className="pt-4 md:pt-6">
         {PUBLISHED_POSTS.length === 0 ? (
@@ -64,7 +64,7 @@ export function BlogPost() {
         type="article"
         jsonLd={{ "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, datePublished: post.date, author: { "@type": "Person", name: SITE.owner }, url: pageUrl(`/blog/${post.slug}`) }}
       />
-      <PageHero crumbs={[{ label: "Blog", to: "/blog" }, { label: post.title }]} title={post.title}>
+      <PageHero crumbs={[{ label: "Devlog", to: "/blog" }, { label: post.title }]} title={post.title}>
         <time dateTime={post.date}>{formatDate(post.date)}</time>
       </PageHero>
       <Section className="pt-4 md:pt-6">
@@ -86,7 +86,7 @@ export function BlogPost() {
           )}
         </Reveal>
       </Section>
-      <CtaBlock title="Butuh bantuan menerapkannya?" text="Saya bisa bantu integrasikan langsung ke sistem Anda." />
+      <CtaBlock title="Ingin diskusi teknis atau kolaborasi?" text="Kami terbuka untuk bertukar pikiran maupun membantu produksi game Anda." />
     </>
   )
 }

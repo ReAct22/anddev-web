@@ -34,7 +34,7 @@ const schema = z.object({
 
 function buildMessage(v) {
   return [
-    `Halo Andrean, saya ${v.name}.`,
+    `Halo Andrean (AndDev Studio), saya ${v.name}.`,
     `Layanan: ${serviceLabel(v.service)}`,
     v.package ? `Paket: ${v.package}` : null,
     `Kontak: ${v.contact}`,
@@ -96,7 +96,7 @@ export default function Contact() {
         if (win) win.opener = null
         else window.location.href = waLink(text)
       } else {
-        window.location.href = mailLink(`Konsultasi AndDev - ${values.name}`, text)
+        window.location.href = mailLink(`Diskusi Game Dev - ${values.name}`, text)
       }
       setSent(channel)
       toast.success(channel === "wa" ? "WhatsApp dibuka dengan pesan Anda." : "Aplikasi email dibuka dengan pesan Anda.")
@@ -108,7 +108,7 @@ export default function Contact() {
   return (
     <>
       <Seo path="/kontak" />
-      <PageHero crumbs={[{ label: "Kontak" }]} title="Ceritakan kebutuhan Anda.">
+      <PageHero crumbs={[{ label: "Kontak" }]} title="Ceritakan ide game atau kebutuhan Anda.">
         Isi form singkat ini. Setelah dikirim, pesan Anda terbuka di WhatsApp dengan isi yang sudah tertulis rapi, tinggal tekan kirim.
       </PageHero>
 
@@ -179,14 +179,14 @@ export default function Contact() {
                   </div>
                   <Field
                     id="message"
-                    label="Ceritakan kebutuhan Anda"
+                    label="Ceritakan konsep game atau kebutuhan Anda"
                     error={errors.message?.message}
-                    hint="Tidak perlu teknis. Tujuan dan masalahnya saja sudah cukup."
+                    hint="Bisa berupa genre, target platform (PC/Mobile/Web), atau link referensi."
                   >
                     <Textarea
                       id="message"
                       rows={6}
-                      placeholder="Contoh: Saya punya toko online kecil dan ingin pesanan WhatsApp tercatat otomatis."
+                      placeholder="Contoh: Kami ingin membuat mini-game WebGL untuk campaign brand, atau mencari partner co-dev Unity."
                       {...register("message")}
                       {...aria("message")}
                     />

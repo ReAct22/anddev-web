@@ -96,8 +96,8 @@ export default function Products() {
   return (
     <>
       <Seo path="/produk" />
-      <PageHero crumbs={[{ label: "Produk" }]} title="Sistem siap pakai, bisa langsung dicoba.">
-        Tidak perlu membangun dari nol. Pakai sistem yang sudah teruji, lalu sesuaikan dengan kebutuhan Anda.
+      <PageHero crumbs={[{ label: "Rilis & Aset" }]} title="Game rilis, template & aset siap pakai.">
+        Mainkan karya studio kami atau gunakan template mekanik dan aset game yang sudah teruji untuk mempercepat produksi Anda.
       </PageHero>
       <Section className="pt-4 md:pt-6">
         {loading && !products ? (
@@ -111,11 +111,11 @@ export default function Products() {
             <Button variant="outline" onClick={reload}>
               Coba lagi
             </Button>
-            <WaButton size="default" text="Halo Andrean, saya mau tanya produk AndDev." />
+            <WaButton size="default" text="Halo Andrean, saya mau tanya soal game atau aset AndDev Studio." />
           </Notice>
         ) : !products?.length ? (
-          <Notice title="Katalog sedang disiapkan" text="Produk siap pakai akan segera tampil di sini. Sementara itu, tanyakan langsung kebutuhan Anda.">
-            <WaButton size="default" text="Halo Andrean, saya mau tanya produk AndDev." />
+          <Notice title="Katalog sedang disiapkan" text="Game rilis, template mekanik, dan aset siap pakai akan segera tampil di sini. Sementara itu, tanyakan langsung kebutuhan Anda.">
+            <WaButton size="default" text="Halo Andrean, saya mau tanya soal game atau aset AndDev Studio." />
           </Notice>
         ) : (
           <Stagger className="grid gap-6 lg:grid-cols-2">
@@ -127,7 +127,7 @@ export default function Products() {
           </Stagger>
         )}
       </Section>
-      <CtaBlock title="Butuh versi yang disesuaikan?" text="Produk bisa dikustomisasi atau diintegrasikan dengan sistem Anda yang sudah ada." />
+      <CtaBlock title="Butuh kustomisasi game atau aset?" text="Template dan sistem gameplay dapat disesuaikan dengan branding, mekanik, dan target platform Anda." />
     </>
   )
 }

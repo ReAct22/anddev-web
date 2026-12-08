@@ -6,9 +6,9 @@ const env = import.meta.env
 export const SITE = {
   name: "AndDev",
   owner: "Andrean Ahmad Fauzi",
-  tagline: "Jasa & Produk IT",
+  tagline: "Indie Game Studio",
   description:
-    "AndDev oleh Andrean Ahmad Fauzi: pembuatan website, sistem informasi custom, integrasi API, dan konsultasi IT.",
+    "AndDev Game Studio oleh Andrean Ahmad Fauzi: membangun game orisinal untuk PC, Mobile, dan Web, serta jasa pembuatan game custom, gamifikasi, dan kolaborasi studio.",
   // URL produksi tanpa garis miring di akhir. Dipakai untuk canonical, Open Graph, dan sitemap.
   url: (env.VITE_SITE_URL || "https://and-dev.my.id").replace(/\/$/, ""),
   // Nomor WhatsApp format internasional tanpa + (contoh 6281234567890)
@@ -51,10 +51,10 @@ export function kirimKeKantor(values) {
   }
 }
 
-export function waLink(text = "Halo Andrean, saya tertarik dengan layanan AndDev.") {
+export function waLink(text = "Halo Andrean, saya tertarik dengan AndDev Game Studio.") {
   return `https://wa.me/${SITE.wa}?text=${encodeURIComponent(text)}`
 }
 
-export function mailLink(subject = "Konsultasi AndDev", body = "") {
+export function mailLink(subject = "Konsultasi Game Dev - AndDev Studio", body = "") {
   return `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }

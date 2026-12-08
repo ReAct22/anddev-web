@@ -13,7 +13,7 @@ export default function About() {
   return (
     <>
       <Seo path="/tentang" type="profile" />
-      <PageHero crumbs={[{ label: "Tentang" }]} title="Developer di balik AndDev." />
+      <PageHero crumbs={[{ label: "Studio" }]} title="AndDev Game Studio." />
 
       <Section className="pt-4 md:pt-6">
         <div className="grid items-start gap-12 md:grid-cols-[1fr_1.4fr]">
@@ -24,7 +24,7 @@ export default function About() {
               <div className="grid aspect-[4/5] w-full place-items-center rounded-2xl border bg-[linear-gradient(160deg,color-mix(in_oklch,var(--brand)_20%,var(--muted)),var(--muted))] text-muted-foreground">
                 <span className="flex flex-col items-center gap-3 p-6 text-center text-sm">
                   <UserRound className="size-12" />
-                  <TodoHint>Pasang foto profesional: simpan di public/img/andrean.jpg lalu isi ABOUT.photo</TodoHint>
+                  <TodoHint>Pasang foto studio atau founder: simpan di public/img/andrean.jpg lalu isi ABOUT.photo</TodoHint>
                 </span>
               </div>
             )}
@@ -45,10 +45,10 @@ export default function About() {
             </div>
             <div className="flex gap-3 pt-3">
               <Button asChild size="lg">
-                <Link to="/kontak">Ajak kerja sama</Link>
+                <Link to="/kontak">Ajak kolaborasi</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/proyek">Lihat proyek</Link>
+                <Link to="/proyek">Lihat showcase game</Link>
               </Button>
             </div>
           </Reveal>
@@ -56,7 +56,7 @@ export default function About() {
       </Section>
 
       <Section alt>
-        <SectionHead eyebrow="Prinsip" title="Cara saya bekerja." />
+        <SectionHead eyebrow="Prinsip Studio" title="Cara kami membangun game." />
         <Stagger className="grid gap-4 md:grid-cols-3">
           {ABOUT.values.map((v) => (
             <StaggerItem key={v.title}>
@@ -72,7 +72,7 @@ export default function About() {
       </Section>
 
       <Section>
-        <SectionHead eyebrow="Pengalaman" title="Perjalanan singkat." />
+        <SectionHead eyebrow="Perjalanan" title="Jejak langkah studio." />
         <ol className="relative space-y-8 border-l pl-6">
           {ABOUT.experience.map((e, i) => (
             <Reveal as="li" key={i} className="relative">
@@ -91,7 +91,7 @@ export default function About() {
         </ol>
       </Section>
 
-      <CtaBlock title="Mari ngobrol soal proyek Anda." text="Konsultasi awal untuk memahami masalahnya dulu, tanpa komitmen." />
+      <CtaBlock title="Mari ngobrol soal ide game Anda." text="Diskusi awal seputar konsep, engine, maupun peluang kolaborasi tanpa komitmen." />
     </>
   )
 }

@@ -39,7 +39,7 @@ export function ProjectCover({ src, alt, className }) {
       >
         <span className="flex flex-col items-center gap-2 text-xs">
           <ImageIcon className="size-6" />
-          <TodoHint>{src?.startsWith("/") ? `Tambahkan screenshot: public${src}` : "Tambahkan gambar di Admin › Portofolio"}</TodoHint>
+          <TodoHint>{src?.startsWith("/") ? `Tambahkan screenshot game: public${src}` : "Tambahkan gambar di Admin › Portofolio"}</TodoHint>
         </span>
       </div>
     )
@@ -67,7 +67,7 @@ export function ProjectCard({ project }) {
         </p>
         <Button asChild variant="outline" className="mt-auto self-start">
           <Link to={`/proyek/${project.slug}`}>
-            Lihat detail <ArrowRight />
+            Lihat showcase <ArrowRight />
           </Link>
         </Button>
       </CardContent>

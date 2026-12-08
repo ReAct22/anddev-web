@@ -13,7 +13,7 @@ import { PortfolioGrid } from "@/components/site/portfolio-grid"
 import { SITE } from "@/config/site"
 
 const REDUCE = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches
-const HEADLINE = ["Solusi", "IT", "yang", "rapi,", "dari", "ide", "sampai", "berjalan."]
+const HEADLINE = ["Membangun", "dunia", "game", "yang", "seru", "untuk", "dimainkan."]
 
 function Hero() {
   const root = useRef(null)
@@ -50,28 +50,28 @@ function Hero() {
       <div className="container-page grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
         <div>
           <Badge variant="outline" className="gap-2 py-1">
-              <span className="size-2 rounded-full bg-green-500 shadow-[0_0_0_4px] shadow-green-500/20" /> Terbuka untuk proyek baru
+              <span className="size-2 rounded-full bg-green-500 shadow-[0_0_0_4px] shadow-green-500/20" /> Indie Game Studio · Terbuka untuk proyek & kolaborasi
             </Badge>
           <h1 className="mt-5 font-heading text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl lg:text-6xl" aria-label={HEADLINE.join(" ")}>
             {HEADLINE.map((w, i) => (
-              <span key={i} data-word aria-hidden style={REDUCE ? undefined : { opacity: 0 }} className={`inline-block ${i === 3 ? "text-gradient" : ""}`}>
+              <span key={i} data-word aria-hidden style={REDUCE ? undefined : { opacity: 0 }} className={`inline-block ${i === 2 ? "text-gradient" : ""}`}>
                 {w}&nbsp;
               </span>
             ))}
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            Halo, saya <strong className="text-foreground">{SITE.owner}</strong>. AndDev menawarkan sistem siap pakai dan jasa pengembangan: website, sistem
-            informasi custom, integrasi API, hingga konsultasi teknis.
+            Halo, kami <strong className="text-foreground">{SITE.name} Studio</strong> oleh <strong className="text-foreground">{SITE.owner}</strong>. Kami
+            merilis game orisinal untuk PC, Mobile, dan Web, serta menerima jasa pembuatan game custom, gamifikasi, dan porting.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <KonsultasiButton />
             <WaButton />
             <Button asChild variant="outline" size="lg">
-              <Link to="/layanan">Lihat Layanan</Link>
+              <Link to="/proyek">Lihat Game & Proyek</Link>
             </Button>
           </div>
           <div className="mt-7 flex flex-wrap gap-2">
-            {["Laravel", "PHP", "React", "WhatsApp Business API"].map((t) => (
+            {["Unity", "Godot", "Unreal Engine", "PC · Mobile · WebGL"].map((t) => (
               <Badge key={t} variant="secondary">
                 {t}
               </Badge>
@@ -87,23 +87,21 @@ function Hero() {
               <span className="size-2.5 rounded-full bg-red-400" />
               <span className="size-2.5 rounded-full bg-yellow-400" />
               <span className="size-2.5 rounded-full bg-green-400" />
-              <span className="ml-3 text-xs text-muted-foreground">routes/api.php</span>
+              <span className="ml-3 text-xs text-muted-foreground">Scripts/PlayerController.cs</span>
             </div>
-            <pre className="overflow-x-auto p-5 leading-relaxed" aria-label="Contoh kode Laravel">
+            <pre className="overflow-x-auto p-5 leading-relaxed" aria-label="Contoh kode game controller">
               <code>
-                <span className="text-muted-foreground">{"// Inquiry dari website langsung masuk\n"}</span>
-                <span className="text-brand">Route</span>
-                {"::post("}
-                <span className="text-green-600 dark:text-green-400">{"'/inquiries'"}</span>
-                {", \n    [InquiryController::"}
-                <span className="text-brand">class</span>
-                {", "}
-                <span className="text-green-600 dark:text-green-400">{"'store'"}</span>
-                {"]);\n\n"}
-                <span className="text-muted-foreground">{"// Lalu notifikasi ke WhatsApp\n"}</span>
-                {"WhatsApp::send($owner, \n    "}
-                <span className="text-green-600 dark:text-green-400">{'"Inquiry baru dari {$name}"'}</span>
-                {");"}
+                <span className="text-muted-foreground">{"// Core loop & game feel yang responsif\n"}</span>
+                <span className="text-brand">public class</span>
+                {" PlayerController : MonoBehaviour {\n  "}
+                <span className="text-brand">void</span>
+                {" Update() {\n    "}
+                <span className="text-brand">if</span>
+                {" (Input.JumpPressed()) {\n      PlaySFX("}
+                <span className="text-green-600 dark:text-green-400">{'"Jump"'}</span>
+                {");\n      SpawnVFX("}
+                <span className="text-green-600 dark:text-green-400">{'"DustBurst"'}</span>
+                {");\n    }\n  }\n}"}
               </code>
             </pre>
           </Card>
@@ -120,8 +118,8 @@ export default function Home() {
       <Hero />
 
       <Section alt id="layanan">
-        <SectionHead eyebrow="Layanan" title="Produk dan jasa, dalam satu tempat.">
-          Pilih sistem yang sudah jadi, atau minta dibuatkan sesuai alur kerja bisnis Anda.{" "}
+        <SectionHead eyebrow="Layanan & Studio" title="Game orisinal dan jasa produksi, dalam satu studio.">
+          Jelajahi karya game kami, atau ajak tim kami membangun game dan pengalaman interaktif Anda.{" "}
           <Link to="/layanan" className="font-medium text-brand hover:underline">
             Lihat paket & FAQ →
           </Link>
@@ -144,14 +142,14 @@ export default function Home() {
       </Section>
 
       <Section id="proyek">
-        <SectionHead eyebrow="Proyek" title="Karya yang sudah saya bangun.">
-          Beberapa sistem yang bisa Anda lihat langsung detailnya.
+        <SectionHead eyebrow="Showcase" title="Game & proyek yang sudah kami bangun.">
+          Kumpulan game orisinal, playable prototype, dan proyek kolaborasi studio.
         </SectionHead>
         <PortfolioGrid />
       </Section>
 
       <Section alt>
-        <SectionHead eyebrow="Cara kerja" title="Alur yang jelas, tanpa kejutan." />
+        <SectionHead eyebrow="Pipeline Produksi" title="Dari konsep sampai siap dimainkan." />
         <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
             <StaggerItem key={s.title}>
@@ -171,19 +169,19 @@ export default function Home() {
 
       <Section>
         <div className="grid items-start gap-10 md:grid-cols-2">
-          <SectionHead eyebrow="Tentang" title="Developer di balik AndDev." className="mb-0">
+          <SectionHead eyebrow="Tentang Studio" title="Studio di balik AndDev." className="mb-0">
             <p>{ABOUT.intro}</p>
             <p className="mt-3">
               <Text>{ABOUT.story[0]}</Text>
             </p>
             <Button asChild variant="outline" className="mt-5">
               <Link to="/tentang">
-                Selengkapnya <ArrowRight />
+                Kenali studio <ArrowRight />
               </Link>
             </Button>
           </SectionHead>
           <Reveal>
-            <h3 className="mb-4 text-sm font-semibold">Teknologi yang saya pakai</h3>
+            <h3 className="mb-4 text-sm font-semibold">Engine & platform yang kami gunakan</h3>
             <div className="flex flex-wrap gap-2">
               {STACK.map((t) => (
                 <Badge key={t} variant="outline" className="px-3 py-1 text-sm">
@@ -195,7 +193,7 @@ export default function Home() {
         </div>
       </Section>
 
-      <CtaBlock title="Punya ide atau masalah yang perlu dibereskan?" text="Ceritakan kebutuhan Anda. Konsultasi awal untuk memahami masalahnya dulu." />
+      <CtaBlock title="Punya ide game atau butuh tim co-development?" text="Ceritakan konsep, target platform, atau kebutuhan gamifikasi Anda. Mari kita diskusikan." />
     </>
   )
 }

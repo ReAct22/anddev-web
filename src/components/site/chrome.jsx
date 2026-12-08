@@ -15,11 +15,11 @@ import { Text, filled } from "./primitives"
 import { cn } from "@/lib/utils"
 
 export const NAV = [
+  { to: "/proyek", label: "Game & Proyek" },
   { to: "/layanan", label: "Layanan" },
-  { to: "/proyek", label: "Proyek" },
-  { to: "/produk", label: "Produk" },
-  { to: "/tentang", label: "Tentang" },
-  ...(PUBLISHED_POSTS.length ? [{ to: "/blog", label: "Blog" }] : []),
+  { to: "/produk", label: "Rilis & Aset" },
+  { to: "/tentang", label: "Studio" },
+  ...(PUBLISHED_POSTS.length ? [{ to: "/blog", label: "Devlog" }] : []),
   { to: "/kontak", label: "Kontak" },
 ]
 
@@ -51,7 +51,7 @@ export function WaButton({ text, children = "Chat WhatsApp", className, size = "
   )
 }
 
-export function KonsultasiButton({ children = "Konsultasi Gratis", className, size = "lg", variant = "default", ...props }) {
+export function KonsultasiButton({ children = "Diskusi Proyek", className, size = "lg", variant = "default", ...props }) {
   return (
     <Button asChild size={size} variant={variant} className={className} {...props}>
       <a href={konsultasiLink()} target="_blank" rel="noopener noreferrer">
@@ -141,7 +141,7 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-            Website, sistem informasi custom, integrasi API, dan konsultasi IT oleh {SITE.owner}.
+            Indie game studio oleh {SITE.owner}. Mengembangkan game orisinal untuk PC, Mobile & Web, serta layanan game development custom.
           </p>
         </div>
         <div>

@@ -33,9 +33,9 @@ export function PortfolioGrid({ hideWhenEmpty = false }) {
     return hideWhenEmpty ? null : (
       <Card>
         <CardContent className="py-10 text-center">
-          <p className="font-heading text-lg font-semibold">Studi kasus sedang disiapkan</p>
-          <p className="mt-2 text-sm text-muted-foreground">Sementara itu, tanyakan langsung contoh proyek yang relevan dengan kebutuhan Anda.</p>
-          <WaButton size="default" className="mt-5" text="Halo Andrean, boleh lihat contoh proyek yang pernah dibuat?" />
+          <p className="font-heading text-lg font-semibold">Showcase game sedang disiapkan</p>
+          <p className="mt-2 text-sm text-muted-foreground">Sementara itu, tanyakan langsung demo playable atau proyek game yang pernah kami bangun.</p>
+          <WaButton size="default" className="mt-5" text="Halo Andrean, boleh lihat demo atau showcase game AndDev Studio?" />
         </CardContent>
       </Card>
     )

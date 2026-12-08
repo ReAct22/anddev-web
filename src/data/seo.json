@@ -1,31 +1,31 @@
 {
   "/": {
     "title": "",
-    "fullTitle": "AndDev - Jasa Pembuatan Website & Sistem Informasi Custom",
-    "description": "AndDev (Andrean Ahmad Fauzi): jasa pembuatan website, landing page, sistem informasi custom berbasis Laravel, integrasi API & WhatsApp, dan konsultasi IT. Langsung ke developer."
+    "fullTitle": "AndDev Studio - Indie Game Studio & Game Development",
+    "description": "AndDev Game Studio (Andrean Ahmad Fauzi): studio game independen yang merilis game orisinal untuk PC, Mobile & Web, serta menerima jasa pembuatan game custom & gamifikasi."
   },
   "/layanan": {
-    "title": "Jasa Website, Sistem Informasi & Integrasi API",
-    "description": "Layanan AndDev: website & landing page, sistem informasi custom, integrasi API & bot, serta konsultasi dan maintenance. Lengkap dengan pilihan paket dan FAQ."
+    "title": "Jasa Pembuatan Game, Gamifikasi & Porting",
+    "description": "Layanan AndDev Game Studio: pembuatan game 2D/3D full-cycle, sistem multiplayer & backend, gamifikasi WebGL, serta porting & optimasi. Lengkap dengan paket dan FAQ."
   },
   "/proyek": {
-    "title": "Portofolio & Studi Kasus",
-    "description": "Portofolio AndDev: studi kasus dashboard, bot, dan sistem informasi berbasis Laravel, mulai dari masalah, solusi, sampai fitur yang dibangun."
+    "title": "Showcase Game & Studi Kasus",
+    "description": "Katalog game orisinal dan proyek klien AndDev Game Studio: mulai dari konsep, mekanik gameplay, engine yang dipakai, hingga hasil rilis."
   },
   "/produk": {
-    "title": "Produk Sistem Siap Pakai",
-    "description": "Produk sistem siap pakai dari AndDev, seperti sistem manajemen wedding organizer. Lihat fitur, harga, dan cara pemasangannya."
+    "title": "Game Rilis, Template & Aset Siap Pakai",
+    "description": "Koleksi game rilis, template mekanik, dan aset game siap pakai dari AndDev Studio untuk PC, Mobile, dan Web."
   },
   "/tentang": {
-    "title": "Tentang Andrean, Developer Laravel",
-    "description": "Kenali Andrean Ahmad Fauzi, developer PHP/Laravel di balik AndDev yang mengerjakan frontend, backend, dan integrasi API, termasuk WhatsApp Business API."
+    "title": "Tentang AndDev Game Studio",
+    "description": "Kenali AndDev Game Studio dan Andrean Ahmad Fauzi: visi studio, tech stack (Unity, Godot, Unreal Engine), dan perjalanan membangun game."
   },
   "/blog": {
-    "title": "Blog Laravel & Integrasi API",
-    "description": "Catatan teknis AndDev seputar Laravel, integrasi WhatsApp API, dan pembuatan sistem informasi."
+    "title": "Devlog & Catatan Game Development",
+    "description": "Devlog, post-mortem, dan catatan teknis AndDev Studio seputar Unity, Godot, Unreal Engine, dan desain gameplay."
   },
   "/kontak": {
-    "title": "Kontak & Konsultasi Gratis",
-    "description": "Hubungi AndDev lewat WhatsApp atau email, atau pilih jadwal konsultasi gratis untuk membahas website, sistem informasi, atau integrasi API Anda."
+    "title": "Kontak & Diskusi Proyek Game",
+    "description": "Hubungi AndDev Game Studio lewat WhatsApp, email, atau jadwalkan diskusi untuk kolaborasi, co-dev, maupun pembuatan game custom."
   }
 }
