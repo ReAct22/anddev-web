@@ -9,6 +9,7 @@ const PROJECT_FIELDS = ["title", "client_id", "service", "status", "progress", "
 const INVOICE_FIELDS = ["client_id", "project_id", "issue_date", "due_date", "status", "notes", "items"]
 const PRODUCT_FIELDS = ["name", "slug", "summary", "description", "price", "image_url", "status", "sort_order"]
 const PORTFOLIO_FIELDS = ["title", "slug", "headline", "summary", "type", "role", "duration", "image_url", "tags", "stack", "problem", "solution", "result", "demo_url", "cta", "status", "sort_order"]
+const STUDIO_FIELDS = ["title", "intro", "story", "photo", "stack", "values", "experience"]
 const SETTING_GROUPS = ["profile", "business", "invoice", "notifications"]
 
 // ---------- Auth (Laravel Sanctum token) ----------
@@ -39,6 +40,7 @@ export const publicService = {
   // Studi kasus /proyek: hanya status published. Detail draf/tidak ada -> 404
   portfolios: (params = { per_page: 100 }) => api.get("/public/portfolios", params, { auth: false }),
   portfolio: (slug) => api.get(`/public/portfolios/${encodeURIComponent(slug)}`, null, { auth: false }),
+  studio: () => api.get("/public/studio", null, { auth: false }),
 }
 
 // ---------- Dashboard ----------
@@ -163,4 +165,10 @@ export const mediaService = {
 export const settingService = {
   get: () => api.get("/admin/settings"),
   update: (values) => api.put("/admin/settings", pick(values, SETTING_GROUPS)),
+}
+
+// ---------- Studio (halaman /tentang) ----------
+export const studioService = {
+  get: () => api.get("/admin/studio"),
+  update: (values) => api.put("/admin/studio", pick(values, STUDIO_FIELDS)),
 }
