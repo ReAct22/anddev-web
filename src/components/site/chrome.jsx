@@ -15,8 +15,7 @@ import { Text, filled } from "./primitives"
 import { cn } from "@/lib/utils"
 
 export const NAV = [
-  { to: "/proyek", label: "Game & Proyek" },
-  { to: "/layanan", label: "Layanan" },
+  { to: "/proyek", label: "Game" },
   { to: "/produk", label: "Rilis & Aset" },
   { to: "/tentang", label: "Studio" },
   ...(PUBLISHED_POSTS.length ? [{ to: "/blog", label: "Devlog" }] : []),
@@ -97,7 +96,9 @@ export function Navbar() {
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <KonsultasiButton size="default" className="hidden sm:inline-flex" />
+          <Button asChild size="default" className="hidden sm:inline-flex">
+            <Link to="/proyek">Mainkan Game</Link>
+          </Button>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden" aria-label="Buka menu">

@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Reveal, Section, SectionHead, Seo, Stagger, StaggerItem, Text } from "@/components/site/primitives"
 import { CtaBlock, Testimonials } from "@/components/site/blocks"
-import { KonsultasiButton, WaButton } from "@/components/site/chrome"
 import { SERVICES, STEPS, STACK } from "@/data/services"
 import { ABOUT } from "@/data/content"
 import { PortfolioGrid } from "@/components/site/portfolio-grid"
@@ -50,7 +49,7 @@ function Hero() {
       <div className="container-page grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
         <div>
           <Badge variant="outline" className="gap-2 py-1">
-              <span className="size-2 rounded-full bg-green-500 shadow-[0_0_0_4px] shadow-green-500/20" /> Indie Game Studio · Terbuka untuk proyek & kolaborasi
+              <span className="size-2 rounded-full bg-green-500 shadow-[0_0_0_4px] shadow-green-500/20" /> Indie Game Studio · PC, Mobile &amp; Web
             </Badge>
           <h1 className="mt-5 font-heading text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl lg:text-6xl" aria-label={HEADLINE.join(" ")}>
             {HEADLINE.map((w, i) => (
@@ -61,13 +60,14 @@ function Hero() {
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
             Halo, kami <strong className="text-foreground">{SITE.name} Studio</strong> oleh <strong className="text-foreground">{SITE.owner}</strong>. Kami
-            merilis game orisinal untuk PC, Mobile, dan Web, serta menerima jasa pembuatan game custom, gamifikasi, dan porting.
+            merancang, membangun, dan merilis game orisinal untuk PC, Mobile, dan Web.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <KonsultasiButton />
-            <WaButton />
+            <Button asChild size="lg">
+              <Link to="/proyek">Lihat Showcase Game</Link>
+            </Button>
             <Button asChild variant="outline" size="lg">
-              <Link to="/proyek">Lihat Game & Proyek</Link>
+              <Link to="/tentang">Kenali Studio</Link>
             </Button>
           </div>
           <div className="mt-7 flex flex-wrap gap-2">
@@ -117,12 +117,9 @@ export default function Home() {
       <Seo path="/" />
       <Hero />
 
-      <Section alt id="layanan">
-        <SectionHead eyebrow="Layanan & Studio" title="Game orisinal dan jasa produksi, dalam satu studio.">
-          Jelajahi karya game kami, atau ajak tim kami membangun game dan pengalaman interaktif Anda.{" "}
-          <Link to="/layanan" className="font-medium text-brand hover:underline">
-            Lihat paket & FAQ →
-          </Link>
+      <Section alt id="fokus">
+        <SectionHead eyebrow="Fokus Studio" title="Eksplorasi genre dan teknologi game.">
+          Dari prototype mekanik hingga rilis penuh ke PC, Mobile, dan browser.
         </SectionHead>
         <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map(({ id, icon: Icon, title, short }) => (
@@ -193,7 +190,7 @@ export default function Home() {
         </div>
       </Section>
 
-      <CtaBlock title="Punya ide game atau butuh tim co-development?" text="Ceritakan konsep, target platform, atau kebutuhan gamifikasi Anda. Mari kita diskusikan." />
+      <CtaBlock title="Tertarik berkolaborasi atau uji coba game kami?" text="Hubungi kami untuk diskusi seputar game, publishing, kolaborasi kreatif, atau feedback playtest." />
     </>
   )
 }

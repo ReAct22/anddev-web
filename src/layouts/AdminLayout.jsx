@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router"
-import { LayoutDashboard, Inbox, Users, FolderKanban, Receipt, Package, BriefcaseBusiness, Gamepad2, Settings, LogOut, ExternalLink, ChevronsUpDown } from "lucide-react"
+import { LayoutDashboard, Inbox, Package, BriefcaseBusiness, Gamepad2, Settings, LogOut, ExternalLink, ChevronsUpDown } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -33,13 +33,10 @@ import { initials } from "@/lib/format"
 
 const MENU = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/admin/inquiries", label: "Inquiry", icon: Inbox },
-  { to: "/admin/clients", label: "Klien", icon: Users },
-  { to: "/admin/projects", label: "Proyek", icon: FolderKanban },
-  { to: "/admin/invoices", label: "Invoice", icon: Receipt },
-  { to: "/admin/products", label: "Produk", icon: Package },
-  { to: "/admin/portfolios", label: "Portofolio", icon: BriefcaseBusiness },
+  { to: "/admin/portfolios", label: "Showcase Game", icon: BriefcaseBusiness },
+  { to: "/admin/products", label: "Rilis & Aset", icon: Package },
   { to: "/admin/studio", label: "Studio", icon: Gamepad2 },
+  { to: "/admin/inquiries", label: "Pesan Masuk", icon: Inbox },
   { to: "/admin/settings", label: "Pengaturan", icon: Settings },
 ]
 
