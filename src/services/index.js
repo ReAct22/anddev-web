@@ -187,3 +187,24 @@ export const plannerService = {
   moveTask: (id, { status, position }) => api.patch(`/admin/planner/tasks/${id}/move`, { status, ...(position !== undefined ? { position } : {}) }),
   deleteTask: (id) => api.delete(`/admin/planner/tasks/${id}`),
 }
+
+// ---------- Landing Page Game (Upload ZIP / HTML) ----------
+function toGameSiteFormData(values, method) {
+  const fd = new FormData()
+  if (method) fd.append("_method", method)
+  if (values.name !== undefined) fd.append("name", values.name)
+  if (values.slug !== undefined && values.slug !== "") fd.append("slug", values.slug)
+  if (values.is_published !== undefined) fd.append("is_published", values.is_published ? "1" : "0")
+  if (values.archive instanceof File) fd.append("archive", values.archive)
+  return fd
+}
+
+export const gameSiteService = {
+  list: () => api.get("/admin/game-sites"),
+  create: (values) => api.post("/admin/game-sites", toGameSiteFormData(values)),
+  update: (id, values) =>
+    values.archive instanceof File
+      ? api.post(`/admin/game-sites/${id}`, toGameSiteFormData(values, "PUT"))
+      : api.put(`/admin/game-sites/${id}`, pick(values, ["name", "slug", "is_published"])),
+  remove: (id) => api.delete(`/admin/game-sites/${id}`),
+}
