@@ -36,6 +36,7 @@ const ProductForm = lazy(() => import("@/pages/admin/ProductForm"))
 const Portfolios = lazy(() => import("@/pages/admin/Portfolios"))
 const PortfolioForm = lazy(() => import("@/pages/admin/PortfolioForm"))
 const AdminStudio = lazy(() => import("@/pages/admin/Studio"))
+const AdminPlanner = lazy(() => import("@/pages/admin/Planner"))
 
 const Fallback = () => <div className="min-h-[60svh]" aria-busy="true" />
 const s = (el) => <Suspense fallback={<Fallback />}>{el}</Suspense>
@@ -91,6 +92,7 @@ export const router = createBrowserRouter([
           { path: "portfolios/new", element: s(<PortfolioForm key="new" />) },
           { path: "portfolios/:id/edit", element: s(<PortfolioForm />) },
           { path: "studio", element: s(<AdminStudio />) },
+          { path: "planner", element: s(<AdminPlanner />) },
           { path: "settings", element: s(<Settings />) },
         ],
       },

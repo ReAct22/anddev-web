@@ -10,6 +10,8 @@ const INVOICE_FIELDS = ["client_id", "project_id", "issue_date", "due_date", "st
 const PRODUCT_FIELDS = ["name", "slug", "summary", "description", "price", "image_url", "status", "sort_order"]
 const PORTFOLIO_FIELDS = ["title", "slug", "headline", "summary", "type", "role", "duration", "image_url", "tags", "stack", "problem", "solution", "result", "demo_url", "cta", "status", "sort_order"]
 const STUDIO_FIELDS = ["title", "intro", "story", "photo", "stack", "values", "experience"]
+const PLANNER_BOARD_FIELDS = ["name", "description", "status", "sort_order"]
+const PLANNER_TASK_FIELDS = ["board_id", "title", "description", "status", "priority", "category", "due_date", "position"]
 const SETTING_GROUPS = ["profile", "business", "invoice", "notifications"]
 
 // ---------- Auth (Laravel Sanctum token) ----------
@@ -171,4 +173,17 @@ export const settingService = {
 export const studioService = {
   get: () => api.get("/admin/studio"),
   update: (values) => api.put("/admin/studio", pick(values, STUDIO_FIELDS)),
+}
+
+// ---------- Planner (Multi-board Kanban) ----------
+export const plannerService = {
+  boards: () => api.get("/admin/planner/boards"),
+  getBoard: (id) => api.get(`/admin/planner/boards/${id}`),
+  createBoard: (values) => api.post("/admin/planner/boards", pick(values, PLANNER_BOARD_FIELDS)),
+  updateBoard: (id, values) => api.put(`/admin/planner/boards/${id}`, pick(values, PLANNER_BOARD_FIELDS)),
+  deleteBoard: (id) => api.delete(`/admin/planner/boards/${id}`),
+  createTask: (values) => api.post("/admin/planner/tasks", pick(values, PLANNER_TASK_FIELDS)),
+  updateTask: (id, values) => api.put(`/admin/planner/tasks/${id}`, pick(values, PLANNER_TASK_FIELDS)),
+  moveTask: (id, { status, position }) => api.patch(`/admin/planner/tasks/${id}/move`, { status, ...(position !== undefined ? { position } : {}) }),
+  deleteTask: (id) => api.delete(`/admin/planner/tasks/${id}`),
 }
