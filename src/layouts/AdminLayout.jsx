@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router"
-import { LayoutDashboard, Inbox, Package, BriefcaseBusiness, Gamepad2, Kanban, Globe, Settings, LogOut, ExternalLink, ChevronsUpDown } from "lucide-react"
+import { LayoutDashboard, Inbox, Package, BriefcaseBusiness, Gamepad2, Kanban, Globe, Users, FolderKanban, Receipt, Settings, LogOut, ExternalLink, ChevronsUpDown } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -14,6 +14,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -31,19 +32,64 @@ import { ThemeToggle } from "@/components/site/chrome"
 import { useAuth } from "@/lib/auth"
 import { initials } from "@/lib/format"
 
-const MENU = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/admin/planner", label: "Planner", icon: Kanban },
-  { to: "/admin/portfolios", label: "Showcase Game", icon: BriefcaseBusiness },
-  { to: "/admin/landing-pages", label: "Landing Page", icon: Globe },
-  { to: "/admin/products", label: "Rilis & Aset", icon: Package },
-  { to: "/admin/studio", label: "Studio", icon: Gamepad2 },
-  { to: "/admin/inquiries", label: "Pesan Masuk", icon: Inbox },
-  { to: "/admin/settings", label: "Pengaturan", icon: Settings },
+// Dikelompokkan menurut dua lini AndDev: jasa untuk klien dan game
+const GROUPS = [
+  { items: [{ to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true }] },
+  {
+    label: "Klien",
+    items: [
+      { to: "/admin/inquiries", label: "Pesan Masuk", icon: Inbox },
+      { to: "/admin/clients", label: "Klien", icon: Users },
+      { to: "/admin/projects", label: "Proyek", icon: FolderKanban },
+      { to: "/admin/invoices", label: "Invoice", icon: Receipt },
+    ],
+  },
+  {
+    label: "Game",
+    items: [
+      { to: "/admin/planner", label: "Planner", icon: Kanban },
+      { to: "/admin/portfolios", label: "Showcase Game", icon: BriefcaseBusiness },
+      { to: "/admin/landing-pages", label: "Landing Page", icon: Globe },
+      { to: "/admin/products", label: "Rilis & Aset", icon: Package },
+    ],
+  },
+  {
+    label: "Situs",
+    items: [
+      { to: "/admin/studio", label: "Studio", icon: Gamepad2 },
+      { to: "/admin/settings", label: "Pengaturan", icon: Settings },
+    ],
+  },
 ]
+const MENU = GROUPS.flatMap((g) => g.items)
+
+function NavMenu({ current }) {
+  const { setOpenMobile } = useSidebar()
+  return GROUPS.map((g) => (
+    <SidebarGroup key={g.label ?? "utama"} className="py-1">
+      {g.label && <SidebarGroupLabel>{g.label}</SidebarGroupLabel>}
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {g.items.map((m) => (
+            <SidebarMenuItem key={m.to}>
+              <SidebarMenuButton asChild isActive={current?.to === m.to} tooltip={m.label}>
+                {/* Di HP sidebar menutupi halaman, jadi ditutup setelah menu dipilih */}
+                <NavLink to={m.to} end={m.end} onClick={() => setOpenMobile(false)}>
+                  <m.icon />
+                  <span>{m.label}</span>
+                </NavLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  ))
+}
 
 function UserMenu() {
   const { user, logout } = useAuth()
+  const { setOpenMobile } = useSidebar()
   const navigate = useNavigate()
   return (
     <DropdownMenu>
@@ -61,7 +107,10 @@ function UserMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">
         <DropdownMenuLabel>Akun</DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => navigate("/admin/settings")}>
+        <DropdownMenuItem onClick={() => {
+            setOpenMobile(false)
+            navigate("/admin/settings")
+          }}>
           <Settings /> Pengaturan
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
@@ -107,23 +156,7 @@ export default function AdminLayout() {
             </SidebarMenu>
           </SidebarHeader>
           <SidebarContent>
-            <SidebarGroup>
-              <SidebarGroupLabel>Menu</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {MENU.map((m) => (
-                    <SidebarMenuItem key={m.to}>
-                      <SidebarMenuButton asChild isActive={current?.to === m.to} tooltip={m.label}>
-                        <NavLink to={m.to} end={m.end}>
-                          <m.icon />
-                          <span>{m.label}</span>
-                        </NavLink>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+            <NavMenu current={current} />
           </SidebarContent>
           <SidebarFooter>
             <SidebarMenu>
@@ -134,9 +167,9 @@ export default function AdminLayout() {
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
-          <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
+          <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur print:hidden">
             <SidebarTrigger />
-            <Separator orientation="vertical" className="mx-1 h-5" />
+            <Separator orientation="vertical" className="mx-1 h-5 self-center!" />
             <span className="text-sm font-medium">{current?.label}</span>
             <div className="ml-auto flex items-center gap-2">
               <ThemeToggle />

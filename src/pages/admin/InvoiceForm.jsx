@@ -185,8 +185,8 @@ export default function InvoiceForm() {
                 <span>Harga (Rp)</span>
               </div>
               {items.fields.map((f, i) => (
-                <div key={f.id} className="grid grid-cols-[1fr_5rem_9rem_2.25rem] gap-2">
-                  <Input {...register(`items.${i}.description`)} placeholder="Mis. Uang muka 50%" aria-label="Deskripsi" aria-invalid={!!errors.items?.[i]?.description} />
+                <div key={f.id} className="grid grid-cols-[4rem_1fr_2.25rem] gap-2 border-b pb-3 sm:grid-cols-[1fr_5rem_9rem_2.25rem] sm:border-0 sm:pb-0">
+                  <Input className="col-span-3 sm:col-span-1" {...register(`items.${i}.description`)} placeholder="Mis. Uang muka 50%" aria-label="Deskripsi" aria-invalid={!!errors.items?.[i]?.description} />
                   <Input type="number" min={1} step={1} {...register(`items.${i}.qty`)} aria-label="Qty" aria-invalid={!!errors.items?.[i]?.qty} />
                   <Input type="number" min={0} step={1} {...register(`items.${i}.price`)} aria-label="Harga" aria-invalid={!!errors.items?.[i]?.price} />
                   <Button type="button" variant="ghost" size="icon" disabled={items.fields.length === 1} onClick={() => items.remove(i)} aria-label="Hapus item">
@@ -215,7 +215,7 @@ export default function InvoiceForm() {
             </CardContent>
           </Card>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Menyimpan…" : "Simpan invoice"}
             </Button>

@@ -37,7 +37,8 @@ export default function InvoicePrint() {
           <Printer /> Cetak / PDF
         </Button>
       </div>
-      <article className="rounded-xl border bg-white p-8 text-sm text-neutral-900 shadow-sm print:border-0 print:shadow-none md:p-12">
+      {/* .light: kertas invoice selalu putih, jadi warnanya tidak ikut mode gelap */}
+      <article data-print-paper className="light rounded-xl border bg-white p-5 text-sm text-neutral-900 shadow-sm sm:p-8 md:p-12 print:rounded-none print:border-0 print:p-0 print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-6">
           <div>
             <Logo />
@@ -57,14 +58,14 @@ export default function InvoicePrint() {
             </div>
           </div>
         </header>
-        <section className="mt-10 grid grid-cols-2 gap-6">
+        <section className="mt-10 grid gap-6 sm:grid-cols-2">
           <div>
             <p className="text-xs tracking-wide text-neutral-500 uppercase">Ditagihkan kepada</p>
             <p className="mt-1 font-medium">{c?.name ?? i.client?.name}</p>
             {c?.company && <p>{c.company}</p>}
             {c?.email && <p className="text-neutral-500">{c.email}</p>}
           </div>
-          <dl className="grid grid-cols-2 gap-1 text-right">
+          <dl className="grid grid-cols-2 gap-1 sm:text-right">
             <dt className="text-neutral-500">Tanggal</dt>
             <dd>{formatDate(i.issue_date)}</dd>
             <dt className="text-neutral-500">Jatuh tempo</dt>
@@ -75,27 +76,33 @@ export default function InvoicePrint() {
           <thead>
             <tr className="border-b text-left text-xs text-neutral-500 uppercase">
               <th className="py-2">Deskripsi</th>
-              <th className="py-2 text-right">Qty</th>
-              <th className="py-2 text-right">Harga</th>
-              <th className="py-2 text-right">Jumlah</th>
+              <th className="hidden py-2 pl-3 text-right sm:table-cell print:table-cell">Qty</th>
+              <th className="hidden py-2 pl-3 text-right sm:table-cell print:table-cell">Harga</th>
+              <th className="py-2 pl-3 text-right">Jumlah</th>
             </tr>
           </thead>
           <tbody>
             {i.items.map((it, k) => (
               <tr key={k} className="border-b">
-                <td className="py-3">{it.description}</td>
-                <td className="py-3 text-right">{it.qty}</td>
-                <td className="py-3 text-right">{formatRupiah(it.price)}</td>
-                <td className="py-3 text-right">{formatRupiah(it.qty * it.price)}</td>
+                <td className="py-3">
+                  {it.description}
+                  {/* Di HP kolom Qty dan Harga dipindah ke bawah deskripsi agar tabel muat */}
+                  <span className="block text-neutral-500 sm:hidden print:hidden">
+                    {it.qty} x {formatRupiah(it.price)}
+                  </span>
+                </td>
+                <td className="hidden py-3 pl-3 text-right sm:table-cell print:table-cell">{it.qty}</td>
+                <td className="hidden py-3 pl-3 text-right sm:table-cell print:table-cell">{formatRupiah(it.price)}</td>
+                <td className="py-3 pl-3 text-right whitespace-nowrap">{formatRupiah(it.qty * it.price)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={3} className="pt-4 text-right font-medium">
-                Total
-              </td>
-              <td className="pt-4 text-right font-heading text-lg font-bold">{formatRupiah(i.total)}</td>
+              <td className="hidden sm:table-cell print:table-cell" />
+              <td className="hidden sm:table-cell print:table-cell" />
+              <td className="pt-4 text-right font-medium">Total</td>
+              <td className="pt-4 pl-3 text-right whitespace-nowrap font-heading text-lg font-bold">{formatRupiah(i.total)}</td>
             </tr>
           </tfoot>
         </table>

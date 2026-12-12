@@ -3,7 +3,8 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/archivo/wdth.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Elemen di dalam .light tetap terang walau temanya gelap (kertas invoice). :where menjaga spesifisitas. */
+@custom-variant dark (&:is(.dark *):not(:where(.light, .light *)));
 
 @theme inline {
     --font-heading: var(--font-sans);
@@ -52,7 +53,8 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+:root,
+.light {
     /* Arti tiap warna: lihat DESIGN.md */
     --stage: #09090b;
     --brand: #7c3aed;
@@ -194,4 +196,13 @@
   border-radius: 0.25rem;
   padding: 0 0.25rem;
   box-decoration-break: clone;
+}
+
+/* Cetak invoice: halaman di sekitar kertas ikut putih walau tema gelap */
+@media print {
+  .dark:has([data-print-paper]) {
+    --background: #fff;
+    --sidebar: #fff;
+    color-scheme: light !important; /* next-themes menulisnya inline di <html> */
+  }
 }
