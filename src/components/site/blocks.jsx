@@ -1,24 +1,21 @@
 // Blok konten yang dipakai di beberapa halaman.
 import { Link } from "react-router"
-import { ArrowRight, Check, ImageIcon } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
+import { Check, ImageIcon } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { FAQ } from "@/data/faq"
 import { TESTIMONIALS } from "@/data/content"
-import { Reveal, Section, SectionHead, Stagger, StaggerItem, TodoHint, filled } from "./primitives"
-import { WaButton } from "./chrome"
+import { Section, SectionHead, TodoHint, filled } from "./primitives"
+import { AltContactButton, KonsultasiButton } from "./chrome"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
 import { imageUrl } from "@/lib/image"
 
 export function CheckList({ items, className }) {
   return (
-    <ul className={cn("space-y-2.5", className)}>
+    <ul className={cn("space-y-2", className)}>
       {items.map((t) => (
-        <li key={t} className="flex gap-2.5 text-sm">
-          <Check className="mt-0.5 size-4 shrink-0 text-brand" />
+        <li key={t} className="flex gap-2.5">
+          <Check aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground" />
           <span>{t}</span>
         </li>
       ))}
@@ -26,89 +23,79 @@ export function CheckList({ items, className }) {
   )
 }
 
-/** Gambar proyek; bila file belum ada, tampil placeholder bergradasi. */
-export function ProjectCover({ src, alt, className }) {
+/** Gambar proyek dengan sudut undakan piksel (DESIGN.md). Bila file belum ada, tampil placeholder polos. */
+export function ProjectCover({ src, alt, className, priority = false }) {
   const [failed, setFailed] = useState(!src)
   if (failed) {
     return (
-      <div
-        className={cn(
-          "grid aspect-video place-items-center bg-[linear-gradient(135deg,color-mix(in_oklch,var(--brand)_22%,var(--muted)),var(--muted))] text-muted-foreground",
-          className,
-        )}
-      >
-        <span className="flex flex-col items-center gap-2 text-xs">
-          <ImageIcon className="size-6" />
-          <TodoHint>{src?.startsWith("/") ? `Tambahkan screenshot game: public${src}` : "Tambahkan gambar di Admin › Portofolio"}</TodoHint>
+      <div className={cn("pixel-cut grid aspect-video place-items-center bg-muted text-muted-foreground", className)}>
+        <span className="flex flex-col items-center gap-2 text-sm">
+          <ImageIcon aria-hidden className="size-6" />
+          <TodoHint>{src?.startsWith("/") ? `Tambahkan screenshot: public${src}` : "Tambahkan gambar di Admin › Portofolio"}</TodoHint>
         </span>
       </div>
     )
   }
-  return <img src={imageUrl(src, "f_auto,q_auto,w_1280")} alt={alt} loading="lazy" decoding="async" width={1280} height={720} onError={() => setFailed(true)} className={cn("aspect-video w-full object-cover", className)} />
-}
-
-export function ProjectCard({ project }) {
   return (
-    <Card className="group h-full pt-0 transition-shadow hover:shadow-lg">
-      <div className="overflow-hidden">
-        <ProjectCover src={project.image_url} alt={`Tampilan ${project.title}`} className="transition-transform duration-500 group-hover:scale-[1.03]" />
-      </div>
-      <CardContent className="flex flex-1 flex-col gap-3">
-        <div className="flex flex-wrap gap-1.5">
-          {(project.tags ?? []).map((t) => (
-            <Badge key={t} variant="secondary">
-              {t}
-            </Badge>
-          ))}
-        </div>
-        <h3 className="font-heading text-lg font-semibold">{project.title}</h3>
-        <p className="text-sm text-muted-foreground">
-          {filled(project.summary) || filled(project.headline)}
-        </p>
-        <Button asChild variant="outline" className="mt-auto self-start">
-          <Link to={`/proyek/${project.slug}`}>
-            Lihat showcase <ArrowRight />
-          </Link>
-        </Button>
-      </CardContent>
-    </Card>
+    <img
+      src={imageUrl(src, "f_auto,q_auto,w_1280")}
+      alt={alt}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding="async"
+      width={1280}
+      height={720}
+      onError={() => setFailed(true)}
+      className={cn("pixel-cut aspect-video w-full object-cover", className)}
+    />
   )
 }
 
+/** Satu proyek. `wide` dipakai saat hanya ada satu proyek: gambar dan teks berdampingan, bukan kartu kecil di grid kosong. */
+export function ProjectCard({ project, wide = false }) {
+  return (
+    <article className={cn("grid content-start gap-5", wide && "lg:grid-cols-[1.6fr_1fr] lg:items-center lg:gap-10")}>
+      <ProjectCover src={project.image_url} alt={`Tampilan ${project.title}`} priority={wide} />
+      <div>
+        <h2 className={cn("font-display text-xl", wide && "sm:text-2xl md:text-3xl")}>{project.title}</h2>
+        {project.tags?.length > 0 && <p className="mt-1 text-sm text-muted-foreground">{project.tags.join(", ")}</p>}
+        <p className={cn("mt-3", !wide && "line-clamp-4")}>{filled(project.summary) || filled(project.headline)}</p>
+        <Link to={`/proyek/${project.slug}`} className="mt-2 inline-flex min-h-11 items-center font-semibold underline decoration-brand decoration-2 underline-offset-4 hover:text-brand">
+          Baca tentang {project.title}
+        </Link>
+      </div>
+    </article>
+  )
+}
+
+/** Penutup halaman: ajakan di kiri, tombol di kanan. */
 export function CtaBlock({ title, text, primary, secondary }) {
   return (
-    <section className="container-page mt-8">
-      <Reveal className="relative overflow-hidden rounded-3xl border bg-card px-6 py-12 text-center md:px-12 md:py-16">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-0 bg-[radial-gradient(50%_80%_at_50%_0%,color-mix(in_oklch,var(--brand)_16%,transparent),transparent)]" />
-        <div className="relative">
-          <h2 className="font-heading text-2xl font-bold tracking-tight md:text-3xl">{title}</h2>
-          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">{text}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {primary ?? (
-              <Button asChild size="lg">
-                <Link to="/kontak">Isi Form Kontak</Link>
-              </Button>
-            )}
-            {secondary ?? <WaButton />}
-          </div>
+    <section className="border-t">
+      <div className="container-page grid items-center gap-6 py-12 md:grid-cols-[1fr_auto] md:gap-12 md:py-16">
+        <div>
+          <h2 className="font-display text-2xl leading-tight md:text-3xl">{title}</h2>
+          <p className="mt-2 max-w-xl text-muted-foreground">{text}</p>
         </div>
-      </Reveal>
+        <div className="flex flex-wrap gap-3">
+          {primary ?? <KonsultasiButton />}
+          {secondary ?? <AltContactButton />}
+        </div>
+      </div>
     </section>
   )
 }
 
 export function FaqList({ items = FAQ }) {
   return (
-    <Reveal>
-      <Accordion type="single" collapsible defaultValue="item-0" className="rounded-xl border bg-card px-4">
-        {items.map((f, i) => (
-          <AccordionItem key={f.q} value={`item-${i}`}>
-            <AccordionTrigger className="text-base">{f.q}</AccordionTrigger>
-            <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-    </Reveal>
+    <Accordion type="single" collapsible defaultValue="item-0" className="border-y">
+      {items.map((f, i) => (
+        <AccordionItem key={f.q} value={`item-${i}`}>
+          <AccordionTrigger className="py-4 text-base font-semibold">{f.q}</AccordionTrigger>
+          <AccordionContent className="max-w-prose pb-5 text-base text-muted-foreground">{f.a}</AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
   )
 }
 
@@ -117,25 +104,21 @@ export function Testimonials() {
   if (!TESTIMONIALS.length) return null
   return (
     <Section alt>
-      <SectionHead eyebrow="Testimoni" title="Kata mereka yang sudah bekerja sama." />
-      <Stagger className="grid gap-4 md:grid-cols-3">
+      <SectionHead title="Kata klien kami" />
+      <div className="grid gap-10 md:grid-cols-2">
         {TESTIMONIALS.map((t) => (
-          <StaggerItem key={t.name}>
-            <Card className="h-full">
-              <CardContent className="flex h-full flex-col gap-4">
-                <blockquote className="text-sm leading-relaxed">“{t.quote}”</blockquote>
-                <figcaption className="mt-auto flex items-center gap-3 text-sm">
-                  {t.avatar && <img src={t.avatar} alt="" className="size-9 rounded-full object-cover" loading="lazy" />}
-                  <span>
-                    <strong className="block">{t.name}</strong>
-                    <span className="text-muted-foreground">{t.role}</span>
-                  </span>
-                </figcaption>
-              </CardContent>
-            </Card>
-          </StaggerItem>
+          <figure key={t.name}>
+            <blockquote className="text-lg leading-relaxed">“{t.quote}”</blockquote>
+            <figcaption className="mt-4 flex items-center gap-3 text-sm">
+              {t.avatar && <img src={t.avatar} alt="" width={36} height={36} className="size-9 rounded-full object-cover" loading="lazy" />}
+              <span>
+                <strong className="block">{t.name}</strong>
+                <span className="text-muted-foreground">{t.role}</span>
+              </span>
+            </figcaption>
+          </figure>
         ))}
-      </Stagger>
+      </div>
     </Section>
   )
 }

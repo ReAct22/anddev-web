@@ -1,27 +1,27 @@
-// TODO: sesuaikan jawaban dengan kebijakan studio Anda sendiri sebelum rilis.
+// Jawaban mengikuti ketentuan di proposal AndDev. Ubah di sini bila kebijakannya berubah.
 export const FAQ = [
   {
-    q: "Apakah AndDev hanya membuat game sendiri atau juga menerima jasa?",
-    a: "Keduanya. Selain mengembangkan IP game orisinal AndDev untuk PC, Mobile, dan Web, kami juga menerima jasa pembuatan game custom, playable prototype, gamifikasi brand, serta co-development.",
+    q: "AndDev itu studio game atau jasa pembuatan website?",
+    a: "Keduanya. AndDev merilis game sendiri, The Fantasy, dan mengerjakan website, sistem informasi, serta game pesanan untuk klien.",
   },
   {
-    q: "Engine dan platform apa saja yang didukung?",
-    a: "Kami bekerja dengan Unity, Godot, dan Unreal Engine untuk target PC (Steam / itch.io), Mobile (Android & iOS), serta WebGL / HTML5 yang bisa dimainkan langsung di browser.",
+    q: "Siapa yang mengerjakan proyek saya?",
+    a: "Andrean Ahmad Fauzi, pemilik AndDev. AndDev adalah usaha perorangan, belum berbentuk PT atau CV, jadi Anda berbicara langsung dengan yang menulis kodenya.",
   },
   {
-    q: "Berapa lama waktu pengerjaan satu game?",
-    a: "Playable prototype atau mini-game WebGL biasanya memakan waktu 2–6 minggu. Game komersial penuh (PC/Mobile) berkisar beberapa bulan tergantung genre, jumlah konten, dan fitur multiplayer.",
+    q: "Berapa lama pengerjaannya?",
+    a: "Landing page 5 sampai 7 hari kerja, company profile 10 sampai 14 hari kerja, dan sistem custom 4 sampai 8 minggu. Untuk game, waktunya kami hitung setelah prototype disepakati karena sangat bergantung pada isi dan visualnya.",
   },
   {
-    q: "Bagaimana sistem pembayaran untuk proyek klien?",
-    a: "Pembayaran dilakukan bertahap berdasarkan milestone (misalnya uang muka, milestone prototype, alpha/beta, dan rilis final) yang disepakati tertulis sebelum produksi dimulai.",
+    q: "Bagaimana pembayarannya?",
+    a: "Uang muka 50% di awal dan 50% saat pelunasan. Sistem custom dan game bisa dibagi per tahap. Semuanya tertulis di penawaran sebelum pengerjaan dimulai.",
   },
   {
-    q: "Bagaimana dengan aset grafis, musik, dan hak cipta (IP)?",
-    a: "Untuk proyek custom klien, seluruh source code dan hak kekayaan intelektual (IP) game diserahkan sesuai kontrak kerja. Kami bisa memakai aset orisinal studio, aset berlisensi, atau berkolaborasi dengan artist pilihan Anda.",
+    q: "Source code-nya jadi milik siapa?",
+    a: "Untuk sistem custom, source code menjadi milik Anda. Untuk game pesanan, hak cipta dan asetnya dituliskan di perjanjian kerja.",
   },
   {
-    q: "Apakah tersedia dukungan setelah game rilis?",
-    a: "Ya, kami menyediakan masa garansi perbaikan bug pasca-rilis serta opsi paket Live-Ops & maintenance untuk update konten, penyesuaian SDK store, dan optimasi lanjutan.",
+    q: "Kalau ada bug setelah rilis?",
+    a: "Bug kami perbaiki tanpa biaya selama 30 hari setelah rilis. Setelah itu tersedia perawatan bulanan: backup, pembaruan, perbaikan bug, dan pemantauan.",
   },
 ]

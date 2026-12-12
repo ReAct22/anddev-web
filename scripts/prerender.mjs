@@ -15,7 +15,7 @@ const SITE_URL = (env.VITE_SITE_URL || "https://and-dev.my.id").replace(/\/$/, "
 // Sama dengan pageUrl() di src/config/site.js: Netlify mengalihkan /layanan -> /layanan/ (301), jadi URL resmi berakhiran "/"
 const pageUrl = (path = "/") => `${SITE_URL}${!path || path === "/" ? "/" : path.replace(/\/?$/, "/")}`
 const NAME = "AndDev"
-const TAGLINE = "Jasa & Produk IT"
+const TAGLINE = "Studio Game, Website & Sistem Informasi"
 
 const readJson = async (p) => JSON.parse(await readFile(join(root, p), "utf8"))
 const pages = await readJson("src/data/seo.json")

@@ -55,65 +55,36 @@ export function Reveal({ children, className, delay = 0, as = "div", y = 24 }) {
   )
 }
 
-/** Grup yang anak-anaknya muncul berurutan. Bungkus tiap anak dengan <StaggerItem>. */
-export function Stagger({ children, className }) {
-  const reduce = useReducedMotion()
-  return (
-    <m.div
-      className={className}
-      initial={reduce ? false : "hidden"}
-      whileInView="show"
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      variants={{ show: { transition: { staggerChildren: 0.08 } } }}
-    >
-      {children}
-    </m.div>
-  )
-}
-export function StaggerItem({ children, className }) {
-  return (
-    <m.div
-      className={className}
-      variants={{ hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } } }}
-    >
-      {children}
-    </m.div>
-  )
-}
-
 export function Section({ id, alt, className, children }) {
   return (
-    <section id={id} className={cn("py-16 md:py-24", alt && "bg-muted/40", className)}>
+    <section id={id} className={cn("py-14 md:py-24", alt && "border-y bg-card", className)}>
       <div className="container-page">{children}</div>
     </section>
   )
 }
 
-export function SectionHead({ eyebrow, title, children, className }) {
+export function SectionHead({ title, children, className }) {
   return (
-    <Reveal className={cn("mb-10 max-w-2xl", className)}>
-      {eyebrow && <span className="text-xs font-semibold tracking-widest text-brand uppercase">{eyebrow}</span>}
-      <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight md:text-4xl">{title}</h2>
+    <div className={cn("mb-8 max-w-2xl md:mb-10", className)}>
+      <h2 className="font-display text-2xl leading-tight sm:text-3xl md:text-4xl">{title}</h2>
       {children && <div className="mt-3 text-muted-foreground">{children}</div>}
-    </Reveal>
+    </div>
   )
 }
 
-export function Eyebrow({ children }) {
-  return <span className="text-xs font-semibold tracking-widest text-brand uppercase">{children}</span>
-}
+// Area sentuh 44px; margin negatif menjaga teks tetap rata kiri
+const CRUMB = "-mx-2 inline-flex min-h-11 min-w-11 items-center justify-center px-2"
 
 /** Judul halaman + breadcrumb. crumbs: [{ label, to? }] */
 export function PageHero({ crumbs = [], title, children }) {
   return (
-    <section className="relative overflow-hidden pt-28 pb-10 md:pt-36">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_oklch,var(--brand)_18%,transparent),transparent)]" />
+    <section className="pt-24 pb-8 md:pt-32 md:pb-10">
       <div className="container-page">
-        <Breadcrumb className="mb-5">
+        <Breadcrumb className="mb-2">
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/">Home</Link>
+                <Link to="/" className={CRUMB}>Beranda</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             {crumbs.map((c, i) => (
@@ -122,7 +93,7 @@ export function PageHero({ crumbs = [], title, children }) {
                 <BreadcrumbItem>
                   {c.to ? (
                     <BreadcrumbLink asChild>
-                      <Link to={c.to}>{c.label}</Link>
+                      <Link to={c.to} className={CRUMB}>{c.label}</Link>
                     </BreadcrumbLink>
                   ) : (
                     <BreadcrumbPage>{c.label}</BreadcrumbPage>
@@ -132,14 +103,8 @@ export function PageHero({ crumbs = [], title, children }) {
             ))}
           </BreadcrumbList>
         </Breadcrumb>
-        <Reveal as="h1" className="max-w-3xl font-heading text-4xl font-bold tracking-tight md:text-5xl">
-          {title}
-        </Reveal>
-        {children && (
-          <Reveal delay={0.08} className="mt-4 max-w-2xl text-lg text-muted-foreground">
-            {children}
-          </Reveal>
-        )}
+        <h1 className="max-w-4xl font-display text-3xl leading-[1.1] sm:text-4xl md:text-5xl">{title}</h1>
+        {children && <div className="mt-4 max-w-2xl text-lg text-muted-foreground">{children}</div>}
       </div>
     </section>
   )

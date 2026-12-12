@@ -143,7 +143,7 @@ Nilai harus persis sama (huruf kecil/besar berpengaruh). Label tampilan tetap di
 
 | Enum                       | Nilai                                                                   |
 | -------------------------- | ----------------------------------------------------------------------- |
-| Layanan `service`          | `website`, `sistem-informasi`, `integrasi-api`, `konsultasi`, `lainnya` |
+| Layanan `service`          | `website`, `sistem-informasi`, `integrasi-api`, `konsultasi`, `game`, `lainnya` |
 | Paket `package`            | `Basic`, `Pro`, `Custom`, atau kosong                                   |
 | Kanal `channel` (inquiry)  | `wa`, `email`                                                           |
 | Status inquiry             | `new`, `contacted`, `converted`, `archived`                             |

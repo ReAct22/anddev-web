@@ -1,7 +1,5 @@
 import { Link, useParams } from "react-router"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
-import { PageHero, Reveal, Section, Seo, Stagger, StaggerItem, Text } from "@/components/site/primitives"
+import { PageHero, Section, Seo, Text } from "@/components/site/primitives"
 import { CtaBlock } from "@/components/site/blocks"
 import { PUBLISHED_POSTS, getPost } from "@/data/content"
 import { formatDate } from "@/lib/format"
@@ -12,39 +10,28 @@ export function BlogList() {
   return (
     <>
       <Seo path="/blog" />
-      <PageHero crumbs={[{ label: "Devlog" }]} title="Devlog & catatan teknis.">
-        Perkembangan game orisinal AndDev, eksperimen shader, dan catatan teknis Unity, Godot, serta Unreal Engine.
+      <PageHero crumbs={[{ label: "Devlog" }]} title="Devlog dan catatan teknis">
+        Perkembangan game AndDev dan catatan teknis dari proyek yang kami kerjakan.
       </PageHero>
       <Section className="pt-4 md:pt-6">
         {PUBLISHED_POSTS.length === 0 ? (
-          <p className="text-muted-foreground">Belum ada artikel. Segera hadir.</p>
+          <p className="text-muted-foreground">Belum ada artikel yang terbit.</p>
         ) : (
-          <Stagger className="grid gap-5 md:grid-cols-2">
+          <ul className="divide-y border-y">
             {PUBLISHED_POSTS.map((p) => (
-              <StaggerItem key={p.slug}>
-                <Link to={`/blog/${p.slug}`} className="block h-full">
-                  <Card className="h-full transition-shadow hover:shadow-lg">
-                    <CardContent className="space-y-3">
-                      <time className="text-xs text-muted-foreground" dateTime={p.date}>
-                        {formatDate(p.date)}
-                      </time>
-                      <h2 className="font-heading text-xl font-semibold">{p.title}</h2>
-                      <p className="text-sm text-muted-foreground">
-                        <Text>{p.excerpt}</Text>
-                      </p>
-                      <div className="flex gap-1.5">
-                        {p.tags.map((t) => (
-                          <Badge key={t} variant="secondary">
-                            {t}
-                          </Badge>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
+              <li key={p.slug}>
+                <Link to={`/blog/${p.slug}`} className="group grid gap-2 py-6 md:grid-cols-[10rem_1fr] md:gap-8">
+                  <time className="text-muted-foreground" dateTime={p.date}>
+                    {formatDate(p.date)}
+                  </time>
+                  <div>
+                    <h2 className="text-xl font-bold underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-brand">{p.title}</h2>
+                    <Text className="mt-1 block text-muted-foreground">{p.excerpt}</Text>
+                  </div>
                 </Link>
-              </StaggerItem>
+              </li>
             ))}
-          </Stagger>
+          </ul>
         )}
       </Section>
     </>
@@ -68,14 +55,14 @@ export function BlogPost() {
         <time dateTime={post.date}>{formatDate(post.date)}</time>
       </PageHero>
       <Section className="pt-4 md:pt-6">
-        <Reveal as="article" className="max-w-2xl space-y-5 text-lg leading-relaxed">
+        <article className="max-w-2xl space-y-5 text-lg leading-relaxed">
           {post.content.map((b, i) =>
             typeof b === "string" ? (
               <p key={i}>
                 <Text>{b}</Text>
               </p>
             ) : b.h ? (
-              <h2 key={i} className="pt-4 font-heading text-2xl font-semibold">
+              <h2 key={i} className="pt-4 font-display text-2xl">
                 {b.h}
               </h2>
             ) : (
@@ -84,9 +71,9 @@ export function BlogPost() {
               </pre>
             ),
           )}
-        </Reveal>
+        </article>
       </Section>
-      <CtaBlock title="Ingin diskusi teknis atau kolaborasi?" text="Kami terbuka untuk bertukar pikiran maupun membantu produksi game Anda." />
+      <CtaBlock title="Ada pertanyaan soal tulisan ini?" text="Kirim lewat WhatsApp. Kalau Anda punya proyek serupa, ceritakan sekalian." />
     </>
   )
 }

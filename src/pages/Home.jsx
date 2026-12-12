@@ -1,113 +1,155 @@
-import { useEffect, useRef } from "react"
 import { Link } from "react-router"
-import { ArrowRight } from "lucide-react"
+import { Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
-import { Reveal, Section, SectionHead, Seo, Stagger, StaggerItem, Text } from "@/components/site/primitives"
-import { CtaBlock, Testimonials } from "@/components/site/blocks"
-import { SERVICES, STEPS, STACK } from "@/data/services"
-import { ABOUT } from "@/data/content"
-import { PortfolioGrid } from "@/components/site/portfolio-grid"
-import { SITE } from "@/config/site"
+import { Reveal, Section, Seo } from "@/components/site/primitives"
+import { ProjectCard, Testimonials } from "@/components/site/blocks"
+import { AltContactButton, KonsultasiButton } from "@/components/site/chrome"
+import { GAME_SERVICES, WEB_SERVICES } from "@/data/services"
+import { FEATURED_GAME } from "@/data/featured-game"
+import { SITE, waLink } from "@/config/site"
+import { usePortfolios } from "@/hooks/use-portfolios"
 
-const REDUCE = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches
-const HEADLINE = ["Membangun", "dunia", "game", "yang", "seru", "untuk", "dimainkan."]
+const IMG = "/img/the-fantasy"
+const textLink = "inline-flex min-h-11 items-center font-semibold underline decoration-brand decoration-2 underline-offset-4 hover:text-brand"
 
+/** Dua pintu di layar pertama: game untuk pemain, layanan untuk bisnis (DESIGN.md). */
 function Hero() {
-  const root = useRef(null)
-
-  // Anime.js: judul muncul kata per kata, blob dekoratif melayang pelan.
-  // Anime.js dimuat dinamis supaya tidak memperberat bundle awal.
-  useEffect(() => {
-    if (REDUCE) return
-    const el = root.current
-    let anims = []
-    let cancelled = false
-    import("animejs").then(({ animate, stagger }) => {
-      if (cancelled) return
-      anims = [
-        animate(el.querySelectorAll("[data-word]"), {
-          opacity: [0, 1],
-          translateY: [28, 0],
-          duration: 700,
-          delay: stagger(70),
-          ease: "outExpo",
-        }),
-        animate(el.querySelector("[data-blob=a]"), { translateY: [-14, 14], translateX: [-10, 10], duration: 4200, alternate: true, loop: true, ease: "inOutSine" }),
-        animate(el.querySelector("[data-blob=b]"), { translateY: [12, -12], translateX: [10, -10], duration: 5200, alternate: true, loop: true, ease: "inOutSine" }),
-      ]
-    }).catch(() => el.querySelectorAll("[data-word]").forEach((w) => (w.style.opacity = 1)))
-    return () => {
-      cancelled = true
-      anims.forEach((a) => a.revert())
-    }
-  }, [])
-
   return (
-    <section ref={root} className="relative overflow-hidden pt-32 pb-16 md:pt-40 md:pb-24">
-      <div className="container-page grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
-        <div>
-          <Badge variant="outline" className="gap-2 py-1">
-              <span className="size-2 rounded-full bg-green-500 shadow-[0_0_0_4px] shadow-green-500/20" /> Indie Game Studio · PC, Mobile &amp; Web
-            </Badge>
-          <h1 className="mt-5 font-heading text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl lg:text-6xl" aria-label={HEADLINE.join(" ")}>
-            {HEADLINE.map((w, i) => (
-              <span key={i} data-word aria-hidden style={REDUCE ? undefined : { opacity: 0 }} className={`inline-block ${i === 2 ? "text-gradient" : ""}`}>
-                {w}&nbsp;
-              </span>
-            ))}
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            Halo, kami <strong className="text-foreground">{SITE.name} Studio</strong> oleh <strong className="text-foreground">{SITE.owner}</strong>. Kami
-            merancang, membangun, dan merilis game orisinal untuk PC, Mobile, dan Web.
+    <section className="dark relative isolate overflow-hidden bg-stage pt-16 text-foreground">
+      <div className="container-page grid lg:min-h-[min(44rem,calc(100svh-4rem))] lg:grid-cols-[1.15fr_1fr]">
+        <div className="relative z-10 self-center py-12 sm:pt-16 lg:py-20">
+          <h1 className="font-display text-[2.1rem] leading-[1.06] sm:text-5xl xl:text-6xl">Studio game yang juga membangun web dan sistem bisnis.</h1>
+          <p className="mt-5 max-w-xl text-lg text-foreground/80">
+            AndDev dijalankan langsung oleh {SITE.owner}. Game yang sudah rilis: {FEATURED_GAME.title}, action RPG pixel art untuk PC. Untuk klien, kami
+            mengerjakan website, sistem informasi, dan game pesanan.
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link to="/proyek">Lihat Showcase Game</Link>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="lg" className="bg-brand text-brand-foreground hover:bg-brand/85">
+              <a href={`${FEATURED_GAME.pageUrl}#trailer`} target="_blank" rel="noopener noreferrer">
+                Tonton trailer {FEATURED_GAME.title}
+              </a>
             </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link to="/tentang">Kenali Studio</Link>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/layanan">Lihat layanan untuk bisnis</Link>
             </Button>
-          </div>
-          <div className="mt-7 flex flex-wrap gap-2">
-            {["Unity", "Godot", "Unreal Engine", "PC · Mobile · WebGL"].map((t) => (
-              <Badge key={t} variant="secondary">
-                {t}
-              </Badge>
-            ))}
           </div>
         </div>
 
-        <Reveal delay={0.15} className="relative mx-auto w-full max-w-md">
-          <div data-blob="a" aria-hidden className="absolute -top-10 -left-6 size-56 rounded-full bg-brand/30 blur-3xl" />
-          <div data-blob="b" aria-hidden className="absolute -right-6 -bottom-10 size-56 rounded-full bg-cyan-400/25 blur-3xl" />
-          <Card className="relative gap-0 py-0 font-mono text-[13px] shadow-xl">
-            <div className="flex items-center gap-1.5 border-b px-4 py-3">
-              <span className="size-2.5 rounded-full bg-red-400" />
-              <span className="size-2.5 rounded-full bg-yellow-400" />
-              <span className="size-2.5 rounded-full bg-green-400" />
-              <span className="ml-3 text-xs text-muted-foreground">Scripts/PlayerController.cs</span>
-            </div>
-            <pre className="overflow-x-auto p-5 leading-relaxed" aria-label="Contoh kode game controller">
-              <code>
-                <span className="text-muted-foreground">{"// Core loop & game feel yang responsif\n"}</span>
-                <span className="text-brand">public class</span>
-                {" PlayerController : MonoBehaviour {\n  "}
-                <span className="text-brand">void</span>
-                {" Update() {\n    "}
-                <span className="text-brand">if</span>
-                {" (Input.JumpPressed()) {\n      PlaySFX("}
-                <span className="text-green-600 dark:text-green-400">{'"Jump"'}</span>
-                {");\n      SpawnVFX("}
-                <span className="text-green-600 dark:text-green-400">{'"DustBurst"'}</span>
-                {");\n    }\n  }\n}"}
-              </code>
-            </pre>
-          </Card>
-        </Reveal>
+        {/* Di HP adegan ini berada di bawah teks; di desktop memenuhi sisi kanan hero. */}
+        <div className="relative -mx-5 h-72 sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:mx-0 lg:h-auto lg:w-[58%]">
+          <img
+            src={`${IMG}/kristal.webp`}
+            alt=""
+            width={880}
+            height={520}
+            fetchPriority="high"
+            className="absolute inset-0 size-full object-cover object-[50%_20%]"
+          />
+          {/* Gradasi tinta ke transparan: menjaga teks terbaca dan menyatukan gambar dengan panggung. */}
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_bottom,var(--stage),transparent_35%,transparent_60%,var(--stage))] lg:bg-[linear-gradient(to_right,var(--stage),transparent_55%),linear-gradient(to_top,var(--stage),transparent_30%)]" />
+          <div className="absolute inset-x-0 bottom-0 flex h-[88%] items-end justify-center lg:h-[74%] lg:justify-end lg:pr-[14%]">
+            <img src={`${IMG}/kaelen.webp`} alt="Kaelen, tokoh utama The Fantasy" width={296} height={704} className="h-full w-auto [image-rendering:pixelated]" />
+            <img src={`${IMG}/seraphina.webp`} alt="Seraphina, arwah yang menuntun Kaelen" width={296} height={688} className="-ml-[4%] h-[96%] w-auto [image-rendering:pixelated]" />
+          </div>
+        </div>
       </div>
     </section>
+  )
+}
+
+function Shot({ name, alt, sizes, className }) {
+  return (
+    <img
+      src={`${IMG}/${name}-800.webp`}
+      srcSet={`${IMG}/${name}-800.webp 800w, ${IMG}/${name}-1600.webp 1600w`}
+      sizes={sizes}
+      alt={alt}
+      width={1600}
+      height={900}
+      loading="lazy"
+      decoding="async"
+      className={`pixel-cut aspect-video w-full object-cover ${className ?? ""}`}
+    />
+  )
+}
+
+function Fantasy() {
+  return (
+    <section id="the-fantasy" className="dark bg-stage pb-16 text-foreground md:pb-28">
+      <div className="container-page">
+        <div className="grid gap-3 border-t pt-12 md:grid-cols-2 md:gap-12 md:pt-20">
+          <h2 className="font-display text-3xl leading-tight md:text-5xl">{FEATURED_GAME.title}</h2>
+          <p className="max-w-prose text-lg text-foreground/80">
+            Sepuluh tahun Kabut Veil menelan Aethelgard. Kaelen kembali dengan serpihan segel di dadanya, menebas jalan sampai ke takhta yang retak.
+          </p>
+        </div>
+        <Reveal className="mt-8 md:mt-12">
+          <Shot name="vaelen" sizes="(min-width: 1160px) 1120px, 100vw" alt="Kaelen melawan boss Grand Inquisitor Vaelen di aula batu" />
+        </Reveal>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:mt-6 lg:grid-cols-[1fr_1fr_1.1fr] lg:gap-6">
+          <Shot name="mira" sizes="(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw" alt="Dialog dengan Mira, pandai besi di benteng Ashborn" />
+          <Shot name="mire" sizes="(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw" alt="Kaelen menjelajahi rawa Sunken Mire of Vespera" />
+          <div className="sm:col-span-2 lg:col-span-1 lg:row-span-2 lg:pl-4">
+            <dl className="divide-y border-y">
+              {FEATURED_GAME.facts.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[5.5rem_1fr] gap-3 py-2.5">
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 sm:col-span-2">
+            {FEATURED_GAME.downloadUrl ? (
+              <Button asChild size="lg" className="bg-brand text-brand-foreground hover:bg-brand/85">
+                <a href={FEATURED_GAME.downloadUrl} target="_blank" rel="noopener noreferrer">
+                  Unduh di itch.io
+                </a>
+              </Button>
+            ) : (
+              <a className={textLink} href={waLink(`Halo Andrean, saya mau main ${FEATURED_GAME.title}. Boleh minta tautan unduhnya?`)} target="_blank" rel="noopener noreferrer">
+                Minta tautan unduh lewat WhatsApp
+              </a>
+            )}
+            <Link to={`/proyek/${FEATURED_GAME.slug}`} className={textLink}>
+              Baca proses pembuatannya
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function ServiceRows({ items }) {
+  return (
+    <ul className="divide-y border-y">
+      {items.map((s) => (
+        <li key={s.id}>
+          <Link to={`/layanan#${s.id}`} className="group grid gap-1 py-5 sm:grid-cols-[1fr_1.2fr] sm:gap-8">
+            <span className="text-lg font-bold underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-brand">{s.title}</span>
+            <span className="text-muted-foreground">{s.short}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Proyek selain game unggulan. Tidak tampil selama API hanya berisi The Fantasy. */
+function OtherProjects() {
+  const { portfolios } = usePortfolios()
+  const others = portfolios.filter((p) => p.slug !== FEATURED_GAME.slug).slice(0, 4)
+  if (!others.length) return null
+  return (
+    <Section className="pt-0 md:pt-0">
+      <h2 className="mb-8 font-display text-2xl md:text-3xl">Proyek lain</h2>
+      <div className="grid gap-x-8 gap-y-14 md:grid-cols-2">
+        {others.map((p) => (
+          <ProjectCard key={p.slug} project={p} wide={others.length === 1} />
+        ))}
+      </div>
+    </Section>
   )
 }
 
@@ -116,81 +158,49 @@ export default function Home() {
     <>
       <Seo path="/" />
       <Hero />
+      <Fantasy />
 
-      <Section alt id="fokus">
-        <SectionHead eyebrow="Fokus Studio" title="Eksplorasi genre dan teknologi game.">
-          Dari prototype mekanik hingga rilis penuh ke PC, Mobile, dan browser.
-        </SectionHead>
-        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SERVICES.map(({ id, icon: Icon, title, short }) => (
-            <StaggerItem key={id}>
-              <Card className="h-full transition-all hover:-translate-y-1 hover:shadow-lg">
-                <CardContent className="space-y-3">
-                  <div className="grid size-10 place-items-center rounded-lg bg-brand/10 text-brand">
-                    <Icon className="size-5" />
-                  </div>
-                  <h3 className="font-heading font-semibold">{title}</h3>
-                  <p className="text-sm text-muted-foreground">{short}</p>
-                </CardContent>
-              </Card>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </Section>
-
-      <Section id="proyek">
-        <SectionHead eyebrow="Showcase" title="Game & proyek yang sudah kami bangun.">
-          Kumpulan game orisinal, playable prototype, dan proyek kolaborasi studio.
-        </SectionHead>
-        <PortfolioGrid />
-      </Section>
-
-      <Section alt>
-        <SectionHead eyebrow="Pipeline Produksi" title="Dari konsep sampai siap dimainkan." />
-        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <StaggerItem key={s.title}>
-              <Card className="h-full">
-                <CardContent className="space-y-2">
-                  <div className="font-heading text-3xl font-bold text-brand/40">{String(i + 1).padStart(2, "0")}</div>
-                  <h3 className="font-heading font-semibold">{s.title}</h3>
-                  <p className="text-sm text-muted-foreground">{s.text}</p>
-                </CardContent>
-              </Card>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </Section>
-
-      <Testimonials />
-
-      <Section>
-        <div className="grid items-start gap-10 md:grid-cols-2">
-          <SectionHead eyebrow="Tentang Studio" title="Studio di balik AndDev." className="mb-0">
-            <p>{ABOUT.intro}</p>
-            <p className="mt-3">
-              <Text>{ABOUT.story[0]}</Text>
-            </p>
-            <Button asChild variant="outline" className="mt-5">
-              <Link to="/tentang">
-                Kenali studio <ArrowRight />
-              </Link>
-            </Button>
-          </SectionHead>
-          <Reveal>
-            <h3 className="mb-4 text-sm font-semibold">Engine & platform yang kami gunakan</h3>
-            <div className="flex flex-wrap gap-2">
-              {STACK.map((t) => (
-                <Badge key={t} variant="outline" className="px-3 py-1 text-sm">
-                  {t}
-                </Badge>
-              ))}
-            </div>
-          </Reveal>
+      <Section id="layanan">
+        <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
+          <div>
+            <h2 className="font-display text-3xl leading-tight md:text-4xl">Yang kami kerjakan untuk klien</h2>
+            <Link to="/layanan#paket" className={`${textLink} mt-3`}>
+              Bandingkan isi paket
+            </Link>
+          </div>
+          <div>
+            <h3 className="mb-3 text-muted-foreground">Web dan sistem</h3>
+            <ServiceRows items={WEB_SERVICES} />
+            <h3 className="mt-10 mb-3 text-muted-foreground">Game</h3>
+            <ServiceRows items={GAME_SERVICES.slice(0, 2)} />
+          </div>
         </div>
       </Section>
 
-      <CtaBlock title="Tertarik berkolaborasi atau uji coba game kami?" text="Hubungi kami untuk diskusi seputar game, publishing, kolaborasi kreatif, atau feedback playtest." />
+      <OtherProjects />
+      <Testimonials />
+
+      <section className="border-t bg-card">
+        <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr] md:gap-16 md:py-20">
+          <div>
+            <h2 className="max-w-xl font-display text-2xl leading-snug md:text-3xl">Anda berbicara langsung dengan yang menulis kodenya.</h2>
+            <p className="mt-4 max-w-prose text-muted-foreground">
+              AndDev usaha perorangan, belum PT atau CV. Semua proyek dibahas, dikerjakan, dan dirawat oleh Andrean sendiri. Lingkup, waktu, dan biaya
+              ditulis di penawaran sebelum pengerjaan dimulai.
+            </p>
+            <Link to="/tentang" className={`${textLink} mt-3`}>
+              Tentang AndDev
+            </Link>
+          </div>
+          <div className="flex flex-col items-start gap-3">
+            <KonsultasiButton className="w-full sm:w-64" />
+            <AltContactButton className="w-full sm:w-64" />
+            <a className="inline-flex min-h-11 items-center gap-2 hover:text-brand" href={`mailto:${SITE.email}`}>
+              <Mail aria-hidden className="size-4" /> {SITE.email}
+            </a>
+          </div>
+        </div>
+      </section>
     </>
   )
 }

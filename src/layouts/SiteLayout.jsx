@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { Outlet, ScrollRestoration, useLocation } from "react-router"
 import { m, useReducedMotion } from "motion/react"
-import { Footer, Navbar, ScrollProgress, WhatsAppFab } from "@/components/site/chrome"
+import { Footer, Navbar, WhatsAppFab } from "@/components/site/chrome"
 
 // Gulir ke elemen #hash setelah halaman (yang dimuat lazy) tampil
 function useHashScroll() {
@@ -25,8 +25,8 @@ export default function SiteLayout() {
   const reduce = useReducedMotion()
   useHashScroll()
   return (
-    <>
-      <ScrollProgress />
+    // Kelas "site" memberi ukuran sentuh 44px ke tombol dan input (index.css)
+    <div className="site">
       <Navbar />
       {/* Transisi halaman (Motion): fade + geser sedikit setiap pindah rute */}
       <m.main
@@ -41,6 +41,6 @@ export default function SiteLayout() {
       <Footer />
       <WhatsAppFab />
       <ScrollRestoration />
-    </>
+    </div>
   )
 }

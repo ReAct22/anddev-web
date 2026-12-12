@@ -17,20 +17,20 @@ export const getPost = (slug) => PUBLISHED_POSTS.find((p) => p.slug === slug)
 
 export const ABOUT = {
   intro:
-    "AndDev adalah studio game independen yang didirikan oleh Andrean Ahmad Fauzi. Kami membangun game orisinal untuk PC, Mobile, dan Web, sekaligus membuka kolaborasi pengembangan game, gamifikasi, dan porting menggunakan Unity, Godot, serta Unreal Engine.",
+    "AndDev adalah usaha perorangan Andrean Ahmad Fauzi. Andrean membuat game sendiri, dan mengerjakan website, sistem informasi, serta integrasi API untuk klien. Anda berbicara langsung dengan orang yang menulis kodenya.",
   story: [
-    "TODO: Ceritakan awal mula AndDev terjun ke dunia game development dan game apa yang sedang atau ingin Anda wujudkan.",
-    "TODO: Jelaskan filosofi desain studio Anda (misalnya fokus pada game feel yang responsif, replayability, dan performa ringan).",
+    "TODO: Ceritakan awal mula AndDev dan kenapa memilih membuat game sambil mengerjakan jasa web.",
+    "TODO: Jelaskan apa yang Anda pedulikan dalam bekerja (komunikasi, kerapian kode, tenggat).",
   ],
-  // Taruh foto studio/founder di public/img/andrean.jpg (rasio 4:5, minimal 800px lebar) lalu isi path-nya
+  // Taruh foto di public/img/andrean.jpg (rasio 4:5, minimal 800px lebar) lalu isi path-nya
   photo: "",
   values: [
-    { title: "Game feel nomor satu", text: "Kontrol yang responsif, feedback visual-audio yang pas, dan iterasi playtest sejak hari pertama." },
-    { title: "Playable lebih cepat", text: "Kami mengutamakan prototype yang bisa langsung dimainkan untuk membuktikan keseruan mekanik sebelum skala diperbesar." },
-    { title: "Performa & kode bersih", text: "Arsitektur modular yang dioptimasi agar berjalan mulus di PC, mobile, maupun browser." },
+    { title: "Bisa dicoba sejak awal", text: "Game dimulai dari prototype, sistem dimulai dari satu alur yang berjalan. Anda menilai dari yang bisa dipakai, sejak tahap awal." },
+    { title: "Fitur secukupnya", text: "Kami mengerjakan yang benar-benar dipakai. Sisanya bisa menyusul setelah Anda tahu kebutuhannya." },
+    { title: "Bisa dirawat", text: "Kode dirapikan dan didokumentasikan supaya Anda, atau developer lain, bisa melanjutkannya." },
   ],
   experience: [
-    { period: "TODO: tahun - sekarang", title: "Founder & Game Developer · AndDev Studio", text: "TODO: ringkasan game orisinal & proyek klien yang dikerjakan." },
-    { period: "TODO: tahun", title: "TODO: pengalaman sebelumnya / game jam", text: "TODO: pencapaian, rilis, atau partisipasi game jam." },
+    { period: "TODO: tahun - sekarang", title: "TODO: pemilik AndDev", text: "TODO: ringkasan game dan proyek klien yang dikerjakan." },
+    { period: "TODO: tahun", title: "TODO: pengalaman sebelumnya", text: "TODO: ringkasan pekerjaan." },
   ],
 }

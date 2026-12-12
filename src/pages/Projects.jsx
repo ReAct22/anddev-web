@@ -1,11 +1,10 @@
 import { Link, useParams } from "react-router"
-import { ArrowRight, ExternalLink } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { PageHero, Reveal, Section, Seo, Text, filled, isTodo } from "@/components/site/primitives"
+import { PageHero, Section, Seo, Text, filled, isTodo } from "@/components/site/primitives"
 import { CtaBlock, ProjectCover } from "@/components/site/blocks"
+import { WaButton } from "@/components/site/chrome"
 import { PortfolioGrid } from "@/components/site/portfolio-grid"
 import { SITE, pageUrl } from "@/config/site"
 import { useFetch } from "@/hooks/use-fetch"
@@ -18,22 +17,22 @@ export function ProjectList() {
   return (
     <>
       <Seo path="/proyek" />
-      <PageHero crumbs={[{ label: "Game & Proyek" }]} title="Game orisinal & showcase proyek.">
-        Setiap showcase merangkum konsep, mekanik gameplay, engine yang dipakai, hingga hasil rilis.
+      <PageHero crumbs={[{ label: "Game" }]} title="Game dan proyek kami">
+        Tiap halaman menceritakan ide awalnya, cara kami membangunnya, dan hasil akhirnya.
       </PageHero>
       <Section className="pt-4 md:pt-6">
         <PortfolioGrid />
       </Section>
-      <CtaBlock title="Ingin membangun game atau butuh co-dev?" text="Ceritakan konsep dan target platform Anda, mari kita wujudkan bersama." />
+      <CtaBlock title="Punya proyek yang mau dibuat?" text="Game, website, atau sistem untuk kerja sehari-hari. Ceritakan dulu, kami bantu hitung lingkupnya." />
     </>
   )
 }
 
 const BLOCKS = [
-  { key: "problem", eyebrow: "Konsep & Tantangan", title: "Ide awal & tantangan desain" },
-  { key: "solution", eyebrow: "Mekanik & Solusi", title: "Pendekatan gameplay & teknis" },
-  { key: "stack", eyebrow: "Engine & Tech", title: "Yang digunakan" },
-  { key: "result", eyebrow: "Hasil & Rilis", title: "Pencapaian & dampak" },
+  { key: "problem", title: "Ide awal dan tantangannya" },
+  { key: "solution", title: "Cara kami membangunnya" },
+  { key: "stack", title: "Yang dipakai" },
+  { key: "result", title: "Hasilnya" },
 ]
 
 export function ProjectDetail() {
@@ -45,22 +44,24 @@ export function ProjectDetail() {
   if (error)
     return (
       <Section>
-        <Card>
-          <CardContent className="py-10 text-center text-sm">
-            <p className="text-muted-foreground">{error.message}</p>
-            <Button variant="outline" className="mt-4" onClick={reload}>
-              Coba lagi
-            </Button>
-          </CardContent>
-        </Card>
+        <div role="alert" className="border-y py-10">
+          <h1 className="font-display text-2xl">Halaman proyek gagal dimuat</h1>
+          <p className="mt-1 text-muted-foreground">{error.message}</p>
+          <Button variant="outline" className="mt-4" onClick={reload}>
+            Muat ulang
+          </Button>
+        </div>
       </Section>
     )
   if (loading || !p)
     return (
-      <div className="container-page space-y-6 py-16" aria-busy="true">
+      <div className="container-page space-y-6 pt-28 pb-16" aria-busy="true">
+        <p className="sr-only" role="status">
+          Memuat proyek
+        </p>
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-5 w-1/2" />
-        <Skeleton className="aspect-video w-full rounded-2xl" />
+        <Skeleton className="aspect-video w-full rounded-none" />
       </div>
     )
 
@@ -68,9 +69,9 @@ export function ProjectDetail() {
   const next = portfolios.length > 1 && idx >= 0 ? portfolios[(idx + 1) % portfolios.length] : null
   const description = (!isTodo(p.summary) && p.summary) || (!isTodo(p.headline) && p.headline) || p.title
   const meta = [
-    ["Peran Studio", p.role],
+    ["Peran", p.role],
     ["Durasi", p.duration],
-    ["Genre / Tipe", p.type],
+    ["Jenis", p.type],
   ].filter(([, v]) => filled(v))
   // Di produksi, isi yang masih TODO dianggap kosong dan tidak ditampilkan
   const stack = (p.stack ?? []).filter(filled)
@@ -86,12 +87,14 @@ export function ProjectDetail() {
         type="article"
         jsonLd={{ "@context": "https://schema.org", "@type": "CreativeWork", name: p.title, description, author: { "@type": "Person", name: SITE.owner }, url: pageUrl(`/proyek/${p.slug}`) }}
       />
-      <PageHero crumbs={[{ label: "Game & Proyek", to: "/proyek" }, { label: p.title }]} title={filled(p.headline) || p.title}>
-        {filled(p.summary) && <Text>{p.summary}</Text>}
+      <PageHero crumbs={[{ label: "Game", to: "/proyek" }, { label: p.title }]} title={p.title}>
+        {filled(p.headline) && <p className="font-medium text-foreground"><Text>{p.headline}</Text></p>}
+        {filled(p.summary) && <p className="mt-3"><Text>{p.summary}</Text></p>}
       </PageHero>
       {(meta.length > 0 || p.demo_url) && (
         <div className="container-page">
-          <Reveal as="dl" className="flex flex-wrap gap-x-10 gap-y-4 border-y py-5 text-sm">
+          <div className="flex flex-wrap items-center gap-x-10 gap-y-4 border-y py-5">
+            <dl className="flex flex-wrap gap-x-10 gap-y-4">
             {meta.map(([k, v]) => (
               <div key={k}>
                 <dt className="text-muted-foreground">{k}</dt>
@@ -100,65 +103,60 @@ export function ProjectDetail() {
                 </dd>
               </div>
             ))}
+            </dl>
             {p.demo_url && (
-              <div className="ml-auto self-center">
-                <Button asChild variant="outline">
+              <div className="md:ml-auto">
+                <Button asChild className="bg-brand text-brand-foreground hover:bg-brand/85">
                   <a href={p.demo_url} target="_blank" rel="noopener noreferrer">
-                    Mainkan / Lihat Demo <ExternalLink />
+                    Buka halaman {p.title} <ExternalLink aria-hidden />
                   </a>
                 </Button>
               </div>
             )}
-          </Reveal>
+          </div>
         </div>
       )}
       <Section className="pt-10 md:pt-12">
-        <Reveal className="mb-14 overflow-hidden rounded-2xl border shadow-sm">
-          <ProjectCover key={p.image_url} src={p.image_url} alt={`Tampilan ${p.title}`} />
-        </Reveal>
-        <div className="grid gap-12 md:grid-cols-2">
+        <ProjectCover key={p.image_url} src={p.image_url} alt={`Tampilan ${p.title}`} priority className="mb-12 md:mb-16" />
+        {/* Dibaca berurutan seperti cerita: judul di kiri, isi di kanan. */}
+        <div className="space-y-10 md:space-y-14">
           {blocks.map((b) => (
-            <Reveal key={b.key}>
-              <span className="text-xs font-semibold tracking-widest text-brand uppercase">{b.eyebrow}</span>
-              <h2 className="mt-1 font-heading text-2xl font-semibold">{b.title}</h2>
+            <div key={b.key} className="grid gap-3 border-t pt-6 md:grid-cols-[1fr_2fr] md:gap-12">
+              <h2 className="font-display text-xl md:text-2xl">{b.title}</h2>
               {b.key === "stack" ? (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {stack.map((t) =>
-                    isTodo(t) ? (
-                      <Text key={t} className="text-sm">
-                        {t}
-                      </Text>
-                    ) : (
-                      <Badge key={t} variant="outline" className="px-3 py-1">
-                        {t}
-                      </Badge>
-                    ),
-                  )}
-                </div>
+                <ul className="space-y-1 text-lg">
+                  {stack.map((t) => (
+                    <li key={t}>
+                      <Text>{t}</Text>
+                    </li>
+                  ))}
+                </ul>
               ) : (
-                <p className="mt-3 leading-relaxed whitespace-pre-line text-muted-foreground">
+                <p className="max-w-prose text-lg leading-relaxed whitespace-pre-line">
                   <Text>{p[b.key]}</Text>
                 </p>
               )}
-            </Reveal>
+            </div>
           ))}
         </div>
       </Section>
       <CtaBlock
-        title={p.cta || "Tertarik berkolaborasi atau bikin game serupa?"}
-        text="Ceritakan konsep dan target platform Anda, kami bantu rancang produksinya."
+        title={p.cta || "Mau dibuatkan proyek serupa?"}
+        text="Ceritakan idenya, kami bantu hitung lingkup dan waktunya."
         primary={
           <Button asChild size="lg">
-            <Link to="/kontak">Diskusi Proyek</Link>
+            <Link to="/kontak">Isi form kontak</Link>
           </Button>
         }
         secondary={
-          next && (
+          next ? (
             <Button asChild size="lg" variant="outline">
               <Link to={`/proyek/${next.slug}`}>
-                Lihat {next.title} <ArrowRight />
+                Lihat {next.title}
               </Link>
             </Button>
+          ) : (
+            <WaButton />
           )
         }
       />

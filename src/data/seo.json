@@ -1,31 +1,31 @@
 {
   "/": {
     "title": "",
-    "fullTitle": "AndDev Studio - Indie Game Studio & Game Development",
-    "description": "AndDev Game Studio (Andrean Ahmad Fauzi): studio game independen yang merilis game orisinal untuk PC, Mobile & Web, serta menerima jasa pembuatan game custom & gamifikasi."
+    "fullTitle": "AndDev - Studio Game, Website & Sistem Informasi",
+    "description": "AndDev, usaha Andrean Ahmad Fauzi: pembuat game The Fantasy, sekaligus jasa website, sistem informasi custom, integrasi API, dan game pesanan."
   },
   "/layanan": {
-    "title": "Jasa Pembuatan Game, Gamifikasi & Porting",
-    "description": "Layanan AndDev Game Studio: pembuatan game 2D/3D full-cycle, sistem multiplayer & backend, gamifikasi WebGL, serta porting & optimasi. Lengkap dengan paket dan FAQ."
+    "title": "Jasa Website, Sistem Informasi & Pembuatan Game",
+    "description": "Layanan AndDev: landing page, company profile, sistem informasi Laravel, integrasi WhatsApp API, dan game pesanan. Lengkap dengan isi paket, alur kerja, dan FAQ."
   },
   "/proyek": {
-    "title": "Showcase Game & Studi Kasus",
-    "description": "Katalog game orisinal dan proyek klien AndDev Game Studio: mulai dari konsep, mekanik gameplay, engine yang dipakai, hingga hasil rilis."
+    "title": "Game & Proyek",
+    "description": "Game dan proyek yang dibangun AndDev: konsep, pendekatan teknis, dan hasilnya. Termasuk The Fantasy, action RPG pixel art untuk PC."
   },
   "/produk": {
-    "title": "Game Rilis, Template & Aset Siap Pakai",
-    "description": "Koleksi game rilis, template mekanik, dan aset game siap pakai dari AndDev Studio untuk PC, Mobile, dan Web."
+    "title": "Rilis & Aset",
+    "description": "Game rilis, template, dan aset siap pakai dari AndDev."
   },
   "/tentang": {
-    "title": "Tentang AndDev Game Studio",
-    "description": "Kenali AndDev Game Studio dan Andrean Ahmad Fauzi: visi studio, tech stack (Unity, Godot, Unreal Engine), dan perjalanan membangun game."
+    "title": "Tentang AndDev",
+    "description": "AndDev adalah usaha perorangan Andrean Ahmad Fauzi, developer yang membuat game sendiri dan mengerjakan website serta sistem informasi untuk klien."
   },
   "/blog": {
-    "title": "Devlog & Catatan Game Development",
-    "description": "Devlog, post-mortem, dan catatan teknis AndDev Studio seputar Unity, Godot, Unreal Engine, dan desain gameplay."
+    "title": "Devlog & Catatan Teknis",
+    "description": "Devlog game AndDev dan catatan teknis seputar Unity, Laravel, dan integrasi API."
   },
   "/kontak": {
-    "title": "Kontak & Diskusi Proyek Game",
-    "description": "Hubungi AndDev Game Studio lewat WhatsApp, email, atau jadwalkan diskusi untuk kolaborasi, co-dev, maupun pembuatan game custom."
+    "title": "Kontak & Konsultasi Gratis",
+    "description": "Hubungi AndDev lewat WhatsApp, email, atau form untuk membahas website, sistem informasi, integrasi API, atau game."
   }
 }

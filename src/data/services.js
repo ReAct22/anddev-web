@@ -1,133 +1,148 @@
-import { Gamepad2, Globe, Server, Wrench } from "lucide-react"
+// Layanan AndDev: dua kelompok sesuai dua pintu di DESIGN.md.
+// `id` dipakai sebagai anchor (/layanan#id). `service` adalah nilai enum yang dikirim ke API (README-API.md).
 
-export const SERVICES = [
+export const WEB_SERVICES = [
   {
-    id: "game-dev",
-    icon: Gamepad2,
-    title: "Game 2D & 3D Full-Cycle",
-    short: "Pengembangan game orisinal maupun pesanan klien dari konsep, mekanik, hingga rilis ke store.",
-    long: "Produksi game utuh untuk PC (Steam / itch.io) dan Mobile (Android / iOS) menggunakan Unity, Godot, atau Unreal Engine.",
+    id: "website",
+    service: "website",
+    title: "Website dan landing page",
+    short: "Company profile, halaman produk, atau landing page kampanye.",
+    long: "Halaman yang cepat dibuka di HP, jelas isinya, dan mengarahkan pengunjung untuk menghubungi Anda.",
     deliverables: [
-      "Game Design Document (GDD) & playable prototype",
-      "Pemrograman gameplay, AI, UI/UX, dan audio integration",
-      "Optimasi performa 60fps untuk target perangkat",
-      "Persiapan build & publikasi ke Steam, itch.io, atau Play Store",
+      "Desain khusus sesuai identitas bisnis",
+      "Tombol WhatsApp dan form kontak",
+      "SEO dasar: judul, deskripsi, struktur halaman",
+      "Bantuan pemasangan domain dan hosting",
     ],
   },
   {
-    id: "web-gamifikasi",
-    icon: Globe,
-    title: "WebGL / HTML5 & Gamifikasi",
-    short: "Mini-game interaktif di browser untuk kampanye brand, edukasi, maupun onboarding pengguna.",
-    long: "Pengalaman bermain langsung di browser tanpa instalasi, ringan di HP dan desktop.",
+    id: "sistem-informasi",
+    service: "sistem-informasi",
+    title: "Sistem informasi custom",
+    short: "Aplikasi web untuk merapikan kerja internal: data pelanggan, absensi, persetujuan, laporan.",
+    long: "Aplikasi berbasis Laravel yang mengikuti alur kerja Anda, menggantikan catatan manual dan file Excel yang tercecer.",
     deliverables: [
-      "Game HTML5 / WebGL ringan dengan loading cepat",
-      "Sistem leaderboard, poin, badge, dan reward",
-      "Integrasi dengan website, event, atau API perusahaan",
-      "Analitik sesi pemain & anti-cheat dasar",
+      "Analisis alur kerja dan rancangan fitur",
+      "Akun pengguna, hak akses, dan persetujuan bertingkat",
+      "Dashboard dan laporan yang bisa diunduh",
+      "Dokumentasi singkat dan pelatihan pemakaian",
     ],
   },
   {
-    id: "multiplayer-backend",
-    icon: Server,
-    title: "Multiplayer & Game Backend",
-    short: "Sinkronisasi real-time, cloud save, leaderboard, dan server API untuk game online.",
-    long: "Infrastruktur backend yang rapi untuk game multiplayer, live-ops, dan penyimpanan progres pemain.",
+    id: "integrasi-api",
+    service: "integrasi-api",
+    title: "Integrasi API dan bot",
+    short: "Menghubungkan sistem Anda dengan WhatsApp Business API atau layanan lain.",
+    long: "Data berpindah otomatis antar sistem, jadi tim Anda tidak perlu menyalinnya satu per satu.",
     deliverables: [
-      "Arsitektur multiplayer / matchmaking atau turn-based",
-      "Cloud save, autentikasi pemain, dan inventory API",
-      "Integrasi in-app purchase (IAP) & iklan (AdMob/Unity Ads)",
-      "Dashboard admin untuk pantau pemain & konten",
+      "WhatsApp Business API dan bot otomatis",
+      "Sambungan ke sistem atau layanan pihak ketiga",
+      "Notifikasi dan sinkronisasi data",
+      "Penanganan galat dan pencatatan log",
     ],
   },
   {
-    id: "porting-optimasi",
-    icon: Wrench,
-    title: "Co-Dev, Porting & Optimasi",
-    short: "Bantu selesaikan proyek game, porting antar-platform, atau perbaiki FPS drop & bug.",
-    long: "Untuk studio atau tim yang butuh tambahan tenaga teknis, porting ke mobile/web, atau profiling performa.",
+    id: "konsultasi",
+    service: "konsultasi",
+    title: "Konsultasi dan perawatan",
+    short: "Untuk sistem yang sudah berjalan, atau ide yang belum matang.",
+    long: "Kami tinjau kebutuhan atau sistem Anda, lalu bantu memperbaiki, menambah, atau merawatnya.",
     deliverables: [
-      "Profiling CPU/GPU, draw-call, dan memori",
-      "Porting proyek Unity/Godot ke Android, iOS, PC, atau WebGL",
-      "Refaktor sistem yang macet & perbaikan bug kritis",
-      "Dukungan patch dan update pasca-rilis",
+      "Tinjauan kebutuhan dan saran teknologi",
+      "Perbaikan bug dan penambahan fitur",
+      "Pembaruan keamanan dan backup",
     ],
   },
 ]
 
-// Opsi layanan di form kontak dan admin (value tetap mengikuti kontrak enum API backend)
+export const GAME_SERVICES = [
+  {
+    id: "game-dev",
+    service: "game",
+    title: "Game pesanan",
+    short: "Game 2D atau 3D dari konsep sampai build yang siap dirilis.",
+    long: "Kami mulai dari prototype yang bisa dimainkan. Kalau intinya sudah seru, baru konten dan visualnya dikerjakan penuh.",
+    deliverables: ["Dokumen desain game dan prototype", "Gameplay, musuh, antarmuka, dan audio", "Build rilis dan bantuan halaman toko"],
+  },
+  {
+    id: "web-gamifikasi",
+    service: "game",
+    title: "Mini-game web dan gamifikasi",
+    short: "Game ringan di browser untuk kampanye, edukasi, atau acara.",
+    long: "Dimainkan langsung dari tautan, tanpa instalasi.",
+    deliverables: ["Game yang berjalan di browser HP dan desktop", "Poin, papan peringkat, dan hadiah", "Sambungan ke website atau API Anda"],
+  },
+  {
+    id: "multiplayer-backend",
+    service: "game",
+    title: "Backend game",
+    short: "Akun pemain, penyimpanan progres, papan peringkat, dan panel admin.",
+    long: "Server dan API di belakang game Anda.",
+    deliverables: ["Login pemain dan cloud save", "API papan peringkat dan inventori", "Panel admin untuk konten dan pemain"],
+  },
+  {
+    id: "porting-optimasi",
+    service: "game",
+    title: "Porting dan perbaikan",
+    short: "Bantuan teknis untuk proyek Unity yang macet atau perlu pindah platform.",
+    long: "Untuk studio atau tim yang butuh tambahan tenaga.",
+    deliverables: ["Perbaikan bug dan frame rate yang turun", "Pindah platform ke PC, Android, atau web", "Perapian kode yang sulit dikembangkan"],
+  },
+]
+
+export const SERVICES = [...WEB_SERVICES, ...GAME_SERVICES]
+
+// Opsi layanan di form kontak dan admin. Nilai harus sama dengan enum ServiceType di API.
 export const SERVICE_OPTIONS = [
-  { value: "website", label: "Game 2D / 3D Full-Cycle" },
-  { value: "integrasi-api", label: "WebGL / HTML5 & Gamifikasi" },
-  { value: "sistem-informasi", label: "Multiplayer & Game Backend" },
-  { value: "konsultasi", label: "Co-Dev, Porting & Optimasi" },
-  { value: "lainnya", label: "Kolaborasi / Belum tahu, mau diskusi dulu" },
+  { value: "website", label: "Website / landing page" },
+  { value: "sistem-informasi", label: "Sistem informasi custom" },
+  { value: "integrasi-api", label: "Integrasi API / bot" },
+  { value: "konsultasi", label: "Konsultasi / perawatan" },
+  { value: "game", label: "Game / gamifikasi" },
+  { value: "lainnya", label: "Belum tahu, mau diskusi dulu" },
 ]
 
 export const serviceLabel = (v) => SERVICE_OPTIONS.find((o) => o.value === v)?.label ?? v ?? "-"
 
-// price: isi string seperti "Mulai Rp 5 jt" bila sudah siap. Biarkan "TODO:..." agar tampil sebagai pengingat.
+// Paket web. `id` adalah nilai enum paket di API.
+// price: isi misalnya "Mulai Rp 1,5 jt" bila sudah mau ditampilkan. Selama "TODO:", pengunjung melihat "Harga lewat penawaran".
 export const PLANS = [
   {
     id: "Basic",
-    title: "Playable Prototype / Mini-Game",
-    subtitle: "Cocok untuk validasi mekanik, pitch publisher, atau kampanye brand",
-    price: "TODO: kisaran harga Prototype",
-    features: [
-      "Core gameplay loop & 1-3 level/scene",
-      "Target PC, WebGL (browser), atau Android",
-      "Placeholder atau aset 2D/3D yang disepakati",
-      "Build siap uji coba + source code",
-      "1 putaran revisi mekanik",
-    ],
-    cta: "Pilih Prototype",
+    service: "website",
+    title: "Landing page",
+    subtitle: "Satu halaman untuk satu produk, jasa, atau kampanye.",
+    price: "TODO: harga Landing page",
+    time: "5 sampai 7 hari kerja",
+    features: ["Desain responsif", "Tombol WhatsApp dan form kontak", "SEO dasar", "2 kali revisi"],
   },
   {
     id: "Pro",
-    title: "Full Indie / Commercial Game",
-    subtitle: "Produksi game utuh siap rilis ke Steam, itch.io, atau Mobile Store",
-    price: "TODO: kisaran harga Full Game",
-    featured: true,
-    features: [
-      "Desain gameplay lengkap, UI/HUD, audio & polish",
-      "Save system, achievement, & pengaturan grafis/kontrol",
-      "Optimasi performa target PC / Mobile / WebGL",
-      "Bantuan halaman store & build rilis",
-      "2 putaran milestone review + dukungan pasca-rilis",
-    ],
-    cta: "Pilih Full Game",
+    service: "website",
+    title: "Company profile",
+    subtitle: "Sampai 5 halaman, isinya bisa Anda ubah sendiri.",
+    price: "TODO: harga Company profile",
+    time: "10 sampai 14 hari kerja",
+    features: ["Panel admin untuk mengubah konten", "Google Maps dan media sosial", "3 kali revisi"],
   },
   {
     id: "Custom",
-    title: "Co-Dev / Multiplayer / Gamifikasi",
-    subtitle: "Dirancang sesuai kebutuhan studio, publisher, atau perusahaan",
-    price: "Sesuai lingkup",
-    features: [
-      "Rancangan arsitektur game, backend, atau gamifikasi",
-      "Integrasi multiplayer, leaderboard, IAP, atau API eksternal",
-      "Porting antar-platform & optimasi frame rate",
-      "Pengembangan per-sprint dengan build demo rutin",
-      "Opsi dukungan Live-Ops & maintenance bulanan",
-    ],
-    cta: "Diskusikan Custom",
+    service: "sistem-informasi",
+    title: "Sistem custom",
+    subtitle: "Dirancang dari alur kerja Anda.",
+    price: "TODO: harga Sistem custom",
+    time: "4 sampai 8 minggu",
+    features: ["Dashboard, hak akses, dan laporan", "Integrasi API", "Source code menjadi milik Anda"],
   },
 ]
 
+// Alur kerja, sama dengan yang tertulis di proposal AndDev
 export const STEPS = [
-  { title: "Konsep & GDD", text: "Kita matangkan core loop, genre, target platform, dan cakupan proyek." },
-  { title: "Prototype", text: "Bangun versi playable secepat mungkin untuk menguji rasa bermain (game feel)." },
-  { title: "Produksi & Polish", text: "Pengembangan konten, visual, audio, VFX, dan optimasi FPS tiap sprint." },
-  { title: "Rilis & Live-Ops", text: "Peluncuran ke Steam, itch.io, Play Store, atau Web, plus patch berkala." },
+  { title: "Konsultasi gratis", text: "Anda cerita kebutuhannya, kami tanya balik sampai jelas." },
+  { title: "Penawaran dan uang muka", text: "Lingkup, waktu, dan biaya tertulis sebelum pengerjaan dimulai." },
+  { title: "Desain dan pengembangan", text: "Dikerjakan bertahap. Anda melihat hasilnya selama proses berjalan." },
+  { title: "Tinjauan dan revisi", text: "Anda mencoba, kami perbaiki sesuai jatah revisi yang disepakati." },
+  { title: "Rilis dan serah terima", text: "Situs atau aplikasi tayang, akses dan panduannya diserahkan." },
 ]
 
-export const STACK = [
-  "Unity",
-  "Godot",
-  "Unreal Engine",
-  "C# / GDScript / C++",
-  "WebGL / HTML5",
-  "PC (Steam & itch.io)",
-  "Android & iOS",
-  "Multiplayer & REST API",
-  "Shader & VFX",
-]
+export const STACK = ["Laravel", "PHP", "React", "JavaScript", "MySQL", "REST API", "WhatsApp Business API", "Unity", "C#"]

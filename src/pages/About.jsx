@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router"
-import { UserRound } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { PageHero, Reveal, Section, SectionHead, Seo, Stagger, StaggerItem, Text, TodoHint } from "@/components/site/primitives"
+import { PageHero, Section, SectionHead, Seo, Text, TodoHint, filled } from "@/components/site/primitives"
 import { CtaBlock } from "@/components/site/blocks"
 import { ABOUT } from "@/data/content"
 import { STACK } from "@/data/services"
@@ -13,7 +10,7 @@ import { imageUrl } from "@/lib/image"
 import { publicService } from "@/services"
 
 const DEFAULT_STUDIO = {
-  title: "AndDev Game Studio.",
+  title: "Tentang AndDev",
   intro: ABOUT.intro,
   story: ABOUT.story,
   photo: ABOUT.photo,
@@ -48,88 +45,77 @@ export default function About() {
     }
   }, [])
 
+  // Di produksi isi yang masih "TODO:" dianggap kosong, jadi barisnya tidak ditampilkan
+  const story = studio.story.filter(filled)
+  const experience = studio.experience.filter((e) => filled(e.title))
+
   return (
     <>
       <Seo path="/tentang" type="profile" />
       <PageHero crumbs={[{ label: "Studio" }]} title={studio.title} />
 
-      <Section className="pt-4 md:pt-6">
-        <div className="grid items-start gap-12 md:grid-cols-[1fr_1.4fr]">
-          <Reveal className="mx-auto w-full max-w-sm">
-            {studio.photo ? (
-              <img src={imageUrl(studio.photo)} alt={SITE.owner} width={800} height={1000} className="aspect-[4/5] w-full rounded-2xl border object-cover shadow-lg" />
-            ) : (
-              <div className="grid aspect-[4/5] w-full place-items-center rounded-2xl border bg-[linear-gradient(160deg,color-mix(in_oklch,var(--brand)_20%,var(--muted)),var(--muted))] text-muted-foreground">
-                <span className="flex flex-col items-center gap-3 p-6 text-center text-sm">
-                  <UserRound className="size-12" />
-                  <TodoHint>Pasang foto studio atau founder lewat Admin › Studio</TodoHint>
-                </span>
-              </div>
-            )}
-          </Reveal>
-          <Reveal delay={0.1} className="space-y-4 text-lg leading-relaxed">
-            <p>{studio.intro}</p>
-            {studio.story.map((s, i) => (
+      <Section className="pt-2 md:pt-4">
+        <div className={studio.photo ? "grid items-start gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16" : "max-w-3xl"}>
+          {studio.photo && (
+            <img src={imageUrl(studio.photo)} alt={SITE.owner} width={800} height={1000} fetchPriority="high" className="pixel-cut aspect-[4/5] w-full max-w-sm object-cover" />
+          )}
+          <div className="space-y-4 text-lg leading-relaxed">
+            {!studio.photo && <TodoHint>Pasang foto lewat Admin › Studio</TodoHint>}
+            <p className="text-xl leading-relaxed md:text-2xl md:leading-relaxed">{studio.intro}</p>
+            {story.map((s, i) => (
               <p key={i} className="text-muted-foreground">
                 <Text>{s}</Text>
               </p>
             ))}
-            <div className="flex flex-wrap gap-2 pt-2">
-              {studio.stack.map((t) => (
-                <Badge key={t} variant="outline" className="px-3 py-1">
-                  {t}
-                </Badge>
-              ))}
-            </div>
-            <div className="flex gap-3 pt-3">
-              <Button asChild size="lg">
-                <Link to="/kontak">Ajak kolaborasi</Link>
+            <p className="text-muted-foreground">Yang biasa dipakai: {studio.stack.join(", ")}.</p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Button asChild size="lg" className="bg-brand text-brand-foreground hover:bg-brand/85">
+                <Link to="/kontak">Hubungi Andrean</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/proyek">Lihat showcase game</Link>
+                <Link to="/proyek">Lihat game kami</Link>
               </Button>
             </div>
-          </Reveal>
+          </div>
         </div>
       </Section>
 
       <Section alt>
-        <SectionHead eyebrow="Prinsip Studio" title="Cara kami membangun game." />
-        <Stagger className="grid gap-4 md:grid-cols-3">
+        <SectionHead title="Cara kami bekerja" />
+        <dl className="divide-y border-y">
           {studio.values.map((v) => (
-            <StaggerItem key={v.title}>
-              <Card className="h-full">
-                <CardContent className="space-y-2">
-                  <h3 className="font-heading font-semibold">{v.title}</h3>
-                  <p className="text-sm text-muted-foreground">{v.text}</p>
-                </CardContent>
-              </Card>
-            </StaggerItem>
+            <div key={v.title} className="grid gap-1 py-6 md:grid-cols-[1fr_2fr] md:gap-12">
+              <dt className="text-lg font-bold">{v.title}</dt>
+              <dd className="max-w-prose text-muted-foreground">{v.text}</dd>
+            </div>
           ))}
-        </Stagger>
+        </dl>
       </Section>
 
-      <Section>
-        <SectionHead eyebrow="Perjalanan" title="Jejak langkah studio." />
-        <ol className="relative space-y-8 border-l pl-6">
-          {studio.experience.map((e, i) => (
-            <Reveal as="li" key={i} className="relative">
-              <span className="absolute top-1.5 -left-[31px] size-3 rounded-full bg-brand ring-4 ring-background" />
-              <div className="text-sm text-muted-foreground">
-                <Text>{e.period}</Text>
-              </div>
-              <h3 className="font-heading font-semibold">
-                <Text>{e.title}</Text>
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                <Text>{e.text}</Text>
-              </p>
-            </Reveal>
-          ))}
-        </ol>
-      </Section>
+      {experience.length > 0 && (
+        <Section>
+          <SectionHead title="Perjalanan" />
+          <ol className="space-y-8">
+            {experience.map((e, i) => (
+              <li key={i} className="grid gap-1 md:grid-cols-[1fr_2fr] md:gap-12">
+                <div className="text-muted-foreground">
+                  <Text>{e.period}</Text>
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold">
+                    <Text>{e.title}</Text>
+                  </h3>
+                  <p className="max-w-prose text-muted-foreground">
+                    <Text>{e.text}</Text>
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
 
-      <CtaBlock title="Mari ngobrol soal ide game Anda." text="Diskusi awal seputar konsep, engine, maupun peluang kolaborasi tanpa komitmen." />
+      <CtaBlock title="Mau ngobrol dulu?" text="Konsultasi pertama gratis, 45 menit, dan tidak mengikat." />
     </>
   )
 }

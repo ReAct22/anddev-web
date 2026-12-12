@@ -1,33 +1,23 @@
 import { cn } from "@/lib/utils"
 
-/** Logo AndDev Game Studio: ikon D-pad / diamond play + inisial A. TODO: ganti dengan logo final bila sudah ada. */
+/** Logo resmi AndDev: kotak berisi huruf A dan D ungu. Kotaknya mengikuti warna teks agar terbaca di kedua tema. */
 export function LogoMark({ className }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className={cn("size-7", className)}>
-      <defs>
-        <linearGradient id="ad-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="oklch(0.541 0.247 293)" />
-          <stop offset="1" stopColor="oklch(0.715 0.143 215)" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="8" fill="url(#ad-g)" />
-      {/* Aksen D-pad kiri & tombol aksi kanan */}
-      <path d="M8.5 13.5v5M6 16h5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="23.5" cy="14" r="1.2" fill="#fff" />
-      <circle cx="25.5" cy="16" r="1.2" fill="#fff" />
-      <circle cx="23.5" cy="18" r="1.2" fill="#fff" />
-      <circle cx="21.5" cy="16" r="1.2" fill="#fff" />
-      {/* Huruf A di tengah */}
-      <path d="m13 21.5 3-11 3 11M14.2 18h3.6" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 64 64" aria-hidden className={cn("size-8 text-foreground", className)}>
+      <rect width="64" height="64" rx="14" fill="currentColor" />
+      <path className="fill-background" d="M10.31 43h5.74l1.42-4.64h7.26L26.21 43h5.8l-7.5-21.83h-6.92ZM18.68 34.4l.3-.94c.71-2.47 1.36-5.23 2.02-8.17.7 2.93 1.42 5.68 2.18 8.17l.3.94Z" />
+      <path className="fill-[#a78bfa] dark:fill-[#7c3aed]" d="M42.43 43c6.64 0 10.74-4.1 10.74-10.91s-4.1-10.92-10.74-10.92H34.4V43Zm-2.86-4.42V25.6h2.57c3.82 0 5.86 1.75 5.86 6.49 0 4.73-2.04 6.49-5.79 6.49Z" />
     </svg>
   )
 }
 
 export function Logo({ className }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-heading text-lg font-bold tracking-tight", className)}>
+    <span className={cn("inline-flex items-center gap-2.5 text-lg font-bold tracking-tight", className)}>
       <LogoMark />
-      And<span className="-ml-2 text-brand">Dev</span>
+      <span>
+        And<span className="text-brand">Dev</span>
+      </span>
     </span>
   )
 }

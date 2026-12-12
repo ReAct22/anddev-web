@@ -1,9 +1,8 @@
 import { Link } from "react-router"
 import { Package } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { PageHero, Section, Seo, Stagger, StaggerItem } from "@/components/site/primitives"
+import { PageHero, Section, Seo } from "@/components/site/primitives"
 import { CheckList, CtaBlock } from "@/components/site/blocks"
 import { WaButton } from "@/components/site/chrome"
 import { useFetch } from "@/hooks/use-fetch"
@@ -31,58 +30,53 @@ function parseDescription(text = "") {
   return blocks
 }
 
-function ProductCard({ p, hasCaseStudy }) {
+function Product({ p, hasCaseStudy }) {
   return (
-    <Card className="h-full overflow-hidden pt-0">
+    <article className="grid gap-6 border-t py-10 md:grid-cols-2 md:gap-12 md:py-14">
       {p.image_url ? (
-        <img src={imageUrl(p.image_url)} alt={p.name} loading="lazy" className="aspect-video w-full border-b object-cover" />
+        <img src={imageUrl(p.image_url)} alt={p.name} width={1280} height={720} loading="lazy" decoding="async" className="pixel-cut aspect-video w-full self-start object-cover object-top" />
       ) : (
-        <div className="grid aspect-video w-full place-items-center border-b bg-muted/60 text-muted-foreground">
-          <Package className="size-10" />
+        <div className="grid pixel-cut aspect-video w-full place-items-center bg-muted text-muted-foreground">
+          <Package aria-hidden className="size-10" />
         </div>
       )}
-      <CardContent className="flex h-full flex-col gap-5">
+      <div className="flex flex-col gap-5">
         <div>
-          <h2 className="font-heading text-2xl font-bold">{p.name}</h2>
+          <h2 className="font-display text-2xl md:text-3xl">{p.name}</h2>
           {p.summary && <p className="mt-1 text-muted-foreground">{p.summary}</p>}
         </div>
         {parseDescription(p.description).map((b, i) =>
           b.type === "list" ? (
             <CheckList key={i} items={b.items} />
           ) : (
-            <p key={i} className="text-sm text-muted-foreground">
+            <p key={i} className="max-w-prose">
               {b.text}
             </p>
           ),
         )}
-        <div className="rounded-lg bg-muted/60 p-4 text-sm">
-          <span className="text-muted-foreground">Harga: </span>
-          <span className="font-medium">{p.price > 0 ? `mulai ${formatRupiah(p.price)}` : "hubungi kami untuk penawaran"}</span>
-        </div>
-        <div className="mt-auto flex flex-wrap gap-3">
+        {p.price > 0 && <p className="text-lg font-bold">Mulai {formatRupiah(p.price)}</p>}
+        <div className="flex flex-wrap gap-3">
           <WaButton size="default" text={`Halo Andrean, saya tertarik dengan ${p.name}.`}>
             Tanya {p.name}
           </WaButton>
           {hasCaseStudy && (
             <Button asChild variant="ghost">
-              <Link to={`/proyek/${p.slug}`}>Studi kasus</Link>
+              <Link to={`/proyek/${p.slug}`}>Baca proses pembuatannya</Link>
             </Button>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   )
 }
 
 function Notice({ title, text, children }) {
   return (
-    <Card>
-      <CardContent className="py-10 text-center">
-        <h2 className="font-heading text-xl font-semibold">{title}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{text}</p>
-        <div className="mt-5 flex flex-wrap justify-center gap-3">{children}</div>
-      </CardContent>
-    </Card>
+    <div className="border-y py-10">
+      <h2 className="text-xl font-bold">{title}</h2>
+      <p className="mt-2 text-muted-foreground">{text}</p>
+      <div className="mt-5 flex flex-wrap gap-3">{children}</div>
+    </div>
   )
 }
 
@@ -96,38 +90,34 @@ export default function Products() {
   return (
     <>
       <Seo path="/produk" />
-      <PageHero crumbs={[{ label: "Rilis & Aset" }]} title="Game rilis, template & aset siap pakai.">
-        Mainkan karya studio kami atau gunakan template mekanik dan aset game yang sudah teruji untuk mempercepat produksi Anda.
+      <PageHero crumbs={[{ label: "Rilis & aset" }]} title="Rilis dan aset">
+        Game yang sudah rilis, juga template dan aset yang bisa Anda pakai.
       </PageHero>
       <Section className="pt-4 md:pt-6">
         {loading && !products ? (
-          <div className="grid gap-6 lg:grid-cols-2" aria-busy="true">
-            {[0, 1].map((i) => (
-              <Skeleton key={i} className="h-[28rem] rounded-xl" />
-            ))}
+          <div className="grid gap-6 md:grid-cols-2 md:gap-12" aria-busy="true">
+            <p className="sr-only" role="status">
+              Memuat katalog
+            </p>
+            <Skeleton className="aspect-video rounded-none" />
+            <Skeleton className="h-48 rounded-none" />
           </div>
         ) : error ? (
-          <Notice title="Katalog belum bisa dimuat" text={error.message}>
+          <Notice title="Katalog gagal dimuat" text={error.message}>
             <Button variant="outline" onClick={reload}>
-              Coba lagi
+              Muat ulang
             </Button>
-            <WaButton size="default" text="Halo Andrean, saya mau tanya soal game atau aset AndDev Studio." />
+            <WaButton size="default" text="Halo Andrean, saya mau tanya soal game atau aset AndDev." />
           </Notice>
         ) : !products?.length ? (
-          <Notice title="Katalog sedang disiapkan" text="Game rilis, template mekanik, dan aset siap pakai akan segera tampil di sini. Sementara itu, tanyakan langsung kebutuhan Anda.">
-            <WaButton size="default" text="Halo Andrean, saya mau tanya soal game atau aset AndDev Studio." />
+          <Notice title="Belum ada rilis di katalog ini" text="Kalau mencari sesuatu yang spesifik, tanyakan langsung lewat WhatsApp.">
+            <WaButton size="default" text="Halo Andrean, saya mau tanya soal game atau aset AndDev." />
           </Notice>
         ) : (
-          <Stagger className="grid gap-6 lg:grid-cols-2">
-            {products.map((p) => (
-              <StaggerItem key={p.id}>
-                <ProductCard p={p} hasCaseStudy={caseStudySlugs.has(p.slug)} />
-              </StaggerItem>
-            ))}
-          </Stagger>
+          products.map((p) => <Product key={p.id} p={p} hasCaseStudy={caseStudySlugs.has(p.slug)} />)
         )}
       </Section>
-      <CtaBlock title="Butuh kustomisasi game atau aset?" text="Template dan sistem gameplay dapat disesuaikan dengan branding, mekanik, dan target platform Anda." />
+      <CtaBlock title="Butuh versi yang disesuaikan?" text="Ceritakan apa yang perlu diubah, kami hitung waktu dan biayanya." />
     </>
   )
 }

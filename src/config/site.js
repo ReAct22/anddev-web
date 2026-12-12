@@ -6,9 +6,9 @@ const env = import.meta.env
 export const SITE = {
   name: "AndDev",
   owner: "Andrean Ahmad Fauzi",
-  tagline: "Indie Game Studio",
+  tagline: "Studio Game, Website & Sistem Informasi",
   description:
-    "AndDev Game Studio oleh Andrean Ahmad Fauzi: membangun game orisinal untuk PC, Mobile, dan Web, serta jasa pembuatan game custom, gamifikasi, dan kolaborasi studio.",
+    "AndDev, usaha Andrean Ahmad Fauzi: pembuat game The Fantasy, sekaligus jasa website, sistem informasi custom, integrasi API, dan game pesanan.",
   // URL produksi tanpa garis miring di akhir. Dipakai untuk canonical, Open Graph, dan sitemap.
   url: (env.VITE_SITE_URL || "https://and-dev.my.id").replace(/\/$/, ""),
   // Nomor WhatsApp format internasional tanpa + (contoh 6281234567890)
@@ -40,7 +40,11 @@ export const isPlaceholder = (v) => typeof v === "string" && (v.startsWith("TODO
 
 // Server kantor AndDev (penerima salinan form kontak & halaman booking konsultasi). Hanya URL publik.
 export const KANTOR_URL = (env.VITE_KANTOR_URL || "https://kantor-ai-anddev-production.up.railway.app").replace(/\/$/, "")
-export const konsultasiLink = () => `${KANTOR_URL}/konsultasi`
+// Halaman booking hanya dipakai bila server kantor hidup: isi VITE_KONSULTASI_AKTIF=true.
+// Selain itu tombol konsultasi membuka WhatsApp, supaya pengunjung tidak mendarat di halaman 404.
+export const BOOKING_AKTIF = env.VITE_KONSULTASI_AKTIF === "true"
+export const konsultasiLink = () =>
+  BOOKING_AKTIF ? `${KANTOR_URL}/konsultasi` : waLink("Halo Andrean, saya mau jadwalkan konsultasi gratis. Kebutuhan saya: ")
 
 /** Salinan form kontak ke kantor AndDev agar tim CS tetap menindaklanjuti walau pesan WA/email batal dikirim. Tidak ditunggu. */
 export function kirimKeKantor(values) {
@@ -51,10 +55,10 @@ export function kirimKeKantor(values) {
   }
 }
 
-export function waLink(text = "Halo Andrean, saya tertarik dengan AndDev Game Studio.") {
+export function waLink(text = "Halo Andrean, saya mau tanya soal AndDev.") {
   return `https://wa.me/${SITE.wa}?text=${encodeURIComponent(text)}`
 }
 
-export function mailLink(subject = "Konsultasi Game Dev - AndDev Studio", body = "") {
+export function mailLink(subject = "Konsultasi - AndDev", body = "") {
   return `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }

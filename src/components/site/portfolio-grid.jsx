@@ -1,51 +1,51 @@
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Stagger, StaggerItem } from "@/components/site/primitives"
 import { ProjectCard } from "@/components/site/blocks"
 import { WaButton } from "@/components/site/chrome"
 import { usePortfolios } from "@/hooks/use-portfolios"
 
-/** Grid studi kasus dari API (GET /public/portfolios). Dipakai juga di Beranda. */
-export function PortfolioGrid({ hideWhenEmpty = false }) {
+/** Daftar proyek dari API (GET /public/portfolios). Satu proyek tampil lebar, dua atau lebih memakai dua kolom. */
+export function PortfolioGrid() {
   const { portfolios, loading, error, reload } = usePortfolios()
 
   if (loading && !portfolios.length)
     return (
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-80 rounded-xl" />
-        ))}
+      <div aria-busy="true">
+        <p className="sr-only" role="status">
+          Memuat daftar proyek
+        </p>
+        <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr] lg:items-center lg:gap-10">
+          <Skeleton className="aspect-video rounded-none" />
+          <Skeleton className="h-40 rounded-none" />
+        </div>
       </div>
     )
   if (error)
-    return hideWhenEmpty ? null : (
-      <Card>
-        <CardContent className="py-10 text-center text-sm">
-          <p className="text-muted-foreground">{error.message}</p>
-          <Button variant="outline" className="mt-4" onClick={reload}>
-            Coba lagi
-          </Button>
-        </CardContent>
-      </Card>
+    return (
+      <div role="alert" className="border-y py-10">
+        <p className="font-semibold">Daftar proyek gagal dimuat.</p>
+        <p className="mt-1 text-muted-foreground">{error.message}</p>
+        <Button variant="outline" className="mt-4" onClick={reload}>
+          Muat ulang
+        </Button>
+      </div>
     )
   if (!portfolios.length)
-    return hideWhenEmpty ? null : (
-      <Card>
-        <CardContent className="py-10 text-center">
-          <p className="font-heading text-lg font-semibold">Showcase game sedang disiapkan</p>
-          <p className="mt-2 text-sm text-muted-foreground">Sementara itu, tanyakan langsung demo playable atau proyek game yang pernah kami bangun.</p>
-          <WaButton size="default" className="mt-5" text="Halo Andrean, boleh lihat demo atau showcase game AndDev Studio?" />
-        </CardContent>
-      </Card>
+    return (
+      <div className="border-y py-10">
+        <p className="font-semibold">Belum ada proyek yang ditayangkan di sini.</p>
+        <p className="mt-1 text-muted-foreground">Contoh pekerjaan bisa kami kirim lewat WhatsApp.</p>
+        <WaButton className="mt-4" text="Halo Andrean, boleh lihat contoh pekerjaan AndDev?">
+          Minta contoh pekerjaan
+        </WaButton>
+      </div>
     )
+  const single = portfolios.length === 1
   return (
-    <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className={single ? undefined : "grid gap-x-8 gap-y-14 md:grid-cols-2"}>
       {portfolios.map((p) => (
-        <StaggerItem key={p.slug}>
-          <ProjectCard project={p} />
-        </StaggerItem>
+        <ProjectCard key={p.slug} project={p} wide={single} />
       ))}
-    </Stagger>
+    </div>
   )
 }
