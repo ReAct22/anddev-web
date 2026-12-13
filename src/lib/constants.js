@@ -35,6 +35,14 @@ export const PRODUCT_STATUS = {
   published: { label: "Tayang", tone: "success" },
 }
 
+// Status landing page dihitung dari is_published dan has_unpublished_changes, bukan enum di API
+export const LANDING_STATUS = {
+  draft: { label: "Draf", tone: "muted" },
+  published: { label: "Tayang", tone: "success" },
+  changed: { label: "Ada perubahan belum tayang", tone: "warning" },
+}
+export const landingStatus = (p) => (!p.is_published ? "draft" : p.has_unpublished_changes ? "changed" : "published")
+
 export const CLIENT_SOURCES = [
   { value: "website", label: "Form website" },
   { value: "whatsapp", label: "WhatsApp" },

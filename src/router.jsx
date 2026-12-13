@@ -38,6 +38,9 @@ const PortfolioForm = lazy(() => import("@/pages/admin/PortfolioForm"))
 const AdminStudio = lazy(() => import("@/pages/admin/Studio"))
 const AdminPlanner = lazy(() => import("@/pages/admin/Planner"))
 const AdminGameSites = lazy(() => import("@/pages/admin/GameSites"))
+const LandingPages = lazy(() => import("@/pages/admin/LandingPages"))
+const LandingEditor = lazy(() => import("@/pages/admin/LandingEditor"))
+const LandingPage = lazy(() => import("@/pages/LandingPage"))
 
 const Fallback = () => <div className="min-h-[60svh]" aria-busy="true" />
 const s = (el) => <Suspense fallback={<Fallback />}>{el}</Suspense>
@@ -59,6 +62,9 @@ export const router = createBrowserRouter([
       { path: "*", element: <NotFound /> },
     ],
   },
+  // Landing page dari builder: tanpa navbar dan footer situs
+  { path: "p/:slug", element: s(<LandingPage />), errorElement: <RouteError /> },
+  { path: "p/preview/:token", element: s(<LandingPage />), errorElement: <RouteError /> },
   { path: "portal/:token", element: s(<Portal />), errorElement: <RouteError /> },
   {
     path: "admin",
@@ -66,6 +72,15 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { path: "login", element: s(<Login />) },
+      // Editor memakai seluruh layar, jadi di luar AdminLayout
+      {
+        path: "pages/:id",
+        element: s(
+          <RequireAuth>
+            <LandingEditor />
+          </RequireAuth>,
+        ),
+      },
       {
         element: s(
           <RequireAuth>
@@ -95,6 +110,7 @@ export const router = createBrowserRouter([
           { path: "studio", element: s(<AdminStudio />) },
           { path: "planner", element: s(<AdminPlanner />) },
           { path: "landing-pages", element: s(<AdminGameSites />) },
+          { path: "pages", element: s(<LandingPages />) },
           { path: "settings", element: s(<Settings />) },
         ],
       },

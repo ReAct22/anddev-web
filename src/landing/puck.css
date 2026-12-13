@@ -1,0 +1,39 @@
+/* Samakan warna dan huruf editor Puck dengan panel admin, termasuk tema gelap */
+:root {
+  --puck-font-family: "Archivo Variable", system-ui, sans-serif;
+  --puck-color-surface: var(--card);
+  --puck-color-surface-muted: var(--muted);
+  --puck-color-surface-subtle: var(--background);
+  --puck-color-border: var(--border);
+  --puck-color-border-muted: var(--border);
+  --puck-color-border-hover: var(--muted-foreground);
+  --puck-color-text: var(--foreground);
+  --puck-color-text-secondary: var(--muted-foreground);
+  --puck-color-text-muted: var(--muted-foreground);
+  --puck-color-text-subtle: var(--muted-foreground);
+  --puck-color-interactive: var(--brand);
+  --puck-color-interactive-hover: var(--brand);
+  --puck-color-interactive-active: var(--brand);
+  --puck-color-interactive-subtle: var(--muted);
+  --puck-color-interactive-soft: var(--muted);
+  --puck-color-interactive-soft-hover: var(--muted);
+  --puck-color-interactive-neutral-hover: var(--muted);
+  --puck-color-focus-ring: var(--brand);
+  --puck-color-selection-border: var(--brand);
+  --puck-color-line-placeholder: var(--brand);
+  --puck-color-highlight: var(--brand);
+}
+/* Judul kelompok blok ditulis biasa, bukan huruf besar semua (DESIGN.md, Huruf) */
+[class*="ComponentList-title"] {
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Notifikasi turun ke bawah bilah atas supaya tidak menutupi tombol Preview dan Tayangkan */
+body:has(.editor-halaman) [data-sonner-toaster][data-y-position="top"] {
+  top: 5rem;
+}
+@media (min-width: 64rem) {
+  body:has(.editor-halaman) [data-sonner-toaster][data-x-position="right"] {
+    right: 20rem;
+  }
+}

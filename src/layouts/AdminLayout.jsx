@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router"
-import { LayoutDashboard, Inbox, Package, BriefcaseBusiness, Gamepad2, Kanban, Globe, Users, FolderKanban, Receipt, Settings, LogOut, ExternalLink, ChevronsUpDown } from "lucide-react"
+import { LayoutDashboard, Inbox, Package, BriefcaseBusiness, Gamepad2, Kanban, Globe, Users, FolderKanban, Receipt, Settings, LogOut, ExternalLink, ChevronsUpDown, LayoutTemplate } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -56,6 +56,7 @@ const GROUPS = [
   {
     label: "Situs",
     items: [
+      { to: "/admin/pages", label: "Landing Page Builder", icon: LayoutTemplate },
       { to: "/admin/studio", label: "Studio", icon: Gamepad2 },
       { to: "/admin/settings", label: "Pengaturan", icon: Settings },
     ],

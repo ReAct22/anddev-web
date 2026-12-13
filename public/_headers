@@ -17,3 +17,6 @@
 
 /portal/*
   X-Robots-Tag: noindex, nofollow
+
+/p/preview/*
+  X-Robots-Tag: noindex, nofollow

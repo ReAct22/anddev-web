@@ -12,6 +12,7 @@ const PORTFOLIO_FIELDS = ["title", "slug", "headline", "summary", "type", "role"
 const STUDIO_FIELDS = ["title", "intro", "story", "photo", "stack", "values", "experience"]
 const PLANNER_BOARD_FIELDS = ["name", "description", "status", "sort_order"]
 const PLANNER_TASK_FIELDS = ["board_id", "title", "description", "status", "priority", "category", "due_date", "position"]
+const LANDING_FIELDS = ["name", "slug", "service"]
 const SETTING_GROUPS = ["profile", "business", "invoice", "notifications"]
 
 // ---------- Auth (Laravel Sanctum token) ----------
@@ -43,6 +44,11 @@ export const publicService = {
   portfolios: (params = { per_page: 100 }) => api.get("/public/portfolios", params, { auth: false }),
   portfolio: (slug) => api.get(`/public/portfolios/${encodeURIComponent(slug)}`, null, { auth: false }),
   studio: () => api.get("/public/studio", null, { auth: false }),
+  // Landing page dari builder: versi tayang lewat slug, draf lewat token preview
+  landingPage: (slug) => api.get(`/public/landing-pages/${encodeURIComponent(slug)}`, null, { auth: false }),
+  landingPreview: (token) => api.get(`/public/landing-previews/${encodeURIComponent(token)}`, null, { auth: false }),
+  submitLead: (slug, values) =>
+    api.post(`/public/landing-pages/${encodeURIComponent(slug)}/leads`, pick(values, ["name", "contact", "message", "company_website"]), { auth: false }),
 }
 
 // ---------- Dashboard ----------
@@ -126,7 +132,7 @@ export const IMAGE_MAX_BYTES = 5 * 1024 * 1024
 export const mediaService = {
   /**
    * @param {File} file
-   * @param {"products"|"portfolios"} folder
+   * @param {"products"|"portfolios"|"studio"|"landing-pages"} folder
    * @param {{ onProgress?: (percent: number) => void }} [opts]
    * @returns {Promise<string>} secure_url, disimpan sebagai image_url
    */
@@ -186,6 +192,20 @@ export const plannerService = {
   updateTask: (id, values) => api.put(`/admin/planner/tasks/${id}`, pick(values, PLANNER_TASK_FIELDS)),
   moveTask: (id, { status, position }) => api.patch(`/admin/planner/tasks/${id}/move`, { status, ...(position !== undefined ? { position } : {}) }),
   deleteTask: (id) => api.delete(`/admin/planner/tasks/${id}`),
+}
+
+// ---------- Landing Page Builder ----------
+// `draft` dikirim sebagai teks JSON (README-API.md §15): middleware Laravel mengubah "" di dalam objek menjadi null.
+const toLandingPayload = (values) => ({ ...pick(values, LANDING_FIELDS), ...(values.draft ? { draft: JSON.stringify(values.draft) } : {}) })
+
+export const landingPageService = {
+  list: (params) => api.get("/admin/landing-pages", params),
+  get: (id) => api.get(`/admin/landing-pages/${id}`),
+  create: (values) => api.post("/admin/landing-pages", toLandingPayload(values)),
+  update: (id, values) => api.patch(`/admin/landing-pages/${id}`, toLandingPayload(values)),
+  publish: (id) => api.post(`/admin/landing-pages/${id}/publish`),
+  unpublish: (id) => api.delete(`/admin/landing-pages/${id}/publish`),
+  remove: (id) => api.delete(`/admin/landing-pages/${id}`),
 }
 
 // ---------- Landing Page Game (Upload ZIP / HTML) ----------

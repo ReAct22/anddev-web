@@ -1,7 +1,7 @@
 // Analytics ringan. Aktif hanya di build produksi dan bila variabelnya diisi di .env.
 //   VITE_PLAUSIBLE_DOMAIN=anddev.id      -> Plausible (tanpa cookie, disarankan)
 //   VITE_GA_ID=G-XXXXXXX                  -> Google Analytics 4
-// Halaman /admin dan /portal tidak dilacak.
+// Halaman /admin, /portal, dan preview landing page tidak dilacak.
 
 const env = import.meta.env
 
@@ -15,7 +15,7 @@ function addScript(src, attrs = {}) {
 
 export function initAnalytics() {
   if (!env.PROD) return
-  if (/^\/(admin|portal)/.test(location.pathname)) return
+  if (/^\/(admin|portal|p\/preview)/.test(location.pathname)) return
 
   if (env.VITE_PLAUSIBLE_DOMAIN) {
     addScript("https://plausible.io/js/script.js", { "data-domain": env.VITE_PLAUSIBLE_DOMAIN })

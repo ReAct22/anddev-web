@@ -23,10 +23,11 @@ Frontend memakai API ini lewat `src/services/index.js`. `VITE_API_URL` wajib dii
 12. [Invoice](#12-invoice)
 13. [Produk](#13-produk)
 14. [Portofolio (studi kasus)](#14-portofolio-studi-kasus)
-15. [Pengaturan](#15-pengaturan)
-16. [Rate limit](#16-rate-limit)
-17. [Catatan perilaku API](#17-catatan-perilaku-api)
-18. [Checklist uji dari UI](#18-checklist-uji-dari-ui)
+15. [Landing page](#15-landing-page)
+16. [Pengaturan](#16-pengaturan)
+17. [Rate limit](#17-rate-limit)
+18. [Catatan perilaku API](#18-catatan-perilaku-api)
+19. [Checklist uji dari UI](#19-checklist-uji-dari-ui)
 
 ---
 
@@ -169,6 +170,9 @@ Semua path di bawah `/api/v1`.
 | GET              | `/public/products`                    | -     | `publicService.products`                  |
 | GET              | `/public/portfolios`                  | -     | `publicService.portfolios`, prerender     |
 | GET              | `/public/portfolios/{slug}`           | -     | `publicService.portfolio`                 |
+| GET              | `/public/landing-pages/{slug}`        | -     | `publicService.landingPage`               |
+| GET              | `/public/landing-previews/{token}`    | -     | `publicService.landingPreview`            |
+| POST             | `/public/landing-pages/{slug}/leads`  | -     | `publicService.submitLead`                |
 | GET              | `/files/{id}/download?signature=…`    | signed| URL `files[].url` (jangan disusun sendiri) |
 | GET              | `/admin/dashboard`                    | ✓     | `dashboardService.stats`                  |
 | GET              | `/admin/inquiries`                    | ✓     | `inquiryService.list`                     |
@@ -187,6 +191,9 @@ Semua path di bawah `/api/v1`.
 | GET/PUT/DELETE   | `/admin/products/{id}`                | ✓     | `productService.get/update/remove`        |
 | GET/POST         | `/admin/portfolios`                   | ✓     | `portfolioService.list/create`            |
 | GET/PUT/DELETE   | `/admin/portfolios/{id}`              | ✓     | `portfolioService.get/update/remove`      |
+| GET/POST         | `/admin/landing-pages`                | ✓     | `landingPageService.list/create`          |
+| GET/PUT/DELETE   | `/admin/landing-pages/{id}`           | ✓     | `landingPageService.get/update/remove`    |
+| POST/DELETE      | `/admin/landing-pages/{id}/publish`   | ✓     | `landingPageService.publish/unpublish`    |
 | POST             | `/admin/media/signature`              | ✓     | `mediaService.uploadImage` (Cloudinary)   |
 | GET/PUT          | `/admin/settings`                     | ✓     | `settingService.get/update`               |
 
@@ -372,7 +379,7 @@ Sort: `created_at`, `updated_at`, `name`, `status`, `service`.
 }
 ```
 
-`package` = `""` bila tidak dipilih. `channel` bisa `null` untuk inquiry lama.
+`landing_page` = `{ "id", "name" }` bila pesan datang dari form landing page (§15), selain itu `null`. `package` = `""` bila tidak dipilih. `channel` bisa `null` untuk inquiry lama.
 
 ### GET `/admin/inquiries/{id}` → `{ "data": InquiryResource }`
 
@@ -783,7 +790,7 @@ File **tidak lewat API**. Browser admin mengunggah langsung ke Cloudinary; API h
 
 #### POST `/admin/media/signature`
 
-Body: `{ "folder": "products" }` atau `{ "folder": "portfolios" }`.
+Body: `{ "folder": "products" }`. Folder yang diterima: `products`, `portfolios`, `studio`, `landing-pages`.
 
 ```json
 {
@@ -832,7 +839,69 @@ studi kasus), thumbnail admin `w_160,h_100,c_fill`, dan Open Graph `w_1200,h_630
 
 ---
 
-## 15. Pengaturan
+## 15. Landing page
+
+Halaman satu layar yang disusun dengan blok di Admin › Landing Page Builder. Pesan dari formnya masuk ke Pesan Masuk
+(inquiry). Berbeda dari `/admin/game-sites` (unggah ZIP/HTML game).
+
+Dua versi isi disimpan terpisah: `draft` (yang sedang disusun) dan versi tayang. Pengunjung hanya melihat versi tayang,
+jadi simpan otomatis di editor tidak mengubah halaman yang sedang dilihat orang sampai ditayangkan lagi.
+
+### GET `/admin/landing-pages`
+
+Urut dari yang terakhir diubah, dengan paginasi (`page`, `per_page`). Tiap item ditambah `inquiries_count`.
+
+```json
+{
+  "id": 1,
+  "name": "Jasa website",
+  "slug": "jasa-website",
+  "service": "website",
+  "draft": { "root": { "props": {} }, "content": [], "zones": {} },
+  "is_published": true,
+  "has_unpublished_changes": false,
+  "preview_token": "…40 karakter…",
+  "inquiries_count": 3,
+  "published_at": "2026-12-13T09:00:00+07:00",
+  "created_at": "…",
+  "updated_at": "…"
+}
+```
+
+### GET `/admin/landing-pages/{id}` → `{ "data": … }` (tanpa `inquiries_count`)
+
+### POST `/admin/landing-pages` (201) · PUT/PATCH `/admin/landing-pages/{id}` (200, boleh sebagian field)
+
+| Field     | Aturan                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------- |
+| `name`    | wajib, 2 sampai 100 karakter                                                                    |
+| `slug`    | opsional, huruf kecil/angka/tanda hubung, maks 80, unik. Kosong saat membuat = dari `name`      |
+| `service` | wajib, enum layanan. Dicatat pada setiap pesan dari halaman ini                                 |
+| `draft`   | wajib, **teks JSON** (`JSON.stringify(data)`), maks 500 KB, punya `root` (objek) dan `content` (array) |
+
+`draft` dikirim sebagai teks karena middleware Laravel mengubah `""` menjadi `null` di dalam objek. Respons tetap berupa objek.
+
+### POST `/admin/landing-pages/{id}/publish` · DELETE `/admin/landing-pages/{id}/publish`
+
+POST menyalin `draft` ke versi tayang. DELETE menarik halaman dari publik. Keduanya 200 dengan data halaman.
+
+### DELETE `/admin/landing-pages/{id}` → 204 (hapus permanen)
+
+Pesan yang sudah masuk tetap ada, hanya `landing_page`-nya menjadi `null`.
+
+### GET `/public/landing-pages/{slug}` · GET `/public/landing-previews/{token}` (tanpa login)
+
+`{ "data": { "name": "…", "slug": "…", "content": { …data editor… } } }`. Yang pertama hanya untuk halaman tayang (selain
+itu 404), yang kedua selalu menampilkan draf terbaru.
+
+### POST `/public/landing-pages/{slug}/leads` (tanpa login, 201)
+
+Body `name`, `contact`, `message` (opsional, maks 2000), `company_website` (honeypot). Aturan `name`/`contact`, bentuk
+respons, notifikasi, dan rate limit sama dengan `POST /public/inquiries`. Halaman yang tidak tayang → 404.
+
+---
+
+## 16. Pengaturan
 
 ### GET `/admin/settings`
 
@@ -869,7 +938,7 @@ Kunci error memakai titik, mis. `errors["business.whatsapp"]`.
 
 ---
 
-## 16. Rate limit
+## 17. Rate limit
 
 | Endpoint                  | Batas                         | Kunci        |
 | ------------------------- | ----------------------------- | ------------ |
@@ -878,13 +947,16 @@ Kunci error memakai titik, mis. `errors["business.whatsapp"]`.
 | `GET /public/portal/*`    | 30 / menit                    | IP           |
 | `GET /public/products`    | 60 / menit                    | IP           |
 | `GET /public/portfolios*` | 120 / menit                   | IP           |
+| `GET /public/landing-pages/*` | 120 / menit               | IP           |
+| `GET /public/landing-previews/*` | 30 / menit             | IP           |
+| `POST /public/landing-pages/*/leads` | 5 / menit dan 30 / hari | IP        |
 | `GET /files/*/download`   | 60 / menit                    | IP           |
 
 Lewat batas → 429 dengan header `Retry-After` (detik).
 
 ---
 
-## 17. Catatan perilaku API
+## 18. Catatan perilaku API
 
 - **Login non-admin**: ditolak dengan pesan yang sama seperti sandi salah.
 - **Token kedaluwarsa** setelah 7 hari → 401 → frontend otomatis ke login (sudah ditangani `src/lib/api.js`).
@@ -898,7 +970,7 @@ Lewat batas → 429 dengan header `Retry-After` (detik).
 
 ---
 
-## 18. Checklist uji dari UI
+## 19. Checklist uji dari UI
 
 - [ ] Login benar masuk dashboard; salah menampilkan "Email atau kata sandi salah."; logout menghapus sesi
 - [ ] Dashboard: 5 angka + grafik 6 bulan (bulan ini paling kanan) + 5 inquiry terbaru

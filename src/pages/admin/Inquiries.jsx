@@ -52,7 +52,7 @@ export default function Inquiries() {
 
   return (
     <>
-      <PageHeader title="Inquiry" description="Permintaan yang masuk dari form kontak website." />
+      <PageHeader title="Inquiry" description="Permintaan yang masuk dari form kontak website dan landing page." />
       <Card className="gap-0 py-0">
         <div className="flex flex-wrap gap-2 p-4">
           <SearchInput value={params.search} onChange={(search) => set({ search })} placeholder="Cari nama, kontak, pesan…" className="w-full sm:w-72" />
@@ -83,6 +83,7 @@ export default function Inquiries() {
                   <TableCell>
                     {serviceLabel(q.service)}
                     {q.package && <div className="text-xs text-muted-foreground">Paket {q.package}</div>}
+                    {q.landing_page && <div className="text-xs text-muted-foreground">Halaman {q.landing_page.name}</div>}
                   </TableCell>
                   <TableCell className="hidden max-w-xs truncate text-muted-foreground lg:table-cell">{q.message}</TableCell>
                   <TableCell>
@@ -161,6 +162,12 @@ export default function Inquiries() {
                   <dt className="text-muted-foreground">Paket</dt>
                   <dd>{view.package || "-"}</dd>
                 </div>
+                {view.landing_page && (
+                  <div className="col-span-2">
+                    <dt className="text-muted-foreground">Dari landing page</dt>
+                    <dd>{view.landing_page.name}</dd>
+                  </div>
+                )}
               </dl>
               <p className="rounded-lg bg-muted p-3 text-sm whitespace-pre-wrap">{view.message}</p>
               {view.status !== "converted" && (

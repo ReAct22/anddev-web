@@ -12,10 +12,11 @@ import { cn } from "@/lib/utils"
  * Gambar produk/portofolio: unggah langsung ke Cloudinary (signature dari API) atau tempel URL manual.
  * Nilai field = URL gambar (`image_url`).
  *
- * @param {{ value: string, onChange: (v: string) => void, folder: "products"|"portfolios", id?: string,
- *           placeholder?: string, invalid?: boolean, onBusyChange?: (busy: boolean) => void }} props
+ * @param {{ value: string, onChange: (v: string) => void, folder: "products"|"portfolios"|"studio"|"landing-pages", id?: string,
+ *           placeholder?: string, invalid?: boolean, onBusyChange?: (busy: boolean) => void,
+ *           hint?: string, uploadedText?: string }} props
  */
-export function ImageField({ value, onChange, folder, id = "image_url", placeholder = "https://", invalid, onBusyChange }) {
+export function ImageField({ value, onChange, folder, id = "image_url", placeholder = "https://", invalid, onBusyChange, hint = "JPG, PNG, WebP, GIF · maks. 5 MB · rasio 16:9 paling rapi", uploadedText = "Gambar diunggah. Jangan lupa simpan perubahan." }) {
   const input = useRef(null)
   const [progress, setProgress] = useState(null) // null = tidak sedang mengunggah
   const [dragging, setDragging] = useState(false)
@@ -30,7 +31,7 @@ export function ImageField({ value, onChange, folder, id = "image_url", placehol
       const url = await mediaService.uploadImage(file, folder, { onProgress: setProgress })
       setBroken(false)
       onChange(url)
-      toast.success("Gambar diunggah. Jangan lupa simpan perubahan.")
+      toast.success(uploadedText)
     } catch (e) {
       toast.error(e.message)
     } finally {
@@ -64,7 +65,7 @@ export function ImageField({ value, onChange, folder, id = "image_url", placehol
           <div className="flex flex-col items-center gap-2 p-4 text-center text-sm text-muted-foreground">
             <ImageIcon className="size-8" />
             <span>{broken ? "Gambar tidak bisa dimuat dari URL ini." : "Tarik gambar ke sini, atau klik Unggah."}</span>
-            <span className="text-xs">JPG, PNG, WebP, GIF · maks. 5 MB · rasio 16:9 paling rapi</span>
+            <span className="text-xs">{hint}</span>
           </div>
         )}
         {busy && (
