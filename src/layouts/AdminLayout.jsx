@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router"
-import { LayoutDashboard, Inbox, Package, BriefcaseBusiness, Gamepad2, Kanban, Globe, Users, FolderKanban, Receipt, Settings, LogOut, ExternalLink, ChevronsUpDown, LayoutTemplate } from "lucide-react"
+import { LayoutDashboard, Inbox, Package, BriefcaseBusiness, Gamepad2, Kanban, Globe, Users, FolderKanban, Receipt, Settings, LogOut, ExternalLink, ChevronsUpDown, LayoutTemplate, Megaphone, MessagesSquare } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -39,6 +39,7 @@ const GROUPS = [
     label: "Klien",
     items: [
       { to: "/admin/inquiries", label: "Pesan Masuk", icon: Inbox },
+      { to: "/admin/crm", label: "CRM", icon: MessagesSquare },
       { to: "/admin/clients", label: "Klien", icon: Users },
       { to: "/admin/projects", label: "Proyek", icon: FolderKanban },
       { to: "/admin/invoices", label: "Invoice", icon: Receipt },
@@ -57,6 +58,7 @@ const GROUPS = [
     label: "Situs",
     items: [
       { to: "/admin/pages", label: "Landing Page Builder", icon: LayoutTemplate },
+      { to: "/admin/promo", label: "Sosmed & Iklan", icon: Megaphone },
       { to: "/admin/studio", label: "Studio", icon: Gamepad2 },
       { to: "/admin/settings", label: "Pengaturan", icon: Settings },
     ],

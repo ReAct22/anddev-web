@@ -25,9 +25,11 @@ Frontend memakai API ini lewat `src/services/index.js`. `VITE_API_URL` wajib dii
 14. [Portofolio (studi kasus)](#14-portofolio-studi-kasus)
 15. [Landing page](#15-landing-page)
 16. [Pengaturan](#16-pengaturan)
-17. [Rate limit](#17-rate-limit)
-18. [Catatan perilaku API](#18-catatan-perilaku-api)
-19. [Checklist uji dari UI](#19-checklist-uji-dari-ui)
+17. [CRM](#17-crm)
+18. [Sosmed & iklan](#18-sosmed--iklan)
+19. [Rate limit](#19-rate-limit)
+20. [Catatan perilaku API](#20-catatan-perilaku-api)
+21. [Checklist uji dari UI](#21-checklist-uji-dari-ui)
 
 ---
 
@@ -938,7 +940,87 @@ Kunci error memakai titik, mis. `errors["business.whatsapp"]`.
 
 ---
 
-## 17. Rate limit
+## 17. CRM
+
+Dipakai admin untuk membalas dan mem-follow up calon klien. Setiap inquiry baru (form website dan landing page) otomatis
+menjadi kontak; nomor atau email yang sama digabung ke satu kontak.
+
+`stage`: `new`, `discussion`, `proposal`, `won`, `lost`. `source` dan `service` memakai enum yang sama dengan klien.
+
+| Method | Path | Keterangan |
+| ------ | ---- | ---------- |
+| GET | `/admin/crm/summary` | `{ unanswered, follow_up_due, whatsapp_ready }` |
+| GET | `/admin/crm/contacts` | `?search=&stage=&unanswered=1&follow_up=1&page=&per_page=`. Urut pesan terbaru; `follow_up=1` urut tanggal dan menyertakan `latest_note` |
+| POST | `/admin/crm/contacts` | `{ name, phone, email, service, source, stage, value, follow_up_on }`. Minimal `phone` atau `email` |
+| GET / PATCH / DELETE | `/admin/crm/contacts/{id}` | PATCH boleh parsial. DELETE ikut menghapus percakapan dan catatan, tidak menghapus inquiry atau klien |
+| POST | `/admin/crm/contacts/{id}/read` | 204, `unread_count` menjadi 0 |
+| POST | `/admin/crm/contacts/{id}/messages` | Lihat di bawah |
+| POST | `/admin/crm/contacts/{id}/notes` | `{ body }` |
+| DELETE | `/admin/crm/contacts/{id}/notes/{note}` | 204 |
+| POST | `/admin/crm/contacts/{id}/convert` | Membuat klien, mengembalikan `ClientResource`. Inquiry terkait menjadi `converted`. Sudah punya klien → 422 |
+| GET | `/admin/crm/templates` | Template WhatsApp yang disetujui Meta: `[{ name, language, body, has_name }]`. Belum tersambung → 422 |
+
+Detail kontak (GET satu, POST, PATCH, messages, notes):
+
+```json
+{
+  "data": {
+    "id": 1, "name": "Budi", "phone": "6281200000001", "email": "", "service": "website", "source": "website",
+    "stage": "discussion", "value": 2500000, "follow_up_on": "2026-12-30", "unread_count": 0, "client_id": null,
+    "last_message_at": "2026-12-23T10:00:00+07:00", "reply_until": "2026-12-24T10:00:00+07:00",
+    "created_at": "2026-12-23T09:00:00+07:00",
+    "messages": [{ "id": 1, "direction": "in", "type": "form", "body": "…", "status": null, "error": null, "sent_at": "…" }],
+    "notes": [{ "id": 1, "body": "…", "created_at": "…" }]
+  }
+}
+```
+
+- `phone` disimpan sebagai angka dengan kode negara. `0812-…` dan `+62 812…` dianggap sama.
+- `messages` berisi 200 pesan terakhir. Di daftar, `messages` dan `notes` diganti `last_message`.
+- `type`: `form`, `text`, `template`, `manual`. `status` pesan keluar lewat WhatsApp: `sent`, `delivered`, `read`, `failed`.
+- `reply_until`: batas 24 jam dari pesan WhatsApp terakhir orang itu. Lewat dari itu WhatsApp hanya menerima template.
+
+### POST `/admin/crm/contacts/{id}/messages`
+
+```json
+{ "via": "whatsapp", "body": "Halo" }
+{ "via": "whatsapp", "template": "tanya_kabar" }
+{ "via": "manual", "direction": "out", "body": "Dikirim dari aplikasi WhatsApp" }
+```
+
+`manual` hanya mencatat (`direction` `in` atau `out`). Balasan pertama mengubah `stage` `new` → `discussion` dan inquiry
+`new` → `contacted`. Bila Meta menolak → 422 berisi alasannya dan tidak ada pesan yang dicatat.
+
+### Webhook `/webhooks/whatsapp`
+
+GET untuk verifikasi alamat, POST untuk pesan dan status. Tanpa token admin; diamankan `WA_WEBHOOK_VERIFY_TOKEN` dan tanda
+tangan `X-Hub-Signature-256` dari `WA_APP_SECRET`. Foto, suara, dan dokumen dicatat sebagai keterangan, filenya tidak diunduh.
+
+Chat langsung dari CRM aktif bila `WA_TOKEN`, `WA_PHONE_NUMBER_ID`, `WA_APP_SECRET`, dan `WA_WEBHOOK_VERIFY_TOKEN` terisi.
+`WA_BUSINESS_ACCOUNT_ID` diperlukan untuk daftar template. Langkahnya ada di README-RAILWAY.md repo API.
+
+---
+
+## 18. Sosmed & iklan
+
+Kalender konten dan budget iklan untuk promosi AndDev sendiri. Posting dan angka iklan diisi manual, belum tersambung ke Meta
+atau TikTok. `line`: `service`, `game`.
+
+| Method | Path | Keterangan |
+| ------ | ---- | ---------- |
+| GET | `/admin/promo/posts?from=&to=` | Konten pada rentang tanggal, urut tanggal, maksimal 500 |
+| GET | `/admin/promo/posts?open_until=` | Konten yang belum tayang sampai tanggal itu, termasuk yang terlewat |
+| POST / PATCH / DELETE | `/admin/promo/posts[/{id}]` | `{ line, title, format, caption, status, scheduled_on }` |
+| GET | `/admin/promo/campaigns` | `{ monthly_limit, campaigns: [...] }` |
+| POST / PATCH / DELETE | `/admin/promo/campaigns[/{id}]` | `{ line, name, platform, starts_on, ends_on, budget, spent, results }` |
+| PUT | `/admin/promo/limit` | `{ monthly_limit }`, boleh `null` |
+
+- `format`: `instagram-feed`, `instagram-reels`, `instagram-story`, `facebook`, `tiktok`. `status`: `idea`, `draft`, `ready`, `published`.
+- `platform`: `meta`, `tiktok`. `results` berarti lead untuk `service` dan kunjungan halaman game untuk `game`.
+
+---
+
+## 19. Rate limit
 
 | Endpoint                  | Batas                         | Kunci        |
 | ------------------------- | ----------------------------- | ------------ |
@@ -956,7 +1038,7 @@ Lewat batas → 429 dengan header `Retry-After` (detik).
 
 ---
 
-## 18. Catatan perilaku API
+## 20. Catatan perilaku API
 
 - **Login non-admin**: ditolak dengan pesan yang sama seperti sandi salah.
 - **Token kedaluwarsa** setelah 7 hari → 401 → frontend otomatis ke login (sudah ditangani `src/lib/api.js`).
@@ -970,7 +1052,7 @@ Lewat batas → 429 dengan header `Retry-After` (detik).
 
 ---
 
-## 19. Checklist uji dari UI
+## 21. Checklist uji dari UI
 
 - [ ] Login benar masuk dashboard; salah menampilkan "Email atau kata sandi salah."; logout menghapus sesi
 - [ ] Dashboard: 5 angka + grafik 6 bulan (bulan ini paling kanan) + 5 inquiry terbaru
@@ -985,4 +1067,6 @@ Lewat batas → 429 dengan header `Retry-After` (detik).
 - [ ] Produk: tambah (slug kosong → otomatis), ubah urutan, Tayang/Draf; `/produk` hanya menampilkan yang Tayang
 - [ ] Unggah gambar di form Produk & Portofolio (drag & drop), tersimpan sebagai URL Cloudinary dan tampil di website
 - [ ] Portofolio: tambah studi kasus, Tayang → muncul di Beranda, `/proyek`, dan `/proyek/{slug}`; Draf → detail 404
+- [ ] CRM: kirim form `/kontak` → kontak muncul; balas dan catat; jadwalkan follow-up; jadikan klien
+- [ ] Sosmed & iklan: tambah konten, geser tanggal di kalender, tandai tayang; tambah kampanye dan batas bulanan
 - [ ] Pengaturan tersimpan dan terbaca ulang setelah refresh

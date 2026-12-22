@@ -43,6 +43,14 @@ export const LANDING_STATUS = {
 }
 export const landingStatus = (p) => (!p.is_published ? "draft" : p.has_unpublished_changes ? "changed" : "published")
 
+export const CRM_STAGE = {
+  new: { label: "Baru", tone: "brand" },
+  discussion: { label: "Diskusi", tone: "warning" },
+  proposal: { label: "Penawaran", tone: "warning" },
+  won: { label: "Deal", tone: "success" },
+  lost: { label: "Tidak jadi", tone: "muted" },
+}
+
 export const CLIENT_SOURCES = [
   { value: "website", label: "Form website" },
   { value: "whatsapp", label: "WhatsApp" },

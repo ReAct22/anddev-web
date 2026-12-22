@@ -5,6 +5,9 @@ import { api, ApiError, tokenStore, pick } from "@/lib/api"
 // Field yang boleh dikirim per resource (id, timestamp, relasi, total, number, portal_token diatur server)
 const INQUIRY_FIELDS = ["name", "contact", "service", "package", "message", "channel", "company_website"]
 const CLIENT_FIELDS = ["name", "company", "email", "phone", "service", "source", "website", "status", "notes"]
+const CRM_FIELDS = ["name", "phone", "email", "service", "source", "stage", "value", "follow_up_on"]
+const PROMO_POST_FIELDS = ["line", "title", "format", "caption", "status", "scheduled_on"]
+const CAMPAIGN_FIELDS = ["line", "name", "platform", "starts_on", "ends_on", "budget", "spent", "results"]
 const PROJECT_FIELDS = ["title", "client_id", "service", "status", "progress", "start_date", "due_date", "budget", "url", "url_visible", "description", "milestones"]
 const INVOICE_FIELDS = ["client_id", "project_id", "issue_date", "due_date", "status", "notes", "items"]
 const PRODUCT_FIELDS = ["name", "slug", "summary", "description", "price", "image_url", "status", "sort_order"]
@@ -64,6 +67,38 @@ export const inquiryService = {
   remove: (id) => api.delete(`/admin/inquiries/${id}`),
   // Ubah inquiry jadi klien baru; backend mengisi client_id dan status=converted
   convert: (id) => api.post(`/admin/inquiries/${id}/convert`),
+}
+
+// ---------- CRM ----------
+// Semua aksi yang mengubah kontak (kecuali read/remove) mengembalikan detail kontak terbaru.
+export const crmService = {
+  summary: () => api.get("/admin/crm/summary"),
+  list: (params) => api.get("/admin/crm/contacts", params),
+  get: (id) => api.get(`/admin/crm/contacts/${id}`),
+  create: (values) => api.post("/admin/crm/contacts", pick(values, CRM_FIELDS)),
+  update: (id, values) => api.patch(`/admin/crm/contacts/${id}`, pick(values, CRM_FIELDS)),
+  remove: (id) => api.delete(`/admin/crm/contacts/${id}`),
+  read: (id) => api.post(`/admin/crm/contacts/${id}/read`),
+  // { via: "whatsapp" | "manual", body?, template?, direction? }
+  send: (id, payload) => api.post(`/admin/crm/contacts/${id}/messages`, pick(payload, ["via", "body", "template", "direction"])),
+  addNote: (id, body) => api.post(`/admin/crm/contacts/${id}/notes`, { body }),
+  removeNote: (id, noteId) => api.delete(`/admin/crm/contacts/${id}/notes/${noteId}`),
+  convert: (id) => api.post(`/admin/crm/contacts/${id}/convert`),
+  templates: () => api.get("/admin/crm/templates"),
+}
+
+// ---------- Sosmed & iklan ----------
+export const promoService = {
+  // { from, to } atau { open_until }
+  posts: (params) => api.get("/admin/promo/posts", params),
+  createPost: (values) => api.post("/admin/promo/posts", pick(values, PROMO_POST_FIELDS)),
+  updatePost: (id, values) => api.patch(`/admin/promo/posts/${id}`, pick(values, PROMO_POST_FIELDS)),
+  removePost: (id) => api.delete(`/admin/promo/posts/${id}`),
+  campaigns: () => api.get("/admin/promo/campaigns"),
+  createCampaign: (values) => api.post("/admin/promo/campaigns", pick(values, CAMPAIGN_FIELDS)),
+  updateCampaign: (id, values) => api.patch(`/admin/promo/campaigns/${id}`, pick(values, CAMPAIGN_FIELDS)),
+  removeCampaign: (id) => api.delete(`/admin/promo/campaigns/${id}`),
+  setLimit: (monthly_limit) => api.put("/admin/promo/limit", { monthly_limit }),
 }
 
 // ---------- Klien ----------

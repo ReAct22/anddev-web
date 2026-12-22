@@ -9,6 +9,7 @@
     "prebuild": "node scripts/og-image.mjs",
     "build": "vite build && node scripts/prerender.mjs",
     "lint": "eslint .",
+    "test": "node --test scripts/*.test.mjs",
     "format": "prettier --write src",
     "preview": "vite preview"
   },

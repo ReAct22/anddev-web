@@ -6,6 +6,12 @@ export const formatDate = (v) => (v ? dateFmt.format(new Date(v)) : "-")
 export const formatMonth = (yyyyMm) => monthFmt.format(new Date(`${yyyyMm}-01T00:00:00`))
 export const formatRupiah = (n) => rupiah.format(Number(n) || 0)
 
+/** yyyy-mm-dd menurut jam lokal (toISOString memakai UTC dan bisa mundur sehari) */
+export function toYmd(v = new Date()) {
+  const d = new Date(v)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
+
 export function formatBytes(b = 0) {
   if (b < 1024) return `${b} B`
   if (b < 1024 ** 2) return `${(b / 1024).toFixed(1)} KB`

@@ -22,6 +22,8 @@ const AdminLayout = lazy(() => import("@/layouts/AdminLayout"))
 const Login = lazy(() => import("@/pages/admin/Login"))
 const Dashboard = lazy(() => import("@/pages/admin/Dashboard"))
 const Inquiries = lazy(() => import("@/pages/admin/Inquiries"))
+const Crm = lazy(() => import("@/pages/admin/Crm"))
+const Promo = lazy(() => import("@/pages/admin/Promo"))
 const Clients = lazy(() => import("@/pages/admin/Clients"))
 const ClientForm = lazy(() => import("@/pages/admin/ClientForm"))
 const AdminProjects = lazy(() => import("@/pages/admin/Projects"))
@@ -90,6 +92,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: s(<Dashboard />) },
           { path: "inquiries", element: s(<Inquiries />) },
+          { path: "crm", element: s(<Crm />) },
+          { path: "promo", element: s(<Promo />) },
           { path: "clients", element: s(<Clients />) },
           { path: "clients/new", element: s(<ClientForm key="new" />) },
           { path: "clients/:id/edit", element: s(<ClientForm />) },
