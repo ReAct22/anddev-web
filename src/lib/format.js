@@ -1,8 +1,9 @@
 const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" })
+const dateFmtEn = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
 const monthFmt = new Intl.DateTimeFormat("id-ID", { month: "short" })
 const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 })
 
-export const formatDate = (v) => (v ? dateFmt.format(new Date(v)) : "-")
+export const formatDate = (v, bahasa) => (v ? (bahasa === "en" ? dateFmtEn : dateFmt).format(new Date(v)) : "-")
 export const formatMonth = (yyyyMm) => monthFmt.format(new Date(`${yyyyMm}-01T00:00:00`))
 export const formatRupiah = (n) => rupiah.format(Number(n) || 0)
 

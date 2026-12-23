@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useSearchParams } from "react-router"
 import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -11,15 +12,18 @@ import { FormField, PageHeader, applyServerErrors } from "@/components/admin/kit
 import { settingService } from "@/services"
 import { useAuth } from "@/lib/auth"
 import { API_URL } from "@/lib/api"
+import { TranslateSettings, WhatsAppSettings } from "./Integrations"
 
 const NOTIFS = [
   { key: "email_on_inquiry", label: "Email saat ada inquiry baru", hint: "Dikirim ke email bisnis." },
-  { key: "wa_on_inquiry", label: "WhatsApp saat ada inquiry baru", hint: "Dikirim ke nomor WhatsApp bisnis (butuh gateway WA di backend)." },
+  { key: "wa_on_inquiry", label: "WhatsApp saat ada inquiry baru", hint: "Dikirim ke nomor penerima di tab WhatsApp API." },
   { key: "weekly_report", label: "Ringkasan mingguan", hint: "Setiap Senin pagi." },
 ]
 
 export default function Settings() {
   const { refresh } = useAuth()
+  const [params, setParams] = useSearchParams()
+  const tab = params.get("tab") || "profile"
   const [loadError, setLoadError] = useState(null)
   const {
     register,
@@ -56,16 +60,26 @@ export default function Settings() {
 
   return (
     <>
-      <PageHeader title="Pengaturan" description="Profil, kontak bisnis, invoice, dan notifikasi." />
-      <form onSubmit={handleSubmit(onSubmit)} className="max-w-3xl">
-        <Tabs defaultValue="profile">
-          <TabsList className="mb-4">
+      <PageHeader title="Pengaturan" description="Profil, kontak bisnis, invoice, notifikasi, WhatsApp API, dan terjemahan." />
+      <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="max-w-3xl">
+          <TabsList className="mb-4 h-auto! flex-wrap justify-start">
             <TabsTrigger value="profile">Profil</TabsTrigger>
             <TabsTrigger value="business">Bisnis</TabsTrigger>
             <TabsTrigger value="invoice">Invoice</TabsTrigger>
             <TabsTrigger value="notifications">Notifikasi</TabsTrigger>
+            <TabsTrigger value="whatsapp">WhatsApp API</TabsTrigger>
+            <TabsTrigger value="translate">Terjemahan</TabsTrigger>
             <TabsTrigger value="system">Sistem</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="whatsapp">
+            <WhatsAppSettings />
+          </TabsContent>
+          <TabsContent value="translate">
+            <TranslateSettings />
+          </TabsContent>
+
+          <form onSubmit={handleSubmit(onSubmit)}>
 
           <TabsContent value="profile">
             <Card>
@@ -169,11 +183,13 @@ export default function Settings() {
               </CardContent>
             </Card>
           </TabsContent>
-        </Tabs>
-        <Button type="submit" className="mt-4" disabled={isSubmitting}>
-          {isSubmitting ? "Menyimpan…" : "Simpan pengaturan"}
-        </Button>
-      </form>
+        {!["whatsapp", "translate", "system"].includes(tab) && (
+          <Button type="submit" className="mt-4" disabled={isSubmitting}>
+            {isSubmitting ? "Menyimpan…" : "Simpan pengaturan"}
+          </Button>
+        )}
+        </form>
+      </Tabs>
     </>
   )
 }

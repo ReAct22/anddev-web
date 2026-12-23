@@ -88,3 +88,9 @@ npx shadcn@latest add <nama>
 Bila ingin frontend & backend dalam satu proyek, halaman di `src/pages` bisa dipindah ke Laravel + Inertia + React
 (`laravel new --react`). Komponen `components/ui`, `components/site`, dan `data/` dapat disalin apa adanya; yang berubah
 hanya routing (Inertia) dan `services/` (diganti props dari controller).
+
+## Bahasa Inggris
+
+Teks situs utama ditulis `t("Teks Indonesia")` dari `useT()` (`src/lib/bahasa.js`). Konstanta di luar komponen ditandai `teks("...")`.
+Setelah menambah atau mengubah teks, jalankan `npm run teks` (otomatis saat `npm run build`), lalu buka Admin › Terjemahan setelah deploy.
+Portal klien, admin, dan halaman Landing Page Builder tetap berbahasa Indonesia.

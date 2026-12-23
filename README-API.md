@@ -938,6 +938,32 @@ Payload bentuk yang sama; boleh hanya sebagian grup/field. Membalas data terbaru
 
 Kunci error memakai titik, mis. `errors["business.whatsapp"]`.
 
+### Sambungan WhatsApp API dan Google Translate
+
+| Method | Path | Keterangan |
+| ------ | ---- | ---------- |
+| GET | `/admin/integrations` | `{ whatsapp, translate }`. Semua endpoint simpan/hapus di bawah membalas bentuk yang sama |
+| PUT / DELETE | `/admin/integrations/whatsapp` | `token`, `app_secret`, `phone_number_id`, `business_account_id`, `verify_token`, `admin_number`, `template`, `language`, `api_version` |
+| POST | `/admin/integrations/whatsapp/test` | Cek ke Meta tanpa mengirim pesan: `{ phone, name }`. Ditolak → 422 `errors.whatsapp` |
+| PUT | `/admin/integrations/translate` | `google_api_key`, `enabled` |
+| POST | `/admin/integrations/translate/test` | `{ source, text }`. Ditolak → 422 `errors.google_api_key` |
+
+- `token`, `app_secret`, dan `google_api_key` tidak pernah dikirim balik. Gantinya `token_set` (boolean) dan `token_hint`
+  (4 huruf terakhir), begitu juga dua lainnya. Dikirim kosong = tidak diubah.
+- Disimpan terenkripsi dengan `APP_KEY`. Bila `APP_KEY` berganti, isi ulang dari Pengaturan. `APP_KEY` service `api` dan `worker` harus sama.
+- Yang belum diisi di Pengaturan memakai `.env` (`WA_*`, `GOOGLE_TRANSLATE_API_KEY`).
+
+### Terjemahan situs utama
+
+Kuncinya teks Indonesia itu sendiri. Bila teks Indonesianya diubah, terjemahannya perlu dibuat lagi.
+
+| Method | Path | Keterangan |
+| ------ | ---- | ---------- |
+| GET | `/public/translations` | Tanpa login: `{ "data": { "Kontak": "Contact" } }`. `{}` selama `enabled` mati |
+| GET | `/admin/translations` | `[{ source, text, is_manual }]` |
+| POST | `/admin/translations/auto` | `{ texts: [maks 50], force? }`. Membalas baris yang baru dibuat; yang sudah ada dilewati kecuali `force` |
+| PUT | `/admin/translations` | `{ source, text }` menyimpan koreksi. `text` kosong menghapus |
+
 ---
 
 ## 17. CRM
@@ -993,11 +1019,11 @@ Detail kontak (GET satu, POST, PATCH, messages, notes):
 
 ### Webhook `/webhooks/whatsapp`
 
-GET untuk verifikasi alamat, POST untuk pesan dan status. Tanpa token admin; diamankan `WA_WEBHOOK_VERIFY_TOKEN` dan tanda
-tangan `X-Hub-Signature-256` dari `WA_APP_SECRET`. Foto, suara, dan dokumen dicatat sebagai keterangan, filenya tidak diunduh.
+GET untuk verifikasi alamat, POST untuk pesan dan status. Tanpa token admin; diamankan verify token dan tanda
+tangan `X-Hub-Signature-256` dari app secret. Foto, suara, dan dokumen dicatat sebagai keterangan, filenya tidak diunduh.
 
-Chat langsung dari CRM aktif bila `WA_TOKEN`, `WA_PHONE_NUMBER_ID`, `WA_APP_SECRET`, dan `WA_WEBHOOK_VERIFY_TOKEN` terisi.
-`WA_BUSINESS_ACCOUNT_ID` diperlukan untuk daftar template. Langkahnya ada di README-RAILWAY.md repo API.
+Chat langsung dari CRM aktif bila access token, Phone number ID, app secret, dan verify token terisi di Pengaturan › WhatsApp API
+(§16) atau `.env`. WhatsApp Business Account ID diperlukan untuk daftar template. Langkahnya ada di README-RAILWAY.md repo API.
 
 ---
 

@@ -32,6 +32,7 @@ const AdminProjectDetail = lazy(() => import("@/pages/admin/ProjectDetail"))
 const Invoices = lazy(() => import("@/pages/admin/Invoices"))
 const InvoiceForm = lazy(() => import("@/pages/admin/InvoiceForm"))
 const InvoicePrint = lazy(() => import("@/pages/admin/InvoicePrint"))
+const Translations = lazy(() => import("@/pages/admin/Translations"))
 const Settings = lazy(() => import("@/pages/admin/Settings"))
 const AdminProducts = lazy(() => import("@/pages/admin/Products"))
 const ProductForm = lazy(() => import("@/pages/admin/ProductForm"))
@@ -115,6 +116,7 @@ export const router = createBrowserRouter([
           { path: "planner", element: s(<AdminPlanner />) },
           { path: "landing-pages", element: s(<AdminGameSites />) },
           { path: "pages", element: s(<LandingPages />) },
+          { path: "translations", element: s(<Translations />) },
           { path: "settings", element: s(<Settings />) },
         ],
       },

@@ -8,9 +8,11 @@ import { STACK } from "@/data/services"
 import { SITE } from "@/config/site"
 import { imageUrl } from "@/lib/image"
 import { publicService } from "@/services"
+import { useT } from "@/lib/bahasa"
+import { teks } from "@/lib/teks"
 
 const DEFAULT_STUDIO = {
-  title: "Tentang AndDev",
+  title: teks("Tentang AndDev"),
   intro: ABOUT.intro,
   story: ABOUT.story,
   photo: ABOUT.photo,
@@ -20,6 +22,7 @@ const DEFAULT_STUDIO = {
 }
 
 export default function About() {
+  const t = useT()
   const [studio, setStudio] = useState(DEFAULT_STUDIO)
 
   useEffect(() => {
@@ -52,7 +55,7 @@ export default function About() {
   return (
     <>
       <Seo path="/tentang" type="profile" />
-      <PageHero crumbs={[{ label: "Studio" }]} title={studio.title} />
+      <PageHero crumbs={[{ label: t("Studio") }]} title={t(studio.title)} />
 
       <Section className="pt-2 md:pt-4">
         <div className={studio.photo ? "grid items-start gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16" : "max-w-3xl"}>
@@ -61,19 +64,19 @@ export default function About() {
           )}
           <div className="space-y-4 text-lg leading-relaxed">
             {!studio.photo && <TodoHint>Pasang foto lewat Admin › Studio</TodoHint>}
-            <p className="text-xl leading-relaxed md:text-2xl md:leading-relaxed">{studio.intro}</p>
+            <p className="text-xl leading-relaxed md:text-2xl md:leading-relaxed">{t(studio.intro)}</p>
             {story.map((s, i) => (
               <p key={i} className="text-muted-foreground">
                 <Text>{s}</Text>
               </p>
             ))}
-            <p className="text-muted-foreground">Yang biasa dipakai: {studio.stack.join(", ")}.</p>
+            <p className="text-muted-foreground">{t("Yang biasa dipakai:")} {studio.stack.join(", ")}.</p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Button asChild size="lg" className="bg-brand text-brand-foreground hover:bg-brand/85">
-                <Link to="/kontak">Hubungi Andrean</Link>
+                <Link to="/kontak">{t("Hubungi Andrean")}</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/proyek">Lihat game kami</Link>
+                <Link to="/proyek">{t("Lihat game kami")}</Link>
               </Button>
             </div>
           </div>
@@ -81,12 +84,12 @@ export default function About() {
       </Section>
 
       <Section alt>
-        <SectionHead title="Cara kami bekerja" />
+        <SectionHead title={t("Cara kami bekerja")} />
         <dl className="divide-y border-y">
           {studio.values.map((v) => (
             <div key={v.title} className="grid gap-1 py-6 md:grid-cols-[1fr_2fr] md:gap-12">
-              <dt className="text-lg font-bold">{v.title}</dt>
-              <dd className="max-w-prose text-muted-foreground">{v.text}</dd>
+              <dt className="text-lg font-bold">{t(v.title)}</dt>
+              <dd className="max-w-prose text-muted-foreground">{t(v.text)}</dd>
             </div>
           ))}
         </dl>
@@ -94,7 +97,7 @@ export default function About() {
 
       {experience.length > 0 && (
         <Section>
-          <SectionHead title="Perjalanan" />
+          <SectionHead title={t("Perjalanan")} />
           <ol className="space-y-8">
             {experience.map((e, i) => (
               <li key={i} className="grid gap-1 md:grid-cols-[1fr_2fr] md:gap-12">
@@ -115,7 +118,7 @@ export default function About() {
         </Section>
       )}
 
-      <CtaBlock title="Mau ngobrol dulu?" text="Konsultasi pertama gratis, 45 menit, dan tidak mengikat." />
+      <CtaBlock title={t("Mau ngobrol dulu?")} text={t("Konsultasi pertama gratis, 45 menit, dan tidak mengikat.")} />
     </>
   )
 }

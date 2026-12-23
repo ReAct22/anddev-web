@@ -10,6 +10,7 @@ import { usePortfolios } from "@/hooks/use-portfolios"
 import { publicService } from "@/services"
 import { formatRupiah } from "@/lib/format"
 import { imageUrl } from "@/lib/image"
+import { useT } from "@/lib/bahasa"
 
 /**
  * Deskripsi produk dari API (teks biasa). Baris berurutan yang diawali "- " atau "• " menjadi checklist,
@@ -31,6 +32,7 @@ function parseDescription(text = "") {
 }
 
 function Product({ p, hasCaseStudy }) {
+  const t = useT()
   return (
     <article className="grid gap-6 border-t py-10 md:grid-cols-2 md:gap-12 md:py-14">
       {p.image_url ? (
@@ -43,9 +45,9 @@ function Product({ p, hasCaseStudy }) {
       <div className="flex flex-col gap-5">
         <div>
           <h2 className="font-display text-2xl md:text-3xl">{p.name}</h2>
-          {p.summary && <p className="mt-1 text-muted-foreground">{p.summary}</p>}
+          {p.summary && <p className="mt-1 text-muted-foreground">{t(p.summary)}</p>}
         </div>
-        {parseDescription(p.description).map((b, i) =>
+        {parseDescription(t(p.description)).map((b, i) =>
           b.type === "list" ? (
             <CheckList key={i} items={b.items} />
           ) : (
@@ -54,14 +56,14 @@ function Product({ p, hasCaseStudy }) {
             </p>
           ),
         )}
-        {p.price > 0 && <p className="text-lg font-bold">Mulai {formatRupiah(p.price)}</p>}
+        {p.price > 0 && <p className="text-lg font-bold">{t("Mulai {harga}", { harga: formatRupiah(p.price) })}</p>}
         <div className="flex flex-wrap gap-3">
-          <WaButton size="default" text={`Halo Andrean, saya tertarik dengan ${p.name}.`}>
-            Tanya {p.name}
+          <WaButton size="default" text={t("Halo Andrean, saya tertarik dengan {name}.", { name: p.name })}>
+            {t("Tanya {name}", { name: p.name })}
           </WaButton>
           {hasCaseStudy && (
             <Button asChild variant="ghost">
-              <Link to={`/proyek/${p.slug}`}>Baca proses pembuatannya</Link>
+              <Link to={`/proyek/${p.slug}`}>{t("Baca proses pembuatannya")}</Link>
             </Button>
           )}
         </div>
@@ -81,6 +83,7 @@ function Notice({ title, text, children }) {
 }
 
 export default function Products() {
+  const t = useT()
   // Katalog dari API (GET /public/products): hanya produk Tayang, urut sesuai "Urutan" di admin
   const { data: products, loading, error, reload } = useFetch(() => publicService.products({ per_page: 100 }), [])
   // Tombol "Studi kasus" muncul bila ada portofolio published dengan slug yang sama
@@ -90,34 +93,34 @@ export default function Products() {
   return (
     <>
       <Seo path="/produk" />
-      <PageHero crumbs={[{ label: "Rilis & aset" }]} title="Rilis dan aset">
-        Game yang sudah rilis, juga template dan aset yang bisa Anda pakai.
+      <PageHero crumbs={[{ label: t("Rilis & aset") }]} title={t("Rilis dan aset")}>
+        {t("Game yang sudah rilis, juga template dan aset yang bisa Anda pakai.")}
       </PageHero>
       <Section className="pt-4 md:pt-6">
         {loading && !products ? (
           <div className="grid gap-6 md:grid-cols-2 md:gap-12" aria-busy="true">
             <p className="sr-only" role="status">
-              Memuat katalog
+              {t("Memuat katalog")}
             </p>
             <Skeleton className="aspect-video rounded-none" />
             <Skeleton className="h-48 rounded-none" />
           </div>
         ) : error ? (
-          <Notice title="Katalog gagal dimuat" text={error.message}>
+          <Notice title={t("Katalog gagal dimuat")} text={t(error.message)}>
             <Button variant="outline" onClick={reload}>
-              Muat ulang
+              {t("Muat ulang")}
             </Button>
-            <WaButton size="default" text="Halo Andrean, saya mau tanya soal game atau aset AndDev." />
+            <WaButton size="default" text={t("Halo Andrean, saya mau tanya soal game atau aset AndDev.")} />
           </Notice>
         ) : !products?.length ? (
-          <Notice title="Belum ada rilis di katalog ini" text="Kalau mencari sesuatu yang spesifik, tanyakan langsung lewat WhatsApp.">
-            <WaButton size="default" text="Halo Andrean, saya mau tanya soal game atau aset AndDev." />
+          <Notice title={t("Belum ada rilis di katalog ini")} text={t("Kalau mencari sesuatu yang spesifik, tanyakan langsung lewat WhatsApp.")}>
+            <WaButton size="default" text={t("Halo Andrean, saya mau tanya soal game atau aset AndDev.")} />
           </Notice>
         ) : (
           products.map((p) => <Product key={p.id} p={p} hasCaseStudy={caseStudySlugs.has(p.slug)} />)
         )}
       </Section>
-      <CtaBlock title="Butuh versi yang disesuaikan?" text="Ceritakan apa yang perlu diubah, kami hitung waktu dan biayanya." />
+      <CtaBlock title={t("Butuh versi yang disesuaikan?")} text={t("Ceritakan apa yang perlu diubah, kami hitung waktu dan biayanya.")} />
     </>
   )
 }

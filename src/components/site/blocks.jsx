@@ -9,14 +9,16 @@ import { AltContactButton, KonsultasiButton } from "./chrome"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
 import { imageUrl } from "@/lib/image"
+import { useT } from "@/lib/bahasa"
 
 export function CheckList({ items, className }) {
+  const t = useT()
   return (
     <ul className={cn("space-y-2", className)}>
-      {items.map((t) => (
-        <li key={t} className="flex gap-2.5">
+      {items.map((item) => (
+        <li key={item} className="flex gap-2.5">
           <Check aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground" />
-          <span>{t}</span>
+          <span>{t(item)}</span>
         </li>
       ))}
     </ul>
@@ -53,15 +55,16 @@ export function ProjectCover({ src, alt, className, priority = false }) {
 
 /** Satu proyek. `wide` dipakai saat hanya ada satu proyek: gambar dan teks berdampingan, bukan kartu kecil di grid kosong. */
 export function ProjectCard({ project, wide = false }) {
+  const t = useT()
   return (
     <article className={cn("grid content-start gap-5", wide && "lg:grid-cols-[1.6fr_1fr] lg:items-center lg:gap-10")}>
-      <ProjectCover src={project.image_url} alt={`Tampilan ${project.title}`} priority={wide} />
+      <ProjectCover src={project.image_url} alt={t("Tampilan {title}", { title: project.title })} priority={wide} />
       <div>
         <h2 className={cn("font-display text-xl", wide && "sm:text-2xl md:text-3xl")}>{project.title}</h2>
-        {project.tags?.length > 0 && <p className="mt-1 text-sm text-muted-foreground">{project.tags.join(", ")}</p>}
-        <p className={cn("mt-3", !wide && "line-clamp-4")}>{filled(project.summary) || filled(project.headline)}</p>
+        {project.tags?.length > 0 && <p className="mt-1 text-sm text-muted-foreground">{project.tags.map((tag) => t(tag)).join(", ")}</p>}
+        <p className={cn("mt-3", !wide && "line-clamp-4")}>{t(filled(project.summary) || filled(project.headline))}</p>
         <Link to={`/proyek/${project.slug}`} className="mt-2 inline-flex min-h-11 items-center font-semibold underline decoration-brand decoration-2 underline-offset-4 hover:text-brand">
-          Baca tentang {project.title}
+          {t("Baca tentang {title}", { title: project.title })}
         </Link>
       </div>
     </article>
@@ -87,12 +90,13 @@ export function CtaBlock({ title, text, primary, secondary }) {
 }
 
 export function FaqList({ items = FAQ }) {
+  const t = useT()
   return (
     <Accordion type="single" collapsible defaultValue="item-0" className="border-y">
       {items.map((f, i) => (
         <AccordionItem key={f.q} value={`item-${i}`}>
-          <AccordionTrigger className="py-4 text-base font-semibold">{f.q}</AccordionTrigger>
-          <AccordionContent className="max-w-prose pb-5 text-base text-muted-foreground">{f.a}</AccordionContent>
+          <AccordionTrigger className="py-4 text-base font-semibold">{t(f.q)}</AccordionTrigger>
+          <AccordionContent className="max-w-prose pb-5 text-base text-muted-foreground">{t(f.a)}</AccordionContent>
         </AccordionItem>
       ))}
     </Accordion>
@@ -101,19 +105,20 @@ export function FaqList({ items = FAQ }) {
 
 /** Hanya tampil bila ada testimoni asli di data/content.js */
 export function Testimonials() {
+  const t = useT()
   if (!TESTIMONIALS.length) return null
   return (
     <Section alt>
-      <SectionHead title="Kata klien kami" />
+      <SectionHead title={t("Kata klien kami")} />
       <div className="grid gap-10 md:grid-cols-2">
-        {TESTIMONIALS.map((t) => (
-          <figure key={t.name}>
-            <blockquote className="text-lg leading-relaxed">“{t.quote}”</blockquote>
+        {TESTIMONIALS.map((testi) => (
+          <figure key={testi.name}>
+            <blockquote className="text-lg leading-relaxed">“{testi.quote}”</blockquote>
             <figcaption className="mt-4 flex items-center gap-3 text-sm">
-              {t.avatar && <img src={t.avatar} alt="" width={36} height={36} className="size-9 rounded-full object-cover" loading="lazy" />}
+              {testi.avatar && <img src={testi.avatar} alt="" width={36} height={36} className="size-9 rounded-full object-cover" loading="lazy" />}
               <span>
-                <strong className="block">{t.name}</strong>
-                <span className="text-muted-foreground">{t.role}</span>
+                <strong className="block">{testi.name}</strong>
+                <span className="text-muted-foreground">{t(testi.role)}</span>
               </span>
             </figcaption>
           </figure>

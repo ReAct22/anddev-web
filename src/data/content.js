@@ -1,4 +1,4 @@
-import postsJson from "./posts.json"
+import postsJson from "./posts.json" with { type: "json" }
 
 // Katalog game & studi kasus diatur dari Admin › Portofolio (API GET /public/portfolios), bukan dari file ini.
 

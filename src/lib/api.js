@@ -1,6 +1,8 @@
 // Klien HTTP untuk backend Laravel (api-anddev), Bearer token Laravel Sanctum. Kontrak lengkap ada di README-API.md.
 // VITE_API_URL wajib: build produksi memakai .env.production, development memakai .env.local (lihat .env.example).
 
+import { teks } from "@/lib/teks"
+
 export const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "")
 
 // Batas waktu request JSON. Unggah file tidak dibatasi (bisa sampai 20 MB).
@@ -33,10 +35,10 @@ function toQuery(params = {}) {
 function statusMessage(res, data) {
   if (res.status === 429) {
     const s = Number(res.headers.get("Retry-After"))
-    return s > 0 ? `Terlalu banyak permintaan. Coba lagi dalam ${s} detik.` : "Terlalu banyak permintaan. Coba lagi sebentar lagi."
+    return s > 0 ? `Terlalu banyak permintaan. Coba lagi dalam ${s} detik.` : teks("Terlalu banyak permintaan. Coba lagi sebentar lagi.")
   }
   // 5xx: pesan Laravel ("Server Error") atau halaman HTML dari proxy, jangan ditampilkan mentah
-  if (res.status >= 500) return "Server sedang bermasalah. Coba lagi beberapa saat lagi."
+  if (res.status >= 500) return teks("Server sedang bermasalah. Coba lagi beberapa saat lagi.")
   return data.message || `Terjadi kesalahan (${res.status}).`
 }
 
@@ -60,8 +62,8 @@ export async function request(path, { method = "GET", body, params, auth = true,
     })
   } catch (e) {
     if (signal?.aborted) throw e
-    if (e?.name === "TimeoutError") throw new ApiError(0, "Server terlalu lama merespons. Coba lagi.")
-    throw new ApiError(0, "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.")
+    if (e?.name === "TimeoutError") throw new ApiError(0, teks("Server terlalu lama merespons. Coba lagi."))
+    throw new ApiError(0, teks("Tidak dapat terhubung ke server. Periksa koneksi internet Anda."))
   }
 
   if (res.status === 204) return null

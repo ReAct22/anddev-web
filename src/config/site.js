@@ -43,8 +43,7 @@ export const KANTOR_URL = (env.VITE_KANTOR_URL || "https://kantor-ai-anddev-prod
 // Halaman booking hanya dipakai bila server kantor hidup: isi VITE_KONSULTASI_AKTIF=true.
 // Selain itu tombol konsultasi membuka WhatsApp, supaya pengunjung tidak mendarat di halaman 404.
 export const BOOKING_AKTIF = env.VITE_KONSULTASI_AKTIF === "true"
-export const konsultasiLink = () =>
-  BOOKING_AKTIF ? `${KANTOR_URL}/konsultasi` : waLink("Halo Andrean, saya mau jadwalkan konsultasi gratis. Kebutuhan saya: ")
+export const konsultasiLink = (text) => (BOOKING_AKTIF ? `${KANTOR_URL}/konsultasi` : waLink(text))
 
 /** Salinan form kontak ke kantor AndDev agar tim CS tetap menindaklanjuti walau pesan WA/email batal dikirim. Tidak ditunggu. */
 export function kirimKeKantor(values) {
@@ -55,7 +54,7 @@ export function kirimKeKantor(values) {
   }
 }
 
-export function waLink(text = "Halo Andrean, saya mau tanya soal AndDev.") {
+export function waLink(text) {
   return `https://wa.me/${SITE.wa}?text=${encodeURIComponent(text)}`
 }
 

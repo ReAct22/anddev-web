@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { Outlet, ScrollRestoration, useLocation } from "react-router"
 import { m, useReducedMotion } from "motion/react"
 import { Footer, Navbar, WhatsAppFab } from "@/components/site/chrome"
+import { muatKamus, useBahasa } from "@/lib/bahasa"
 
 // Gulir ke elemen #hash setelah halaman (yang dimuat lazy) tampil
 function useHashScroll() {
@@ -23,7 +24,17 @@ function useHashScroll() {
 export default function SiteLayout() {
   const { pathname } = useLocation()
   const reduce = useReducedMotion()
+  const { bahasa } = useBahasa()
   useHashScroll()
+  useEffect(() => {
+    muatKamus()
+  }, [])
+  useEffect(() => {
+    document.documentElement.lang = bahasa
+    return () => {
+      document.documentElement.lang = "id" // admin, portal, dan landing page tetap berbahasa Indonesia
+    }
+  }, [bahasa])
   return (
     // Kelas "site" memberi ukuran sentuh 44px ke tombol dan input (index.css)
     <div className="site">

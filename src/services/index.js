@@ -16,6 +16,7 @@ const STUDIO_FIELDS = ["title", "intro", "story", "photo", "stack", "values", "e
 const PLANNER_BOARD_FIELDS = ["name", "description", "status", "sort_order"]
 const PLANNER_TASK_FIELDS = ["board_id", "title", "description", "status", "priority", "category", "due_date", "position"]
 const LANDING_FIELDS = ["name", "slug", "service"]
+const WHATSAPP_FIELDS = ["token", "app_secret", "phone_number_id", "business_account_id", "verify_token", "admin_number", "template", "language", "api_version"]
 const SETTING_GROUPS = ["profile", "business", "invoice", "notifications"]
 
 // ---------- Auth (Laravel Sanctum token) ----------
@@ -47,6 +48,8 @@ export const publicService = {
   portfolios: (params = { per_page: 100 }) => api.get("/public/portfolios", params, { auth: false }),
   portfolio: (slug) => api.get(`/public/portfolios/${encodeURIComponent(slug)}`, null, { auth: false }),
   studio: () => api.get("/public/studio", null, { auth: false }),
+  // Kamus Inggris situs utama: { "teks Indonesia": "teks Inggris" }, kosong bila belum diaktifkan
+  translations: () => api.get("/public/translations", null, { auth: false }),
   // Landing page dari builder: versi tayang lewat slug, draf lewat token preview
   landingPage: (slug) => api.get(`/public/landing-pages/${encodeURIComponent(slug)}`, null, { auth: false }),
   landingPreview: (token) => api.get(`/public/landing-previews/${encodeURIComponent(token)}`, null, { auth: false }),
@@ -208,6 +211,25 @@ export const mediaService = {
 export const settingService = {
   get: () => api.get("/admin/settings"),
   update: (values) => api.put("/admin/settings", pick(values, SETTING_GROUPS)),
+}
+
+// ---------- Sambungan WhatsApp API & Google Translate ----------
+// Token rahasia hanya dikirim, tidak pernah dibaca balik. Dikosongkan = tidak diubah.
+export const integrationService = {
+  get: () => api.get("/admin/integrations"),
+  saveWhatsApp: (values) => api.put("/admin/integrations/whatsapp", pick(values, WHATSAPP_FIELDS)),
+  disconnectWhatsApp: () => api.delete("/admin/integrations/whatsapp"),
+  testWhatsApp: () => api.post("/admin/integrations/whatsapp/test"),
+  saveTranslate: (values) => api.put("/admin/integrations/translate", pick(values, ["google_api_key", "enabled"])),
+  testTranslate: () => api.post("/admin/integrations/translate/test"),
+}
+
+// ---------- Terjemahan situs utama ----------
+export const translationService = {
+  list: () => api.get("/admin/translations"),
+  // Maks. 50 teks per panggilan. force = timpa terjemahan yang sudah ada
+  auto: (texts, force = false) => api.post("/admin/translations/auto", { texts, force }),
+  save: (source, text) => api.put("/admin/translations", { source, text }),
 }
 
 // ---------- Studio (halaman /tentang) ----------
