@@ -44,7 +44,7 @@ export default function Login() {
         <Card>
           <CardHeader>
             <CardTitle className="text-xl">Masuk ke panel admin</CardTitle>
-            <CardDescription>Gunakan akun admin Anda.</CardDescription>
+            <CardDescription>Gunakan email dan kata sandi akun Anda.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={onSubmit} className="grid gap-4">

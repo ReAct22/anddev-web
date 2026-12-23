@@ -18,6 +18,7 @@ import { SERVICE_OPTIONS, serviceLabel } from "@/data/services"
 import { useFetch } from "@/hooks/use-fetch"
 import { CLIENT_SOURCES, CRM_STAGE, toOptions } from "@/lib/constants"
 import { formatDate, formatRupiah, initials, timeAgo, toYmd } from "@/lib/format"
+import { useAuth } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 import { crmService } from "@/services"
 
@@ -514,6 +515,7 @@ function BalasManual({ kontak, siapWa, jalankan }) {
 }
 
 function DetailKontak({ kontak, jalankan, onUbah, onHapus, idPrefix }) {
+  const { can } = useAuth()
   const [catatan, setCatatan] = useState("")
   const [tanggal, setTanggal] = useState(kontak.follow_up_on ?? "")
   const [sibuk, setSibuk] = useState(false)
@@ -609,7 +611,7 @@ function DetailKontak({ kontak, jalankan, onUbah, onHapus, idPrefix }) {
       )}
 
       <div className="grid gap-2 border-t pt-5">
-        {kontak.client_id ? (
+        {!can("clients") ? null : kontak.client_id ? (
           <Button variant="outline" asChild>
             <Link to={`/admin/clients/${kontak.client_id}/edit`}>Buka data klien</Link>
           </Button>

@@ -43,7 +43,8 @@ export default function InvoicePrint() {
           <div>
             <Logo />
             <p className="mt-3 text-neutral-500">
-              {s.profile?.name || SITE.owner}
+              {/* Bukan nama akun yang sedang masuk: invoice yang dicetak staf tetap atas nama pemilik */}
+              {SITE.owner}
               <br />
               {s.business?.email || SITE.email}
               <br />

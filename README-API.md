@@ -113,7 +113,7 @@ Semua error berupa JSON dengan `message` berbahasa Indonesia yang boleh ditampil
 | Status | Kapan                                     | Body                                                                     |
 | ------ | ----------------------------------------- | ------------------------------------------------------------------------ |
 | 401    | Token tidak ada / salah / kedaluwarsa     | `{ "message": "Unauthenticated." }` → frontend hapus token, ke login     |
-| 403    | Login tapi bukan admin                    | `{ "message": "Akses ini hanya untuk admin." }`                          |
+| 403    | Login tapi tidak punya akses              | `{ "message": "Akun Anda tidak punya akses ke bagian ini." }`            |
 | 403    | Signed URL file kedaluwarsa               | `{ "message": "Tautan unduhan sudah kedaluwarsa. ..." }`                 |
 | 404    | Data / token portal tidak ada             | `{ "message": "Data tidak ditemukan." }`                                 |
 | 405    | Method salah                              | `{ "message": "Metode request tidak didukung untuk alamat ini." }`       |
@@ -167,6 +167,7 @@ Semua path di bawah `/api/v1`.
 | POST             | `/auth/login`                         | -     | `authService.login`                       |
 | GET              | `/auth/me`                            | ✓     | `authService.me`                          |
 | POST             | `/auth/logout`                        | ✓     | `authService.logout`                      |
+| PUT              | `/auth/profile`, `/auth/password`     | ✓     | `authService.updateProfile/updatePassword` |
 | POST             | `/public/inquiries`                   | -     | `publicService.submitInquiry`             |
 | GET              | `/public/portal/{token}`              | -     | `publicService.portal`                    |
 | GET              | `/public/products`                    | -     | `publicService.products`                  |
@@ -176,6 +177,8 @@ Semua path di bawah `/api/v1`.
 | GET              | `/public/landing-previews/{token}`    | -     | `publicService.landingPreview`            |
 | POST             | `/public/landing-pages/{slug}/leads`  | -     | `publicService.submitLead`                |
 | GET              | `/files/{id}/download?signature=…`    | signed| URL `files[].url` (jangan disusun sendiri) |
+| GET/POST         | `/admin/users`                        | admin | `userService.list/create`                 |
+| GET/PUT/DELETE   | `/admin/users/{id}`                   | admin | `userService.get/update/remove`           |
 | GET              | `/admin/dashboard`                    | ✓     | `dashboardService.stats`                  |
 | GET              | `/admin/inquiries`                    | ✓     | `inquiryService.list`                     |
 | GET/PATCH/DELETE | `/admin/inquiries/{id}`               | ✓     | `inquiryService.get/update/remove`        |
@@ -225,23 +228,71 @@ Token Sanctum (Bearer), bukan cookie, jadi frontend dan API boleh beda domain. T
 
 > Respons login **tidak** dibungkus `data` (sesuai `authService.login` yang membaca `res.token`).
 
-Gagal (email salah, sandi salah, atau akun bukan admin, sengaja pesan yang sama): **422**
+Gagal (email atau sandi salah, sengaja pesan yang sama): **422**
 
 ```json
 { "message": "Email atau kata sandi salah.", "errors": { "email": ["Email atau kata sandi salah."] } }
 ```
+
+Sandi benar tapi akunnya nonaktif: **422** `"Akun ini dinonaktifkan. Hubungi admin."`
 
 Rate limit: 5 percobaan/menit per email + IP → 429.
 
 ### GET `/auth/me`
 
 ```json
-{ "data": { "id": 1, "name": "Andrean Ahmad Fauzi", "email": "admin@anddev.test", "role": "admin" } }
+{
+  "data": {
+    "id": 1, "name": "Andrean Ahmad Fauzi", "email": "admin@anddev.test", "role": "admin",
+    "permissions": ["inquiries", "crm", "…"], "is_active": true, "last_login_at": "2026-12-23T09:00:00+07:00", "created_at": "…"
+  }
+}
 ```
+
+`permissions` = modul yang bisa dibuka (admin: semuanya). `user` di respons login bentuknya sama.
 
 ### POST `/auth/logout`
 
 Menghapus token yang sedang dipakai. **204**.
+
+### PUT `/auth/profile`
+
+`{ "name", "email" }`, boleh sebagian. Mengubah akun sendiri. Membalas bentuk `/auth/me`.
+
+### PUT `/auth/password`
+
+`{ "current_password", "password", "password_confirmation" }`, minimal 8 karakter. **204**. Token di perangkat lain dihapus,
+token yang sedang dipakai tetap berlaku.
+
+### Akun & hak akses
+
+- `role: "admin"` membuka semua modul dan satu-satunya yang bisa mengelola akun.
+- `role: "staff"` hanya membuka modul di `permissions`. Aksesnya penuh di modul itu (lihat, tambah, ubah, hapus).
+- Modul: `inquiries`, `crm`, `clients`, `projects`, `invoices`, `planner`, `portfolios`, `game-sites`, `products`,
+  `landing-pages`, `promo`, `studio`, `translations`, `settings` (termasuk `/admin/integrations`).
+- Tanpa akses → **403**. Hak akses dibaca di setiap permintaan, jadi perubahan langsung berlaku.
+
+| Method | Path | Keterangan |
+| ------ | ---- | ---------- |
+| GET | `/admin/users` | `?search=&role=&page=&per_page=`, urut nama |
+| POST | `/admin/users` | `name`, `email`, `role`, `permissions[]`, `is_active`, `password` (wajib, 8 sampai 72 karakter) |
+| GET / PUT | `/admin/users/{id}` | PUT boleh sebagian. `password` kosong = tidak diganti |
+| DELETE | `/admin/users/{id}` | 204 |
+
+- Mengganti kata sandi, menonaktifkan, atau menghapus akun mengeluarkan orang itu dari semua perangkat.
+- Akun sendiri tidak bisa diubah atau dihapus di sini (422), dan harus selalu ada minimal satu admin aktif.
+
+Beberapa endpoint tetap bisa dibaca modul lain, dengan data yang dikurangi:
+
+| Endpoint | Untuk akses | Yang dikirim |
+| -------- | ----------- | ------------ |
+| GET `/admin/clients` | `projects`, `invoices` | `id`, `name`, `company` |
+| GET `/admin/clients/{id}` | `invoices` | `id`, `name`, `company`, `email` |
+| GET `/admin/projects`, `/admin/projects/{id}` | `invoices` | `id`, `title`, `client_id` |
+| GET `/admin/settings` | `invoices` | `business`, `invoice` |
+| GET `/admin/dashboard` | semua akun | hanya angka dari modul yang bisa dibuka |
+
+"Jadikan klien" di inquiry dan CRM juga butuh akses `clients`. `/admin/media/signature` mengikuti modul foldernya.
 
 ---
 
@@ -918,7 +969,7 @@ respons, notifikasi, dan rate limit sama dengan `POST /public/inquiries`. Halama
 }
 ```
 
-`profile` selalu = nama & email admin yang sedang login.
+`profile` = nama & email akun yang sedang login. UI memakai `PUT /auth/profile` untuk mengubahnya.
 
 ### PUT `/admin/settings`
 
@@ -1051,6 +1102,7 @@ atau TikTok. `line`: `service`, `game`.
 | Endpoint                  | Batas                         | Kunci        |
 | ------------------------- | ----------------------------- | ------------ |
 | `POST /auth/login`        | 5 / menit                     | email + IP   |
+| `PUT /auth/password`      | 10 / menit                    | akun         |
 | `POST /public/inquiries`  | 5 / menit dan 30 / hari       | IP           |
 | `GET /public/portal/*`    | 30 / menit                    | IP           |
 | `GET /public/products`    | 60 / menit                    | IP           |
@@ -1066,7 +1118,7 @@ Lewat batas → 429 dengan header `Retry-After` (detik).
 
 ## 20. Catatan perilaku API
 
-- **Login non-admin**: ditolak dengan pesan yang sama seperti sandi salah.
+- **Akun nonaktif** tidak bisa login dan tokennya langsung dihapus.
 - **Token kedaluwarsa** setelah 7 hari → 401 → frontend otomatis ke login (sudah ditangani `src/lib/api.js`).
 - **Nomor invoice** berurutan per tahun dari server.
 - **URL file** berumur pendek (30 menit). Halaman detail proyek & portal memuat ulang otomatis tiap 25 menit.
@@ -1096,3 +1148,4 @@ Lewat batas → 429 dengan header `Retry-After` (detik).
 - [ ] CRM: kirim form `/kontak` → kontak muncul; balas dan catat; jadwalkan follow-up; jadikan klien
 - [ ] Sosmed & iklan: tambah konten, geser tanggal di kalender, tandai tayang; tambah kampanye dan batas bulanan
 - [ ] Pengaturan tersimpan dan terbaca ulang setelah refresh
+- [ ] Akun & Akses: buat staf, masuk sebagai staf → hanya menu yang dicentang; nonaktifkan → langsung keluar

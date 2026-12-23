@@ -10,7 +10,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FormField, PageHeader, applyServerErrors } from "@/components/admin/kit"
 import { settingService } from "@/services"
-import { useAuth } from "@/lib/auth"
 import { API_URL } from "@/lib/api"
 import { TranslateSettings, WhatsAppSettings } from "./Integrations"
 
@@ -21,9 +20,8 @@ const NOTIFS = [
 ]
 
 export default function Settings() {
-  const { refresh } = useAuth()
   const [params, setParams] = useSearchParams()
-  const tab = params.get("tab") || "profile"
+  const tab = params.get("tab") || "business"
   const [loadError, setLoadError] = useState(null)
   const {
     register,
@@ -48,7 +46,6 @@ export default function Settings() {
     try {
       const res = await settingService.update(values)
       if (res?.data) reset(res.data) // nilai yang dinormalkan server, mis. prefix huruf besar
-      refresh() // nama/email admin di sidebar ikut berubah
       toast.success("Pengaturan disimpan.")
     } catch (e) {
       if (!applyServerErrors(e, setError)) toast.error(e.message)
@@ -60,10 +57,9 @@ export default function Settings() {
 
   return (
     <>
-      <PageHeader title="Pengaturan" description="Profil, kontak bisnis, invoice, notifikasi, WhatsApp API, dan terjemahan." />
+      <PageHeader title="Pengaturan" description="Kontak bisnis, invoice, notifikasi, WhatsApp API, dan terjemahan." />
       <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="max-w-3xl">
           <TabsList className="mb-4 h-auto! flex-wrap justify-start">
-            <TabsTrigger value="profile">Profil</TabsTrigger>
             <TabsTrigger value="business">Bisnis</TabsTrigger>
             <TabsTrigger value="invoice">Invoice</TabsTrigger>
             <TabsTrigger value="notifications">Notifikasi</TabsTrigger>
@@ -80,22 +76,6 @@ export default function Settings() {
           </TabsContent>
 
           <form onSubmit={handleSubmit(onSubmit)}>
-
-          <TabsContent value="profile">
-            <Card>
-              <CardHeader>
-                <CardTitle>Profil admin</CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-4 sm:grid-cols-2">
-                <FormField id="pname" label="Nama" error={err("profile.name")}>
-                  <Input id="pname" {...register("profile.name")} />
-                </FormField>
-                <FormField id="pemail" label="Email login" error={err("profile.email")} hint="Dipakai untuk masuk ke panel admin.">
-                  <Input id="pemail" type="email" {...register("profile.email")} />
-                </FormField>
-              </CardContent>
-            </Card>
-          </TabsContent>
 
           <TabsContent value="business">
             <Card>

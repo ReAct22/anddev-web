@@ -1,5 +1,6 @@
+import { useEffect, useRef } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router"
-import { LayoutDashboard, Inbox, Package, BriefcaseBusiness, Gamepad2, Kanban, Globe, Users, FolderKanban, Receipt, Settings, LogOut, ExternalLink, ChevronsUpDown, LayoutTemplate, Languages, Megaphone, MessagesSquare } from "lucide-react"
+import { Settings, LogOut, ExternalLink, ChevronsUpDown, CircleUser } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -29,47 +30,18 @@ import {
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { LogoMark } from "@/components/brand"
 import { ThemeToggle } from "@/components/site/chrome"
+import { MENU_GROUPS } from "@/lib/admin-menu"
 import { useAuth } from "@/lib/auth"
 import { initials } from "@/lib/format"
 
-// Dikelompokkan menurut dua lini AndDev: jasa untuk klien dan game
-const GROUPS = [
-  { items: [{ to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true }] },
-  {
-    label: "Klien",
-    items: [
-      { to: "/admin/inquiries", label: "Pesan Masuk", icon: Inbox },
-      { to: "/admin/crm", label: "CRM", icon: MessagesSquare },
-      { to: "/admin/clients", label: "Klien", icon: Users },
-      { to: "/admin/projects", label: "Proyek", icon: FolderKanban },
-      { to: "/admin/invoices", label: "Invoice", icon: Receipt },
-    ],
-  },
-  {
-    label: "Game",
-    items: [
-      { to: "/admin/planner", label: "Planner", icon: Kanban },
-      { to: "/admin/portfolios", label: "Showcase Game", icon: BriefcaseBusiness },
-      { to: "/admin/landing-pages", label: "Landing Page", icon: Globe },
-      { to: "/admin/products", label: "Rilis & Aset", icon: Package },
-    ],
-  },
-  {
-    label: "Situs",
-    items: [
-      { to: "/admin/pages", label: "Landing Page Builder", icon: LayoutTemplate },
-      { to: "/admin/promo", label: "Sosmed & Iklan", icon: Megaphone },
-      { to: "/admin/studio", label: "Studio", icon: Gamepad2 },
-      { to: "/admin/translations", label: "Terjemahan", icon: Languages },
-      { to: "/admin/settings", label: "Pengaturan", icon: Settings },
-    ],
-  },
-]
-const MENU = GROUPS.flatMap((g) => g.items)
+const MENU = [...MENU_GROUPS.flatMap((g) => g.items), { to: "/admin/account", label: "Akun saya" }]
 
 function NavMenu({ current }) {
   const { setOpenMobile } = useSidebar()
-  return GROUPS.map((g) => (
+  const { user, can } = useAuth()
+  const boleh = (m) => (m.admin ? user.role === "admin" : !m.module || can(m.module))
+  const groups = MENU_GROUPS.map((g) => ({ ...g, items: g.items.filter(boleh) })).filter((g) => g.items.length)
+  return groups.map((g) => (
     <SidebarGroup key={g.label ?? "utama"} className="py-1">
       {g.label && <SidebarGroupLabel>{g.label}</SidebarGroupLabel>}
       <SidebarGroupContent>
@@ -92,9 +64,13 @@ function NavMenu({ current }) {
 }
 
 function UserMenu() {
-  const { user, logout } = useAuth()
+  const { user, logout, can } = useAuth()
   const { setOpenMobile } = useSidebar()
   const navigate = useNavigate()
+  const buka = (to) => {
+    setOpenMobile(false)
+    navigate(to)
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -111,12 +87,14 @@ function UserMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">
         <DropdownMenuLabel>Akun</DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => {
-            setOpenMobile(false)
-            navigate("/admin/settings")
-          }}>
-          <Settings /> Pengaturan
+        <DropdownMenuItem onClick={() => buka("/admin/account")}>
+          <CircleUser /> Akun saya
         </DropdownMenuItem>
+        {can("settings") && (
+          <DropdownMenuItem onClick={() => buka("/admin/settings")}>
+            <Settings /> Pengaturan
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem asChild>
           <a href="/" target="_blank" rel="noopener">
             <ExternalLink /> Lihat website
@@ -139,6 +117,14 @@ function UserMenu() {
 
 export default function AdminLayout() {
   const { pathname } = useLocation()
+  const { refresh } = useAuth()
+  const pathTerakhir = useRef(pathname)
+  // Hak akses bisa diubah admin kapan saja: periksa lagi setiap pindah halaman supaya menunya ikut
+  useEffect(() => {
+    if (pathTerakhir.current === pathname) return
+    pathTerakhir.current = pathname
+    refresh()
+  }, [pathname, refresh])
   const current = [...MENU].reverse().find((m) => (m.end ? pathname === m.to : pathname.startsWith(m.to)))
   return (
     <TooltipProvider>

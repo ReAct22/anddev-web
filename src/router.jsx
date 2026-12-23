@@ -18,6 +18,7 @@ const Portal = lazy(() => import("@/pages/Portal"))
 
 const AdminRoot = lazy(() => import("@/layouts/AdminRoot"))
 const RequireAuth = lazy(() => import("@/lib/auth").then((m) => ({ default: m.RequireAuth })))
+const RequireAccess = lazy(() => import("@/lib/auth").then((m) => ({ default: m.RequireAccess })))
 const AdminLayout = lazy(() => import("@/layouts/AdminLayout"))
 const Login = lazy(() => import("@/pages/admin/Login"))
 const Dashboard = lazy(() => import("@/pages/admin/Dashboard"))
@@ -34,6 +35,9 @@ const InvoiceForm = lazy(() => import("@/pages/admin/InvoiceForm"))
 const InvoicePrint = lazy(() => import("@/pages/admin/InvoicePrint"))
 const Translations = lazy(() => import("@/pages/admin/Translations"))
 const Settings = lazy(() => import("@/pages/admin/Settings"))
+const Account = lazy(() => import("@/pages/admin/Account"))
+const Users = lazy(() => import("@/pages/admin/Users"))
+const UserForm = lazy(() => import("@/pages/admin/UserForm"))
 const AdminProducts = lazy(() => import("@/pages/admin/Products"))
 const ProductForm = lazy(() => import("@/pages/admin/ProductForm"))
 const Portfolios = lazy(() => import("@/pages/admin/Portfolios"))
@@ -47,6 +51,8 @@ const LandingPage = lazy(() => import("@/pages/LandingPage"))
 
 const Fallback = () => <div className="min-h-[60svh]" aria-busy="true" />
 const s = (el) => <Suspense fallback={<Fallback />}>{el}</Suspense>
+const izin = (module, el) => s(<RequireAccess module={module}>{el}</RequireAccess>)
+const khususAdmin = (el) => s(<RequireAccess admin>{el}</RequireAccess>)
 
 export const router = createBrowserRouter([
   {
@@ -80,7 +86,9 @@ export const router = createBrowserRouter([
         path: "pages/:id",
         element: s(
           <RequireAuth>
-            <LandingEditor />
+            <RequireAccess module="landing-pages">
+              <LandingEditor />
+            </RequireAccess>
           </RequireAuth>,
         ),
       },
@@ -92,32 +100,36 @@ export const router = createBrowserRouter([
         ),
         children: [
           { index: true, element: s(<Dashboard />) },
-          { path: "inquiries", element: s(<Inquiries />) },
-          { path: "crm", element: s(<Crm />) },
-          { path: "promo", element: s(<Promo />) },
-          { path: "clients", element: s(<Clients />) },
-          { path: "clients/new", element: s(<ClientForm key="new" />) },
-          { path: "clients/:id/edit", element: s(<ClientForm />) },
-          { path: "projects", element: s(<AdminProjects />) },
-          { path: "projects/new", element: s(<ProjectForm key="new" />) },
-          { path: "projects/:id", element: s(<AdminProjectDetail />) },
-          { path: "projects/:id/edit", element: s(<ProjectForm />) },
-          { path: "invoices", element: s(<Invoices />) },
-          { path: "invoices/new", element: s(<InvoiceForm key="new" />) },
-          { path: "invoices/:id/edit", element: s(<InvoiceForm />) },
-          { path: "invoices/:id/print", element: s(<InvoicePrint />) },
-          { path: "products", element: s(<AdminProducts />) },
-          { path: "products/new", element: s(<ProductForm key="new" />) },
-          { path: "products/:id/edit", element: s(<ProductForm />) },
-          { path: "portfolios", element: s(<Portfolios />) },
-          { path: "portfolios/new", element: s(<PortfolioForm key="new" />) },
-          { path: "portfolios/:id/edit", element: s(<PortfolioForm />) },
-          { path: "studio", element: s(<AdminStudio />) },
-          { path: "planner", element: s(<AdminPlanner />) },
-          { path: "landing-pages", element: s(<AdminGameSites />) },
-          { path: "pages", element: s(<LandingPages />) },
-          { path: "translations", element: s(<Translations />) },
-          { path: "settings", element: s(<Settings />) },
+          { path: "inquiries", element: izin("inquiries", <Inquiries />) },
+          { path: "crm", element: izin("crm", <Crm />) },
+          { path: "promo", element: izin("promo", <Promo />) },
+          { path: "clients", element: izin("clients", <Clients />) },
+          { path: "clients/new", element: izin("clients", <ClientForm key="new" />) },
+          { path: "clients/:id/edit", element: izin("clients", <ClientForm />) },
+          { path: "projects", element: izin("projects", <AdminProjects />) },
+          { path: "projects/new", element: izin("projects", <ProjectForm key="new" />) },
+          { path: "projects/:id", element: izin("projects", <AdminProjectDetail />) },
+          { path: "projects/:id/edit", element: izin("projects", <ProjectForm />) },
+          { path: "invoices", element: izin("invoices", <Invoices />) },
+          { path: "invoices/new", element: izin("invoices", <InvoiceForm key="new" />) },
+          { path: "invoices/:id/edit", element: izin("invoices", <InvoiceForm />) },
+          { path: "invoices/:id/print", element: izin("invoices", <InvoicePrint />) },
+          { path: "products", element: izin("products", <AdminProducts />) },
+          { path: "products/new", element: izin("products", <ProductForm key="new" />) },
+          { path: "products/:id/edit", element: izin("products", <ProductForm />) },
+          { path: "portfolios", element: izin("portfolios", <Portfolios />) },
+          { path: "portfolios/new", element: izin("portfolios", <PortfolioForm key="new" />) },
+          { path: "portfolios/:id/edit", element: izin("portfolios", <PortfolioForm />) },
+          { path: "studio", element: izin("studio", <AdminStudio />) },
+          { path: "planner", element: izin("planner", <AdminPlanner />) },
+          { path: "landing-pages", element: izin("game-sites", <AdminGameSites />) },
+          { path: "pages", element: izin("landing-pages", <LandingPages />) },
+          { path: "translations", element: izin("translations", <Translations />) },
+          { path: "settings", element: izin("settings", <Settings />) },
+          { path: "account", element: s(<Account />) },
+          { path: "users", element: khususAdmin(<Users />) },
+          { path: "users/new", element: khususAdmin(<UserForm key="new" />) },
+          { path: "users/:id/edit", element: khususAdmin(<UserForm />) },
         ],
       },
     ],

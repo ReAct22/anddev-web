@@ -7,6 +7,16 @@ export const INQUIRY_STATUS = {
   archived: { label: "Diarsipkan", tone: "muted" },
 }
 
+export const ROLES = {
+  admin: { label: "Admin", tone: "brand" },
+  staff: { label: "Staf", tone: "muted" },
+}
+
+export const ACCOUNT_STATUS = {
+  active: { label: "Aktif", tone: "success" },
+  inactive: { label: "Nonaktif", tone: "muted" },
+}
+
 export const CLIENT_STATUS = {
   lead: { label: "Prospek", tone: "brand" },
   active: { label: "Aktif", tone: "success" },

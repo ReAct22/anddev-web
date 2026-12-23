@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/status-badge"
 import { useFetch } from "@/hooks/use-fetch"
 import { projectService } from "@/services"
 import { PROJECT_STATUS } from "@/lib/constants"
+import { useAuth } from "@/lib/auth"
 import { serviceLabel } from "@/data/services"
 import { formatBytes, formatDate, formatRupiah } from "@/lib/format"
 
@@ -25,6 +26,7 @@ const URL_REFRESH_MS = 25 * 60 * 1000
 
 export default function ProjectDetail() {
   const { id } = useParams()
+  const { can } = useAuth()
   const { data: p, loading, error, reload, setData } = useFetch(() => projectService.get(id), [id], { refreshMs: URL_REFRESH_MS })
   const fileInput = useRef(null)
   const [uploading, setUploading] = useState(false)
@@ -81,11 +83,13 @@ export default function ProjectDetail() {
         description={`${p.client?.name ?? "Tanpa klien"} · ${serviceLabel(p.service)}`}
         actions={
           <>
-            <Button asChild variant="outline">
-              <Link to={`/admin/invoices/new?project=${p.id}`}>
-                <Receipt /> Buat invoice
-              </Link>
-            </Button>
+            {can("invoices") && (
+              <Button asChild variant="outline">
+                <Link to={`/admin/invoices/new?project=${p.id}`}>
+                  <Receipt /> Buat invoice
+                </Link>
+              </Button>
+            )}
             <Button asChild>
               <Link to={`/admin/projects/${p.id}/edit`}>
                 <Pencil /> Ubah

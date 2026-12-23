@@ -12,10 +12,12 @@ import { StatusBadge } from "@/components/status-badge"
 import { useFetch } from "@/hooks/use-fetch"
 import { inquiryService } from "@/services"
 import { INQUIRY_STATUS, toOptions } from "@/lib/constants"
+import { useAuth } from "@/lib/auth"
 import { serviceLabel } from "@/data/services"
 import { formatDate, timeAgo } from "@/lib/format"
 
 export default function Inquiries() {
+  const { can } = useAuth()
   const [params, set] = useListParams()
   const { data, meta, loading, error, reload } = useFetch(() => inquiryService.list(params), [JSON.stringify(params)])
   const [view, setView] = useState(null)
@@ -103,12 +105,12 @@ export default function Inquiries() {
                         <DropdownMenuItem onClick={() => setView(q)}>
                           <Eye /> Lihat
                         </DropdownMenuItem>
-                        {q.client_id && (
+                        {q.client_id && can("clients") && (
                           <DropdownMenuItem onClick={() => navigate(`/admin/clients/${q.client_id}/edit`)}>
                             <UserPlus /> Lihat klien
                           </DropdownMenuItem>
                         )}
-                        {q.status !== "converted" && (
+                        {q.status !== "converted" && can("clients") && (
                           <DropdownMenuItem onClick={() => convert(q)}>
                             <UserPlus /> Jadikan klien
                           </DropdownMenuItem>
@@ -170,7 +172,7 @@ export default function Inquiries() {
                 )}
               </dl>
               <p className="rounded-lg bg-muted p-3 text-sm whitespace-pre-wrap">{view.message}</p>
-              {view.status !== "converted" && (
+              {view.status !== "converted" && can("clients") && (
                 <Button onClick={() => convert(view)} disabled={busy}>
                   <UserPlus /> Jadikan klien
                 </Button>

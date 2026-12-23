@@ -76,6 +76,8 @@ export async function request(path, { method = "GET", body, params, auth = true,
       tokenStore.clear()
       window.dispatchEvent(new Event("auth:unauthorized"))
     }
+    // Hak akses mungkin baru diubah admin: muat ulang data user supaya menunya ikut menyesuaikan
+    if (res.status === 403 && token && !path.startsWith("/auth/")) window.dispatchEvent(new Event("auth:forbidden"))
     throw new ApiError(res.status, statusMessage(res, data), data.errors)
   }
   if (!isJson) throw new ApiError(res.status, "Respons server tidak valid. Periksa VITE_API_URL.")

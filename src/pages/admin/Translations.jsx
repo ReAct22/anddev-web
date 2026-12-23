@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { FilterSelect, PageHeader, Pager, SearchInput, attempt, firstError } from "@/components/admin/kit"
 import TEKS from "@/data/teks.json"
 import { useFetch } from "@/hooks/use-fetch"
+import { useAuth } from "@/lib/auth"
 import { publicService, translationService } from "@/services"
 
 const PER_HALAMAN = 20
@@ -58,6 +59,7 @@ function kelompokkan(daftar) {
 const variabel = (s) => [...new Set(s.match(/{\w+}/g) ?? [])]
 
 export default function Translations() {
+  const { can } = useAuth()
   const { data, error, reload, setData } = useFetch(muat, [])
   const [cari, setCari] = useState("")
   const [filter, setFilter] = useState("")
@@ -129,9 +131,11 @@ export default function Translations() {
         description="Versi Inggris situs utama. Koreksi tersimpan begitu Anda keluar dari kolomnya."
         actions={
           <>
-            <Button asChild variant="outline">
-              <Link to="/admin/settings?tab=translate">Atur API key</Link>
-            </Button>
+            {can("settings") && (
+              <Button asChild variant="outline">
+                <Link to="/admin/settings?tab=translate">Atur API key</Link>
+              </Button>
+            )}
             <Button disabled={!belum.length || !!progres} onClick={terjemahkanSemua}>
               <Languages /> {progres ? `Menerjemahkan ${progres.selesai}/${progres.total}…` : belum.length ? `Terjemahkan ${belum.length} teks` : "Semua sudah diterjemahkan"}
             </Button>

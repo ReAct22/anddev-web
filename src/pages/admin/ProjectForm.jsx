@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ControlledSelect, FormField, PageHeader, UrlInput, applyServerErrors } from "@/components/admin/kit"
 import { useFetch } from "@/hooks/use-fetch"
+import { useAuth } from "@/lib/auth"
 import { clientService, projectService } from "@/services"
 import { PROJECT_STATUS, toOptions } from "@/lib/constants"
 import { SERVICE_OPTIONS } from "@/data/services"
@@ -56,6 +57,7 @@ const EMPTY = {
 
 export default function ProjectForm() {
   const { id } = useParams()
+  const { can } = useAuth()
   const [search] = useSearchParams()
   const editing = Boolean(id)
   const navigate = useNavigate()
@@ -116,7 +118,7 @@ export default function ProjectForm() {
               <FormField id="title" label="Judul proyek" required error={errors.title?.message} className="sm:col-span-2">
                 <Input id="title" {...register("title")} aria-invalid={!!errors.title} />
               </FormField>
-              <FormField id="client_id" label="Klien" required error={errors.client_id?.message} hint={<Link to="/admin/clients/new" className="underline">+ Tambah klien baru</Link>}>
+              <FormField id="client_id" label="Klien" required error={errors.client_id?.message} hint={can("clients") && <Link to="/admin/clients/new" className="underline">+ Tambah klien baru</Link>}>
                 <ControlledSelect control={control} name="client_id" options={clientOptions} placeholder={clients.loading ? "Memuat…" : "Pilih klien"} />
               </FormField>
               <FormField id="service" label="Layanan">

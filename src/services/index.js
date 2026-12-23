@@ -17,7 +17,8 @@ const PLANNER_BOARD_FIELDS = ["name", "description", "status", "sort_order"]
 const PLANNER_TASK_FIELDS = ["board_id", "title", "description", "status", "priority", "category", "due_date", "position"]
 const LANDING_FIELDS = ["name", "slug", "service"]
 const WHATSAPP_FIELDS = ["token", "app_secret", "phone_number_id", "business_account_id", "verify_token", "admin_number", "template", "language", "api_version"]
-const SETTING_GROUPS = ["profile", "business", "invoice", "notifications"]
+const USER_FIELDS = ["name", "email", "password", "role", "permissions", "is_active"]
+const SETTING_GROUPS = ["business", "invoice", "notifications"]
 
 // ---------- Auth (Laravel Sanctum token) ----------
 export const authService = {
@@ -27,6 +28,8 @@ export const authService = {
     return res
   },
   me: () => api.get("/auth/me"),
+  updateProfile: (values) => api.put("/auth/profile", pick(values, ["name", "email"])),
+  updatePassword: (values) => api.put("/auth/password", pick(values, ["current_password", "password", "password_confirmation"])),
   async logout() {
     try {
       await api.post("/auth/logout")
@@ -57,7 +60,18 @@ export const publicService = {
     api.post(`/public/landing-pages/${encodeURIComponent(slug)}/leads`, pick(values, ["name", "contact", "message", "company_website"]), { auth: false }),
 }
 
+// ---------- Akun & akses (khusus admin) ----------
+export const userService = {
+  list: (params) => api.get("/admin/users", params),
+  get: (id) => api.get(`/admin/users/${id}`),
+  create: (values) => api.post("/admin/users", pick(values, USER_FIELDS)),
+  // password kosong = tidak diganti
+  update: (id, values) => api.put(`/admin/users/${id}`, pick(values, USER_FIELDS)),
+  remove: (id) => api.delete(`/admin/users/${id}`),
+}
+
 // ---------- Dashboard ----------
+// Angka dari modul yang tidak bisa dibuka akun ini tidak ikut dikirim
 export const dashboardService = {
   stats: () => api.get("/admin/dashboard"),
 }
