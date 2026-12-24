@@ -1,0 +1,30 @@
+# Production stack, installed on the server as /opt/anddev/anddev-web/compose.yaml.
+# Deploys only change IMAGE_TAG; copy this file to the server by hand after editing it.
+name: anddev-web
+
+services:
+  app:
+    image: ghcr.io/react22/anddev-web:${IMAGE_TAG:?}
+    restart: unless-stopped
+    mem_limit: 128m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks:
+      internal:
+        aliases: [web]
+      edge:
+        aliases: [anddev-web]
+
+  meta:
+    image: ghcr.io/react22/anddev-web-meta:${IMAGE_TAG:?}
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    mem_limit: 192m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [internal]
+
+networks:
+  internal:
+  edge: { external: true, name: anddev_edge }
