@@ -1,0 +1,12 @@
+.git
+.github
+.claude
+.vscode
+node_modules
+dist
+docs
+docs.zip
+*.local
+.env
+Dockerfile
+compose.prod.yaml

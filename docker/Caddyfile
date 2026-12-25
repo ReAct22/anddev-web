@@ -1,0 +1,55 @@
+# Same rules as public/_redirects and public/_headers on Netlify.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	@private path /admin /admin/* /portal /portal/* /p/preview/*
+	header @private X-Robots-Tag "noindex, nofollow"
+
+	@internal path /_redirects /_headers
+	handle @internal {
+		error 404
+	}
+
+	# A missing chunk must be a real 404, never index.html.
+	handle /assets/* {
+		@exists file
+		header @exists Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# The meta service asks for the untouched page with this header.
+	@landing {
+		path /p/*
+		not header X-Meta-Shell 1
+	}
+	handle @landing {
+		reverse_proxy meta:8081
+	}
+
+	handle {
+		try_files {path} {path}/ /index.html
+		@html path / */ *.html
+		header @html Cache-Control "public, max-age=0, must-revalidate"
+		file_server
+	}
+
+	handle_errors {
+		@missing expression {err.status_code} == 404
+		rewrite @missing /404.html
+		file_server
+	}
+}
