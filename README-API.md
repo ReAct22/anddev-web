@@ -39,7 +39,7 @@ Di `anddev-web`, buat `.env.local`:
 
 ```dotenv
 # Produksi (Railway)
-VITE_API_URL=https://api-anddev-production.up.railway.app/api/v1
+VITE_API_URL=https://api.and-dev.my.id/api/v1
 
 # Lokal (Laragon, folder api-anddev → http://api-anddev.test)
 # VITE_API_URL=http://api-anddev.test/api/v1
