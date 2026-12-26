@@ -6,9 +6,9 @@ const env = import.meta.env
 export const SITE = {
   name: "AndDev",
   owner: "Andrean Ahmad Fauzi",
-  tagline: "Studio Game, Website & Sistem Informasi",
+  tagline: "Jasa Website, Sistem Informasi & Game",
   description:
-    "AndDev, usaha Andrean Ahmad Fauzi: pembuat game The Fantasy, sekaligus jasa website, sistem informasi custom, integrasi API, dan game pesanan.",
+    "Jasa pembuatan website, sistem informasi custom, integrasi API, dan game pesanan. Dikerjakan langsung oleh Andrean Ahmad Fauzi, pembuat game The Fantasy.",
   // URL produksi tanpa garis miring di akhir. Dipakai untuk canonical, Open Graph, dan sitemap.
   url: (env.VITE_SITE_URL || "https://and-dev.my.id").replace(/\/$/, ""),
   // Nomor WhatsApp format internasional tanpa + (contoh 6281234567890)

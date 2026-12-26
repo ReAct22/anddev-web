@@ -14,8 +14,8 @@ import { gantiBahasa, useBahasa, useT } from "@/lib/bahasa"
 import { teks } from "@/lib/teks"
 
 export const NAV = [
-  { to: "/proyek", label: teks("Game") },
   { to: "/layanan", label: teks("Layanan") },
+  { to: "/proyek", label: teks("Proyek") },
   { to: "/tentang", label: teks("Studio") },
   ...(PUBLISHED_POSTS.length ? [{ to: "/blog", label: teks("Devlog") }] : []),
   { to: "/kontak", label: teks("Kontak") },
@@ -171,7 +171,7 @@ export function Footer() {
       <div className="container-page grid gap-8 py-12 md:grid-cols-[1fr_auto] md:gap-16">
         <div>
           <Logo />
-          <p className="mt-4 max-w-sm text-muted-foreground">{t("Studio game, website, dan sistem informasi. Dijalankan oleh {owner}.", { owner: SITE.owner })}</p>
+          <p className="mt-4 max-w-sm text-muted-foreground">{t("Jasa website, sistem informasi, dan game. Dijalankan oleh {owner}.", { owner: SITE.owner })}</p>
           <a className={cn(link, "mt-2")} href={`mailto:${SITE.email}`}>
             {SITE.email}
           </a>

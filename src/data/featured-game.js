@@ -3,7 +3,8 @@
 export const FEATURED_GAME = {
   slug: "the-fantasy",
   title: "The Fantasy",
-  pageUrl: "https://api-anddev-production.up.railway.app/g/the-fantasy/",
+  // Tautan trailer (YouTube atau halaman game). Selama kosong, tautannya tidak ditampilkan.
+  trailerUrl: "",
   // Isi tautan itch.io di sini. Selama kosong, pengunjung diarahkan meminta tautan unduh lewat WhatsApp.
   downloadUrl: "",
   facts: [

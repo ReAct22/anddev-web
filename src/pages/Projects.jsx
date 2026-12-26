@@ -20,7 +20,7 @@ export function ProjectList() {
   return (
     <>
       <Seo path="/proyek" />
-      <PageHero crumbs={[{ label: t("Game") }]} title={t("Game dan proyek kami")}>
+      <PageHero crumbs={[{ label: t("Proyek") }]} title={t("Game dan proyek kami")}>
         {t("Tiap halaman menceritakan ide awalnya, cara kami membangunnya, dan hasil akhirnya.")}
       </PageHero>
       <Section className="pt-4 md:pt-6">
@@ -91,7 +91,7 @@ export function ProjectDetail() {
         type="article"
         jsonLd={{ "@context": "https://schema.org", "@type": "CreativeWork", name: p.title, description, author: { "@type": "Person", name: SITE.owner }, url: pageUrl(`/proyek/${p.slug}`) }}
       />
-      <PageHero crumbs={[{ label: t("Game"), to: "/proyek" }, { label: p.title }]} title={p.title}>
+      <PageHero crumbs={[{ label: t("Proyek"), to: "/proyek" }, { label: p.title }]} title={p.title}>
         {filled(p.headline) && <p className="font-medium text-foreground"><Text>{p.headline}</Text></p>}
         {filled(p.summary) && <p className="mt-3"><Text>{p.summary}</Text></p>}
       </PageHero>

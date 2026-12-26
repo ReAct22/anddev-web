@@ -2,7 +2,7 @@
 
 Arah visual untuk situs publik and-dev.my.id. Panel admin memakai token warna dan font yang sama, tetapi tata letaknya tidak diatur di sini.
 
-**Design Read:** situs studio game yang juga menjual jasa web dan sistem, untuk dua pembaca (pemain dan pemilik bisnis), dengan bahasa visual sampul game: panggung gelap untuk karya, kertas terang untuk urusan kerja.
+**Design Read:** situs jasa web dan sistem dari developer yang juga membuat game sendiri. Pembaca utamanya pemilik bisnis, pembaca kedua pemain, dengan bahasa visual sampul game: panggung gelap untuk karya, kertas terang untuk urusan kerja.
 
 **Dial:** ENERGY 2 / RHYTHM 3 / MOTION 2
 
@@ -13,7 +13,7 @@ Arah visual untuk situs publik and-dev.my.id. Panel admin memakai token warna da
 | Game | Pemain | Seperti apa gamenya, main di mana | The Fantasy: screenshot asli, trailer, fakta dari halaman game | Tonton trailer, minta tautan unduh |
 | Layanan | Pemilik bisnis, studio lain | Bisa bikin apa, bagaimana prosesnya | Isi tiap layanan, isi paket, cara bayar, siapa yang mengerjakan | Konsultasi, form kontak |
 
-Beranda membuka dua pintu itu di layar pertama. Setiap halaman lain hanya melayani satu pintu.
+Beranda mendahulukan calon klien: hero mengajak konsultasi, lalu layanan. The Fantasy tampil sesudahnya sebagai bukti karya sendiri. Setiap halaman lain hanya melayani satu pintu.
 
 ## Motif: undakan piksel
 
@@ -50,9 +50,10 @@ Tidak dipakai: gradasi ungu ke cyan, cahaya radial, blob, teks bergradasi. Semua
 Tiap bagian beranda punya susunan sendiri karena isinya memang berbeda:
 
 1. Hero: teks kiri, karakter berdiri di kanan bawah.
-2. The Fantasy: satu screenshot besar, dua kecil, lalu tabel fakta.
-3. Layanan: daftar baris dengan judul besar, bukan grid kartu.
-4. Studio dan kontak: paragraf di kiri, jalur kontak di kanan.
+2. Layanan: daftar baris dengan judul besar, bukan grid kartu.
+3. Proyek lain: tampil bila ada proyek selain The Fantasy yang ditayangkan.
+4. The Fantasy: satu screenshot besar, dua kecil, lalu tabel fakta.
+5. Studio dan kontak: paragraf di kiri, jalur kontak di kanan.
 
 Kartu hanya dipakai bila isinya benda yang berdiri sendiri (game, artikel, form). Daftar layanan dan paket memakai baris dan garis pemisah.
 

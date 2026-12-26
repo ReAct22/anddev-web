@@ -13,28 +13,21 @@ import { useT } from "@/lib/bahasa"
 const IMG = "/img/the-fantasy"
 const textLink = "inline-flex min-h-11 items-center font-semibold underline decoration-brand decoration-2 underline-offset-4 hover:text-brand"
 
-/** Dua pintu di layar pertama: game untuk pemain, layanan untuk bisnis (DESIGN.md). */
+/** Layar pertama untuk calon klien. Tokoh The Fantasy jadi bukti karya sendiri (DESIGN.md). */
 function Hero() {
   const t = useT()
   return (
     <section className="dark relative isolate overflow-hidden bg-stage pt-16 text-foreground">
       <div className="container-page grid lg:min-h-[min(44rem,calc(100svh-4rem))] lg:grid-cols-[1.15fr_1fr]">
         <div className="relative z-10 self-center py-12 sm:pt-16 lg:py-20">
-          <h1 className="font-display text-[2.1rem] leading-[1.06] sm:text-5xl xl:text-6xl">{t("Studio game yang juga membangun web dan sistem bisnis.")}</h1>
+          <h1 className="font-display text-[2.1rem] leading-[1.06] sm:text-5xl xl:text-6xl">{t("Website, sistem, dan game sesuai kebutuhan Anda.")}</h1>
           <p className="mt-5 max-w-xl text-lg text-foreground/80">
-            {t("AndDev dijalankan langsung oleh {owner}. Game yang sudah rilis: {game}, action RPG pixel art untuk PC. Untuk klien, kami mengerjakan website, sistem informasi, dan game pesanan.", {
-              owner: SITE.owner,
-              game: FEATURED_GAME.title,
-            })}
+            {t("Ceritakan masalahnya, kami bantu tentukan apa yang perlu dibuat. Dikerjakan langsung oleh {owner}, dengan lingkup, waktu, dan biaya tertulis sebelum mulai.", { owner: SITE.owner })}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="bg-brand text-brand-foreground hover:bg-brand/85">
-              <a href={`${FEATURED_GAME.pageUrl}#trailer`} target="_blank" rel="noopener noreferrer">
-                {t("Tonton trailer {game}", { game: FEATURED_GAME.title })}
-              </a>
-            </Button>
+            <KonsultasiButton className="bg-brand text-brand-foreground hover:bg-brand/85" />
             <Button asChild size="lg" variant="outline">
-              <Link to="/layanan">{t("Lihat layanan untuk bisnis")}</Link>
+              <Link to="/layanan">{t("Lihat layanan dan paket")}</Link>
             </Button>
           </div>
         </div>
@@ -79,11 +72,14 @@ function Shot({ name, alt, sizes, className }) {
 
 function Fantasy() {
   const t = useT()
+  const { portfolios } = usePortfolios()
+  // Halaman detail hanya ditautkan bila proyeknya sudah ditayangkan, supaya tidak berujung 404
+  const adaDetail = portfolios.some((p) => p.slug === FEATURED_GAME.slug)
   return (
-    <section id="the-fantasy" className="dark bg-stage pb-16 text-foreground md:pb-28">
+    <section id="the-fantasy" className="dark scroll-mt-16 bg-stage pb-16 text-foreground md:pb-28">
       <div className="container-page">
-        <div className="grid gap-3 border-t pt-12 md:grid-cols-2 md:gap-12 md:pt-20">
-          <h2 className="font-display text-3xl leading-tight md:text-5xl">{FEATURED_GAME.title}</h2>
+        <div className="grid gap-3 pt-14 md:grid-cols-2 md:gap-12 md:pt-24">
+          <h2 className="font-display text-3xl leading-tight md:text-5xl">{t("Game kami sendiri: {game}", { game: FEATURED_GAME.title })}</h2>
           <p className="max-w-prose text-lg text-foreground/80">
             {t("Sepuluh tahun Kabut Veil menelan Aethelgard. Kaelen kembali dengan serpihan segel di dadanya, menebas jalan sampai ke takhta yang retak.")}
           </p>
@@ -116,9 +112,16 @@ function Fantasy() {
                 {t("Minta tautan unduh lewat WhatsApp")}
               </a>
             )}
-            <Link to={`/proyek/${FEATURED_GAME.slug}`} className={textLink}>
-              {t("Baca proses pembuatannya")}
-            </Link>
+            {FEATURED_GAME.trailerUrl && (
+              <a className={textLink} href={FEATURED_GAME.trailerUrl} target="_blank" rel="noopener noreferrer">
+                {t("Tonton trailer {game}", { game: FEATURED_GAME.title })}
+              </a>
+            )}
+            {adaDetail && (
+              <Link to={`/proyek/${FEATURED_GAME.slug}`} className={textLink}>
+                {t("Lihat detail {game}", { game: FEATURED_GAME.title })}
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -166,7 +169,6 @@ export default function Home() {
     <>
       <Seo path="/" />
       <Hero />
-      <Fantasy />
 
       <Section id="layanan">
         <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
@@ -186,6 +188,7 @@ export default function Home() {
       </Section>
 
       <OtherProjects />
+      <Fantasy />
       <Testimonials />
 
       <section className="border-t bg-card">
