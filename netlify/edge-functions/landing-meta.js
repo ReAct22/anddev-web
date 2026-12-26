@@ -3,7 +3,7 @@
 // selalu memakai judul umum AndDev. Bila API lambat atau gagal, HTML asli dikirim apa adanya.
 import { gantiMeta, metaLanding } from "./lib/meta.js"
 
-const API_URL = (globalThis.Netlify?.env.get("VITE_API_URL") || "https://api-anddev-production.up.railway.app/api/v1").replace(/\/$/, "")
+const API_URL = (globalThis.Netlify?.env.get("VITE_API_URL") || "https://api.and-dev.my.id/api/v1").replace(/\/$/, "")
 const SITE_URL = (globalThis.Netlify?.env.get("VITE_SITE_URL") || "https://and-dev.my.id").replace(/\/$/, "")
 
 export default async function handler(request, context) {
